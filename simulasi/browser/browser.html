@@ -1,0 +1,745 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #e8edf5;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* BROWSER */
+.browser {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: white;
+}
+
+/* TAB BAR */
+.tabbar {
+    height: 45px;
+    background: #dce2eb;
+    display: flex;
+    align-items: center;
+    padding: 5px 10px 0;
+    gap: 5px;
+}
+
+.tabs {
+    display: flex;
+    flex: 1;
+    height: 100%;
+    overflow-x: auto;
+    gap: 5px;
+}
+
+.tab {
+    min-width: 130px;
+    max-width: 200px;
+    padding: 10px;
+    background: #c5cedb;
+    border-radius: 9px 9px 0 0;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.tab.active {
+    background: white;
+}
+
+.tab span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tab button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.newtab {
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+    cursor: pointer;
+    background: transparent;
+}
+
+/* TOOLBAR */
+.toolbar {
+    height: 55px;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 10px;
+    background: white;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.nav-buttons button {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.nav-buttons button:hover {
+    background: #e8edf5;
+}
+
+.address {
+    flex: 1;
+    height: 38px;
+    background: #f0f3f8;
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 10px;
+}
+
+.address input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.address button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.tools button {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+/* BOOKMARKS */
+.bookmarks {
+    height: 35px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 18px;
+    background: white;
+    border-bottom: 1px solid #eee;
+    overflow-x: auto;
+}
+
+.bookmarks button {
+    border: none;
+    background: transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+/* WEB AREA */
+.content {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    background: white;
+}
+
+.page {
+    width: 100%;
+    height: 100%;
+    display: none;
+    border: none;
+    background: white;
+}
+
+.page.active {
+    display: block;
+}
+
+/* HOME */
+.home {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,#e8f1ff,#ffffff,#e8edff);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 65px 20px;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 55px;
+    font-weight: bold;
+    color: #4285f4;
+    margin-bottom: 25px;
+}
+
+.searchbox {
+    width: min(600px,95%);
+    height: 50px;
+    border-radius: 30px;
+    background: white;
+    box-shadow: 0 3px 15px #0002;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 12px;
+}
+
+.searchbox input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    min-width: 0;
+}
+
+.searchbox button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.section-title {
+    width: min(700px,95%);
+    margin: 40px 0 15px;
+    font-size: 15px;
+    color: #333;
+}
+
+.shortcuts {
+    width: min(700px,95%);
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(105px,1fr));
+    gap: 15px;
+}
+
+.shortcut {
+    border-radius: 12px;
+    padding: 17px 5px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.shortcut:hover {
+    background: #ffffff;
+    box-shadow: 0 4px 15px #0001;
+    transform: translateY(-3px);
+}
+
+.shortcut .icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    margin: auto auto 10px;
+    display: grid;
+    place-items: center;
+    background: white;
+    font-size: 23px;
+    box-shadow: 0 2px 7px #0002;
+}
+
+.shortcut p {
+    font-size: 12px;
+    color: #333;
+}
+
+/* STATUS */
+.status {
+    height: 25px;
+    background: #f5f6f8;
+    border-top: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    font-size: 11px;
+    color: #555;
+}
+
+@media(max-width:600px) {
+    .toolbar {gap:4px;padding:5px;}
+    .tools button {font-size:16px;}
+    .tab {min-width:100px;}
+    .home {padding-top:45px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="browser">
+
+    <!-- TAB BAR -->
+    <div class="tabbar">
+        <div class="tabs" id="tabs"></div>
+        <button class="newtab" onclick="newTab()" title="Tab baru">+</button>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+
+        <div class="nav-buttons">
+            <button onclick="goBack()" title="Kembali">←</button>
+            <button onclick="goForward()" title="Maju">→</button>
+            <button onclick="refreshPage()" title="Refresh">⟳</button>
+            <button onclick="goHome()" title="Beranda">⌂</button>
+        </div>
+
+        <div class="address">
+            <span id="security">🔒</span>
+            <input id="urlInput"
+                   placeholder="Cari Google atau masukkan alamat website..."
+                   onkeydown="if(event.key==='Enter') navigate(this.value)">
+            <button onclick="navigate(document.getElementById('urlInput').value)">➜</button>
+        </div>
+
+        <div class="tools">
+            <button onclick="bookmark()" title="Bookmark">☆</button>
+            <button onclick="openExternal()" title="Buka di tab baru">↗</button>
+        </div>
+
+    </div>
+
+    <!-- BOOKMARKS -->
+    <div class="bookmarks">
+        <button onclick="navigate('https://www.google.com')">🔍 Google</button>
+        <button onclick="navigate('https://www.youtube.com')">▶ YouTube</button>
+        <button onclick="navigate('https://www.facebook.com')">📘 Facebook</button>
+        <button onclick="navigate('https://www.wikipedia.org')">📚 Wikipedia</button>
+        <button onclick="navigate('https://www.tiktok.com')">♪ TikTok</button>
+        <button onclick="navigate('https://x.com')">𝕏 Twitter</button>
+        <button onclick="navigate('https://tkjpersiapan.blogspot.com')">💻 TKJ</button>
+    </div>
+
+    <!-- WEBSITE CONTENT -->
+    <div class="content" id="content">
+
+        <!-- HOME PAGE -->
+        <div class="home" id="home">
+
+            <div class="logo">
+                <svg width="55" height="55" viewBox="0 0 100 100"
+                     style="vertical-align:middle">
+                    <circle cx="50" cy="50" r="46" fill="#4285f4"/>
+                    <path d="M50 4 A46 46 0 0 1 90 28 L50 28Z"
+                          fill="#ea4335"/>
+                    <path d="M90 28 A46 46 0 0 1 27 89 L50 50Z"
+                          fill="#fbbc05"/>
+                    <path d="M27 89 A46 46 0 0 1 10 28 L50 28Z"
+                          fill="#34a853"/>
+                    <circle cx="50" cy="50" r="23" fill="white"/>
+                    <circle cx="50" cy="50" r="18" fill="#4285f4"/>
+                </svg>
+                My Browser
+            </div>
+
+            <form class="searchbox" onsubmit="event.preventDefault();searchGoogle()">
+                <span>🔍</span>
+                <input id="searchInput" placeholder="Cari sesuatu di internet...">
+                <button type="submit">➜</button>
+            </form>
+
+            <h3 class="section-title">Website favorit</h3>
+
+            <div class="shortcuts">
+
+                <div class="shortcut" onclick="navigate('https://www.google.com')">
+                    <div class="icon">🔍</div><p>Google</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.youtube.com')">
+                    <div class="icon">▶️</div><p>YouTube</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.facebook.com')">
+                    <div class="icon">📘</div><p>Facebook</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://x.com')">
+                    <div class="icon">𝕏</div><p>Twitter / X</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.tiktok.com')">
+                    <div class="icon">🎵</div><p>TikTok</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.instagram.com')">
+                    <div class="icon">📸</div><p>Instagram</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.wikipedia.org')">
+                    <div class="icon">📚</div><p>Wikipedia</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.bing.com')">
+                    <div class="icon">🌐</div><p>Bing</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://tkjpersiapan.blogspot.com')">
+                    <div class="icon">💻</div><p>TKJ Persiapan</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.google.com/maps')">
+                    <div class="icon">🗺️</div><p>Google Maps</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://mail.google.com')">
+                    <div class="icon">✉️</div><p>Gmail</p>
+                </div>
+
+                <div class="shortcut" onclick="navigate('https://www.github.com')">
+                    <div class="icon">💻</div><p>GitHub</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status">
+        <span id="statusText">Siap menjelajah internet</span>
+        <span id="clock">00:00:00</span>
+    </div>
+
+</div>
+
+<script>
+
+// DATA TAB
+let tabs = [];
+let activeTab = 0;
+let tabCounter = 0;
+
+const content = document.getElementById("content");
+const home = document.getElementById("home");
+const urlInput = document.getElementById("urlInput");
+
+// MEMBUAT TAB
+function newTab() {
+
+    tabCounter++;
+
+    let iframe = document.createElement("iframe");
+    iframe.className = "page";
+    iframe.id = "frame" + tabCounter;
+    iframe.title = "Halaman website";
+    iframe.setAttribute("allowfullscreen","");
+
+    content.appendChild(iframe);
+
+    let tab = {
+        id: tabCounter,
+        title: "Tab Baru",
+        url: "",
+        iframe: iframe,
+        history: [],
+        index: -1
+    };
+
+    tabs.push(tab);
+    activeTab = tabs.length - 1;
+
+    renderTabs();
+    showTab();
+    goHome();
+}
+
+// TAMPILKAN TAB
+function renderTabs() {
+
+    const container = document.getElementById("tabs");
+    container.innerHTML = "";
+
+    tabs.forEach((tab,index) => {
+
+        let div = document.createElement("div");
+        div.className = "tab" + (index === activeTab ? " active" : "");
+
+        let title = document.createElement("span");
+        title.textContent = tab.title;
+
+        let close = document.createElement("button");
+        close.textContent = "×";
+        close.onclick = (event) => {
+            event.stopPropagation();
+            closeTab(index);
+        };
+
+        div.appendChild(title);
+        div.appendChild(close);
+
+        div.onclick = () => {
+            activeTab = index;
+            showTab();
+            renderTabs();
+        };
+
+        container.appendChild(div);
+    });
+}
+
+// GANTI TAB
+function showTab() {
+
+    tabs.forEach((tab,index) => {
+        tab.iframe.classList.toggle("active",index === activeTab);
+    });
+
+    home.style.display =
+        tabs[activeTab].url ? "none" : "flex";
+
+    urlInput.value = tabs[activeTab].url || "";
+}
+
+// TUTUP TAB
+function closeTab(index) {
+
+    tabs[index].iframe.remove();
+    tabs.splice(index,1);
+
+    if(tabs.length === 0) {
+        newTab();
+        return;
+    }
+
+    if(activeTab >= tabs.length) {
+        activeTab = tabs.length - 1;
+    } else if(index < activeTab) {
+        activeTab--;
+    }
+
+    showTab();
+    renderTabs();
+}
+
+// AKTIFKAN URL
+function normalizeURL(value) {
+
+    value = value.trim();
+
+    if(!value) return "";
+
+    // Input pencarian otomatis ke Google
+    if(!value.includes(".") || value.includes(" ")) {
+        return "https://www.google.com/search?q=" +
+               encodeURIComponent(value);
+    }
+
+    if(!/^https?:\/\//i.test(value)) {
+        value = "https://" + value;
+    }
+
+    return value;
+}
+
+// NAVIGASI WEBSITE
+function navigate(value,saveHistory=true) {
+
+    let url = normalizeURL(value);
+    if(!url) return;
+
+    const tab = tabs[activeTab];
+
+    tab.url = url;
+
+    if(saveHistory) {
+        tab.history = tab.history.slice(0,tab.index+1);
+        tab.history.push(url);
+        tab.index++;
+    }
+
+    tab.title = getTitle(url);
+
+    // Ubah YouTube video menjadi embed
+    let finalURL = url;
+    try {
+        let parsed = new URL(url);
+
+        if(parsed.hostname.includes("youtube.com")) {
+            let video = parsed.searchParams.get("v");
+            if(video) {
+                finalURL = "https://www.youtube-nocookie.com/embed/" +
+                           encodeURIComponent(video);
+            }
+        }
+
+        if(parsed.hostname === "youtu.be") {
+            let video = parsed.pathname.slice(1);
+            if(video) {
+                finalURL = "https://www.youtube-nocookie.com/embed/" +
+                           encodeURIComponent(video);
+            }
+        }
+    } catch(e) {}
+
+    home.style.display = "none";
+    tab.iframe.src = finalURL;
+
+    urlInput.value = url;
+    document.getElementById("security").textContent =
+        url.startsWith("https://") ? "🔒" : "ⓘ";
+
+    document.getElementById("statusText").textContent =
+        "Membuka: " + url;
+
+    renderTabs();
+}
+
+// JUDUL TAB
+function getTitle(url) {
+
+    try {
+        let host = new URL(url).hostname.replace("www.","");
+        return host;
+    } catch(e) {
+        return "Website";
+    }
+}
+
+// BACK
+function goBack() {
+
+    let tab = tabs[activeTab];
+
+    if(tab.index > 0) {
+        tab.index--;
+        navigate(tab.history[tab.index],false);
+    }
+}
+
+// FORWARD
+function goForward() {
+
+    let tab = tabs[activeTab];
+
+    if(tab.index < tab.history.length - 1) {
+        tab.index++;
+        navigate(tab.history[tab.index],false);
+    }
+}
+
+// REFRESH
+function refreshPage() {
+
+    let tab = tabs[activeTab];
+
+    if(tab.url) {
+        tab.iframe.src = tab.iframe.src;
+    }
+}
+
+// HOME
+function goHome() {
+
+    let tab = tabs[activeTab];
+
+    tab.url = "";
+    tab.title = "Tab Baru";
+    tab.iframe.src = "about:blank";
+
+    urlInput.value = "";
+    home.style.display = "flex";
+
+    document.getElementById("statusText").textContent =
+        "Halaman utama";
+    renderTabs();
+}
+
+// GOOGLE SEARCH
+function searchGoogle() {
+
+    let value = document.getElementById("searchInput").value;
+
+    if(value.trim()) {
+        navigate("https://www.google.com/search?q=" +
+                 encodeURIComponent(value));
+    }
+}
+
+// BUKA TAB BARU EKSTERNAL
+function openExternal() {
+
+    let tab = tabs[activeTab];
+
+    if(tab.url) {
+        window.open(tab.url,"_blank","noopener");
+    }
+}
+
+// BOOKMARK
+function bookmark() {
+
+    let tab = tabs[activeTab];
+
+    if(!tab.url) {
+        alert("Buka website terlebih dahulu!");
+        return;
+    }
+
+    let name = getTitle(tab.url);
+
+    let button = document.createElement("button");
+    button.textContent = "⭐ " + name;
+    button.onclick = () => navigate(tab.url);
+
+    document.querySelector(".bookmarks").appendChild(button);
+
+    alert("Website ditambahkan ke bookmark!");
+}
+
+// JAM DIGITAL
+function updateClock() {
+
+    document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString("id-ID");
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+// MULAI BROWSER
+newTab();
+
+</script>
+</body>
+</html>
