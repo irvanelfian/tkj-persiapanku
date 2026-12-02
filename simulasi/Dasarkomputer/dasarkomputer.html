@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorium Digital — Dasar Operasi Komputer</title>
+<style>
+:root{--navy:#14243b;--blue:#2563eb;--cyan:#06b6d4;--ink:#243247;--muted:#64748b;--paper:#f4f7fb;--line:#dce5ef;--white:#fff;--green:#16a34a;--amber:#d97706}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.55}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:22px 16px 48px}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:30px;color:white;background:linear-gradient(120deg,#14243b,#1e40af 65%,#0891b2);box-shadow:0 14px 35px #1e3a8a25}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff22;border-radius:50%;right:-75px;top:-115px;box-shadow:0 0 0 30px #ffffff0b,0 0 0 65px #ffffff08}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.4px;color:#a5f3fc}
+.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.12;margin:10px 0}
+.hero p{max-width:680px;color:#dbeafe;margin:0}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.pill{border:1px solid #ffffff42;background:#ffffff14;border-radius:99px;padding:6px 11px;font-size:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px;box-shadow:0 5px 18px #14243b08}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.section-head h2{font-size:20px;margin:0;color:var(--navy)}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:800;color:var(--muted)}
+.scenario-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scenario{border:1px solid var(--line);border-radius:13px;background:#fff;padding:13px;text-align:left;color:var(--ink);transition:.2s}
+.scenario:hover,.scenario.active{border-color:var(--blue);background:#eff6ff;transform:translateY(-2px)}
+.scenario strong{display:block;margin:6px 0 2px}
+.scenario small{color:var(--muted);font-size:12px}
+.ico{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:10px;background:#eaf2ff;color:#1d4ed8}
+.ico svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.flow-wrap{background:linear-gradient(180deg,#f8fbff,#f1f6fc);border:1px solid var(--line);border-radius:16px;padding:18px 12px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+.stage{position:relative;border:1px solid #dbe5f0;background:white;border-radius:15px;padding:15px 10px;text-align:center;min-height:150px;cursor:pointer;transition:.2s}
+.stage:hover{transform:translateY(-3px);box-shadow:0 8px 20px #1e40af12}
+.stage.active{border:2px solid var(--blue);background:#eff6ff;box-shadow:0 8px 20px #2563eb18}
+.stage.done{border-color:#86efac;background:#f0fdf4}
+.stage .bigicon{width:52px;height:52px;margin:0 auto 8px;border-radius:15px;display:grid;place-items:center;background:#eaf2ff;color:#1d4ed8}
+.stage .bigicon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.stage b{display:block;color:var(--navy)}
+.stage small{color:var(--muted);font-size:11px}
+.arrow{position:absolute;right:-17px;top:54px;z-index:2;color:#94a3b8;font-size:22px;font-weight:bold}
+.stage:last-child .arrow{display:none}
+.flow-note{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;color:var(--muted);font-size:12px}
+.flow-note span{background:#dbeafe;color:#1d4ed8;border-radius:99px;padding:4px 9px;font-weight:700}
+.detail{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px}
+.detail-card{border:1px solid var(--line);border-radius:14px;padding:17px;background:white}
+.detail-card h3{margin:0 0 7px;color:var(--navy);font-size:18px}
+.detail-card p{margin:0;color:#526176;font-size:14px}
+.example{margin-top:12px;padding:12px;border-radius:11px;background:#f1f5f9;font-size:13px}
+.example b{color:#1e40af}
+.visual{min-height:155px;border-radius:14px;background:#14243b;display:grid;place-items:center;overflow:hidden;padding:10px}
+.visual svg{width:100%;max-width:320px;height:auto}
+.packet{fill:#67e8f9;filter:drop-shadow(0 0 5px #67e8f9)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:750;font-size:13px;background:var(--blue);color:white;box-shadow:0 4px 10px #2563eb25}
+.btn:hover{filter:brightness(1.07)}
+.btn.secondary{background:#e8eef6;color:#334155;box-shadow:none}
+.btn.green{background:#15803d}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:8px;background:#e8eef6;border-radius:20px;overflow:hidden;margin-top:12px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#06b6d4);transition:width .35s}
+.status{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.mini{background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:12px;font-size:12px}
+.mini b{display:block;color:var(--navy);margin-bottom:3px}
+.quiz-q{font-weight:750;color:var(--navy);margin-bottom:10px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.answer{border:1px solid var(--line);border-radius:10px;background:white;padding:10px;text-align:left;font-size:13px;color:var(--ink)}
+.answer:hover{border-color:var(--blue);background:#eff6ff}
+.answer.correct{border-color:#22c55e;background:#f0fdf4}
+.answer.wrong{border-color:#f87171;background:#fef2f2}
+.feedback{font-size:13px;margin-top:9px;min-height:20px;color:var(--muted)}
+.footer{text-align:center;color:#718096;font-size:12px;padding:22px 8px}
+@media(max-width:700px){.app{padding:12px 11px 35px}.hero{padding:24px 20px}.scenario-row{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.arrow{display:none}.detail{grid-template-columns:1fr}.stage{min-height:135px}.mini-grid{grid-template-columns:1fr}.answers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+  <div class="eyebrow">TKJ PERSIAPAN · LABORATORIUM DIGITAL</div>
+  <h1>Bagaimana Komputer Bekerja?</h1>
+  <p>Jadilah operator komputer! Pilih sebuah aktivitas, amati bagaimana data masuk, diproses, ditampilkan, lalu disimpan oleh sistem komputer.</p>
+  <div class="hero-tags"><span class="pill">Kelas X TKJ</span><span class="pill">Materi: Dasar Operasi Komputer</span><span class="pill">Belajar sambil mencoba</span></div>
+</header>
+
+<section class="panel">
+ <div class="section-head"><div><div class="label">01 · Pilih aktivitas</div><h2>Apa yang ingin kamu lakukan?</h2><p>Setiap aktivitas memiliki alur pengolahan data yang sedikit berbeda.</p></div></div>
+ <div class="scenario-row">
+  <button class="scenario active" data-scenario="calc"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="2.8" width="14" height="18.4" rx="2"/><path d="M8 6h8M8 10h2m4 0h2M8 14h2m4 0h2M8 18h2m4 0h2"/></svg></span><strong>Menghitung angka</strong><small>Contoh: 10 + 20 dengan kalkulator</small></button>
+  <button class="scenario" data-scenario="type"><span class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M6 9h.01M9 9h.01M12 9h.01M15 9h.01M18 9h.01M6 12h.01M9 12h.01M12 12h.01M15 12h.01M8 15h8"/></svg></span><strong>Mengetik dokumen</strong><small>Contoh: menulis tugas di aplikasi</small></button>
+  <button class="scenario" data-scenario="save"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3M8 21v-8h8v8"/></svg></span><strong>Menyimpan file</strong><small>Contoh: menyimpan tugas ke SSD</small></button>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="section-head"><div><div class="label">02 · Alur kerja komputer</div><h2>Empat tahap pengolahan data</h2><p>Klik salah satu tahap untuk mempelajari tugas setiap bagian.</p></div></div>
+ <div class="flow-wrap">
+  <div class="flow">
+   <button class="stage active" data-stage="0"><span class="arrow">›</span><span class="bigicon"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 14v6h16v-6"/></svg></span><b>INPUT</b><small>Data dimasukkan</small></button>
+   <button class="stage" data-stage="1"><span class="arrow">›</span><span class="bigicon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 16h8"/></svg></span><b>PROCESS</b><small>Data diolah CPU</small></button>
+   <button class="stage" data-stage="2"><span class="arrow">›</span><span class="bigicon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><b>OUTPUT</b><small>Hasil ditampilkan</small></button>
+   <button class="stage" data-stage="3"><span class="bigicon"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4z"/><path d="M8 5V3h8v2M8 10h8M8 14h8"/></svg></span><b>STORAGE</b><small>Data disimpan</small></button>
+  </div>
+  <div class="flow-note"><span>INPUT</span> → <span>PROCESS</span> → <span>OUTPUT</span> → <span>STORAGE</span></div>
+ </div>
+ <div class="detail">
+  <div class="detail-card"><div class="label" id="stage-label">TAHAP 1</div><h3 id="stage-title">Input — menerima data</h3><p id="stage-desc">Komputer menerima data atau perintah dari pengguna melalui perangkat input.</p><div class="example" id="stage-example"><b>Contoh:</b> Kamu menekan tombol angka 1 dan 0 pada keyboard.</div></div>
+  <div class="visual">
+   <svg viewBox="0 0 320 155" role="img" aria-label="Ilustrasi aliran data menuju komputer">
+    <rect x="8" y="20" width="78" height="90" rx="10" fill="#243b5a" stroke="#7dd3fc"/>
+    <rect x="18" y="31" width="58" height="37" rx="5" fill="#0f172a" stroke="#64748b"/>
+    <path d="M23 79h48M28 87h40M34 95h28" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M90 65h54" stroke="#67e8f9" stroke-width="3" stroke-dasharray="5 5"/>
+    <path d="m136 57 9 8-9 8" stroke="#67e8f9" fill="none" stroke-width="2"/>
+    <rect x="151" y="27" width="76" height="76" rx="13" fill="#1d4ed8" stroke="#93c5fd"/>
+    <path d="M170 50h38M170 62h38M170 74h25" stroke="#dbeafe" stroke-width="4" stroke-linecap="round"/>
+    <path d="M230 65h36" stroke="#67e8f9" stroke-width="3" stroke-dasharray="5 5"/>
+    <path d="m258 57 9 8-9 8" stroke="#67e8f9" fill="none" stroke-width="2"/>
+    <rect x="273" y="42" width="39" height="48" rx="6" fill="#164e63" stroke="#67e8f9"/>
+    <path d="M280 53h25M280 61h25M280 69h17" stroke="#cffafe" stroke-width="2"/>
+    <text x="47" y="128" text-anchor="middle" fill="#cbd5e1" font-size="10">INPUT</text>
+    <text x="189" y="119" text-anchor="middle" fill="#cbd5e1" font-size="10">CPU</text>
+    <text x="292" y="106" text-anchor="middle" fill="#cbd5e1" font-size="9">OUTPUT</text>
+    <circle class="packet" cx="96" cy="65" r="4"/>
+   </svg>
+  </div>
+ </div>
+ <div class="controls"><button class="btn" id="runBtn">▶ Jalankan simulasi</button><button class="btn secondary" id="nextBtn">Tahap berikutnya →</button><button class="btn secondary" id="resetBtn">↺ Ulangi</button></div>
+ <div class="progress"><span id="progressBar"></span></div><div class="status" id="status" aria-live="polite">Siap. Tekan “Jalankan simulasi” untuk melihat aliran data.</div>
+</section>
+
+<section class="panel">
+ <div class="section-head"><div><div class="label">03 · Kenali komponennya</div><h2>Siapa yang bekerja di setiap tahap?</h2><p>Perangkat keras dan perangkat lunak bekerja sama menjalankan instruksi.</p></div></div>
+ <div class="mini-grid">
+  <div class="mini"><b>⌨️ Perangkat input</b>Keyboard, mouse, scanner, dan mikrofon digunakan untuk memasukkan data.</div>
+  <div class="mini"><b>🧠 CPU / Processor</b>Mengolah data dan menjalankan instruksi dari program.</div>
+  <div class="mini"><b>🖥️ Perangkat output</b>Monitor, printer, dan speaker menyampaikan hasil kepada pengguna.</div>
+  <div class="mini"><b>⚡ RAM</b>Menyimpan sementara data dan instruksi yang sedang digunakan.</div>
+  <div class="mini"><b>💾 Storage</b>HDD, SSD, atau flashdisk menyimpan file agar dapat dibuka kembali.</div>
+  <div class="mini"><b>🧩 Software</b>Sistem operasi dan aplikasi memberi instruksi agar perangkat bekerja sesuai kebutuhan.</div>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="section-head"><div><div class="label">04 · Uji pemahaman</div><h2>Cek apakah kamu sudah paham</h2><p>Pilih jawaban yang paling tepat. Kamu akan mendapat umpan balik langsung.</p></div></div>
+ <div class="quiz-q" id="question">1. Perangkat yang menerima masukan berupa huruf dan angka adalah ...</div>
+ <div class="answers" id="answers">
+  <button class="answer" data-answer="a">A. Monitor</button><button class="answer" data-answer="b">B. Keyboard</button><button class="answer" data-answer="c">C. Speaker</button><button class="answer" data-answer="d">D. Printer</button>
+ </div>
+ <div class="feedback" id="feedback" aria-live="polite">Pilih satu jawaban untuk memeriksa pemahamanmu.</div>
+ <div class="controls"><button class="btn" id="quizNext" disabled>Soal berikutnya →</button><button class="btn secondary" id="quizReset">Ulangi kuis</button></div>
+</section>
+<div class="footer">LABORATORIUM DIGITAL · TKJ PERSIAPAN<br>Belajar memahami komputer, satu proses pada satu waktu.</div>
+</div>
+<script>
+(()=>{
+const scenarios={
+ calc:{name:'Menghitung angka',input:'Kamu memasukkan angka 10 dan 20 melalui keyboard atau tombol kalkulator.',process:'Aplikasi kalkulator mengirim instruksi. CPU memproses operasi penjumlahan 10 + 20.',output:'Hasil perhitungan, yaitu 30, ditampilkan pada layar monitor.',storage:'Jika hasil atau catatan disimpan, file dapat ditulis ke media penyimpanan seperti SSD atau HDD.',example:['Menekan tombol 1, 0, +, 2, 0, =.','CPU menjalankan instruksi penjumlahan dari aplikasi.','Monitor menampilkan angka 30.','Catatan hasil dapat disimpan sebagai file.']},
+ type:{name:'Mengetik dokumen',input:'Kamu menekan tombol keyboard untuk memasukkan huruf, angka, dan simbol ke aplikasi pengolah kata.',process:'Aplikasi menerima karakter dan mengolahnya menjadi teks pada dokumen. CPU menjalankan instruksi aplikasi.',output:'Teks dokumen terlihat pada layar monitor sehingga kamu dapat membaca dan memeriksanya.',storage:'Saat menekan Simpan, dokumen ditulis ke SSD, HDD, atau media penyimpanan lain.',example:['Menekan tombol huruf pada keyboard.','Aplikasi pengolah kata memproses karakter.','Tulisan muncul pada layar monitor.','Dokumen disimpan agar dapat dibuka kembali.']},
+ save:{name:'Menyimpan file',input:'Kamu memilih perintah Simpan dan menentukan nama serta lokasi file.',process:'Sistem operasi mengatur proses penulisan data dan berkomunikasi dengan perangkat penyimpanan.',output:'Aplikasi dapat menampilkan pesan bahwa dokumen berhasil disimpan.',storage:'Data file disimpan pada SSD, HDD, atau flashdisk sehingga dapat digunakan kembali.',example:['Memilih menu File → Simpan.','Sistem operasi mengatur proses penyimpanan.','Aplikasi menampilkan konfirmasi penyimpanan.','File tersimpan pada media penyimpanan.']}
+};
+const stages=[
+ {label:'TAHAP 1 · INPUT',title:'Input — menerima data',desc:'Komputer menerima data atau perintah dari pengguna melalui perangkat input. Data dapat berupa teks, angka, suara, atau gerakan.',kind:'input'},
+ {label:'TAHAP 2 · PROCESS',title:'Process — mengolah data',desc:'CPU menjalankan instruksi program untuk mengolah data. RAM membantu menyediakan data dan instruksi yang sedang digunakan.',kind:'process'},
+ {label:'TAHAP 3 · OUTPUT',title:'Output — menghasilkan informasi',desc:'Setelah diproses, komputer menyampaikan hasil kepada pengguna melalui perangkat keluaran.',kind:'output'},
+ {label:'TAHAP 4 · STORAGE',title:'Storage — menyimpan data',desc:'Data atau hasil kerja dapat disimpan pada media penyimpanan agar bisa dibuka dan digunakan kembali.',kind:'storage'}
+];
+let scenario='calc',stage=0,done=0,quizIndex=0,quizLocked=false;
+const $=id=>document.getElementById(id);
+function updateStage(){
+ const s=stages[stage],d=scenarios[scenario];
+ $('stage-label').textContent=s.label;$('stage-title').textContent=s.title;$('stage-desc').textContent=s.desc;
+ $('stage-example').innerHTML='<b>Dalam aktivitas ini:</b> '+d.example[stage];
+ document.querySelectorAll('.stage').forEach((el,i)=>{el.classList.toggle('active',i===stage);el.classList.toggle('done',i<done)});
+ $('progressBar').style.width=(done/4*100)+'%';
+}
+function selectScenario(key){
+ scenario=key;document.querySelectorAll('.scenario').forEach(el=>el.classList.toggle('active',el.dataset.scenario===key));
+ done=0;stage=0;$('status').textContent='Aktivitas dipilih: '+scenarios[key].name+'. Jalankan simulasi untuk memulai.';
+ updateStage();
+}
+document.querySelectorAll('.scenario').forEach(el=>el.addEventListener('click',()=>selectScenario(el.dataset.scenario)));
+document.querySelectorAll('.stage').forEach(el=>el.addEventListener('click',()=>{stage=Number(el.dataset.stage);updateStage();$('status').textContent='Tahap '+(stage+1)+' dipilih. Baca penjelasan, lalu jalankan simulasi.'}));
+function advance(){
+ const d=scenarios[scenario];
+ done=Math.max(done,stage+1);
+ $('status').textContent=stages[stage].title+': '+d[stages[stage].kind];
+ updateStage();
+ if(stage<3){stage++;updateStage();}else{$('status').textContent='🎉 Selesai! Kamu telah mengikuti alur '+d.name+' dari input hingga penyimpanan.';done=4;updateStage();$('progressBar').style.width='100%';}
+}
+$('runBtn').addEventListener('click',advance);
+$('nextBtn').addEventListener('click',()=>{stage=(stage+1)%4;updateStage();$('status').textContent='Kamu sedang melihat '+stages[stage].title+'. Tekan Jalankan simulasi untuk menandai tahap ini selesai.'});
+$('resetBtn').addEventListener('click',()=>{stage=0;done=0;updateStage();$('status').textContent='Simulasi diulang. Mulai lagi dari tahap input.'});
+const questions=[
+ {q:'Perangkat yang menerima masukan berupa huruf dan angka adalah ...',a:['Monitor','Keyboard','Speaker','Printer'],k:1,why:'Keyboard adalah perangkat input untuk memasukkan teks, angka, dan perintah.'},
+ {q:'Komponen utama yang menjalankan instruksi dan mengolah data adalah ...',a:['CPU / Processor','Monitor','Printer','Flashdisk'],k:0,why:'CPU atau processor menjalankan instruksi dan mengolah data.'},
+ {q:'Hasil pengolahan data yang ditampilkan kepada pengguna disebut ...',a:['Input','Storage','Output','Folder'],k:2,why:'Output adalah hasil pengolahan data yang disampaikan kepada pengguna.'},
+ {q:'Perangkat yang menyimpan file agar dapat dibuka kembali adalah ...',a:['Mouse','RAM saja','Keyboard','SSD atau HDD'],k:3,why:'SSD dan HDD merupakan media penyimpanan untuk menyimpan file.'},
+ {q:'Urutan alur dasar kerja komputer yang tepat adalah ...',a:['Output → Input → Process','Input → Process → Output','Storage → Output → Input','Process → Input → Storage'],k:1,why:'Alur dasarnya adalah input, kemudian process, lalu output. Hasilnya dapat disimpan melalui storage.'}
+];
+function showQuestion(){
+ const q=questions[quizIndex];quizLocked=false;
+ $('question').textContent=(quizIndex+1)+'. '+q.q;
+ $('answers').innerHTML=q.a.map((a,i)=>'<button class="answer" data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('');
+ $('feedback').textContent='Pilih satu jawaban untuk memeriksa pemahamanmu.';$('quizNext').disabled=true;
+ $('quizNext').textContent=quizIndex===questions.length-1?'Lihat hasil':'Soal berikutnya →';
+ document.querySelectorAll('.answer').forEach(btn=>btn.addEventListener('click',()=>{
+  if(quizLocked)return;quizLocked=true;const chosen=Number(btn.dataset.answer),correct=chosen===q.k;
+  btn.classList.add(correct?'correct':'wrong');
+  if(!correct)document.querySelectorAll('.answer')[q.k].classList.add('correct');
+  $('feedback').textContent=(correct?'Benar! ':'Belum tepat. ')+q.why;$('quizNext').disabled=false;
+ }));
+}
+$('quizNext').addEventListener('click',()=>{
+ if(quizIndex<questions.length-1){quizIndex++;showQuestion();}
+ else{$('question').textContent='Kuis selesai!';$('answers').innerHTML='';$('feedback').textContent='Kamu telah menyelesaikan '+questions.length+' soal. Tekan “Ulangi kuis” untuk mencoba kembali.';$('quizNext').disabled=true;}
+});
+$('quizReset').addEventListener('click',()=>{quizIndex=0;showQuestion()});
+showQuestion();updateStage();
+})();
+</script>
+</body>
+</html>
