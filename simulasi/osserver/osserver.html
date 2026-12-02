@@ -1,0 +1,813 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MELATI SERVER OS</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:#07111f;
+    color:#eaf4ff;
+    overflow-x:hidden;
+}
+
+header {
+    height:70px;
+    background:#101f35;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 25px;
+    border-bottom:1px solid #25415e;
+}
+
+.logo {
+    color:#42eaff;
+    font-size:25px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+.logo span {
+    color:#fff;
+}
+
+.clock {
+    color:#51eaff;
+    font-weight:bold;
+}
+
+.layout {
+    display:flex;
+    min-height:calc(100vh - 70px);
+}
+
+.sidebar {
+    width:235px;
+    background:#0d192b;
+    padding:20px 12px;
+    border-right:1px solid #243c58;
+}
+
+.sidebar h3 {
+    color:#6f91ad;
+    font-size:12px;
+    margin:15px 12px;
+}
+
+.nav {
+    padding:13px;
+    margin:5px 0;
+    border-radius:9px;
+    cursor:pointer;
+    color:#c3d6e8;
+    transition:.3s;
+}
+
+.nav:hover,.nav.active {
+    background:#163b58;
+    color:#45eaff;
+    transform:translateX(4px);
+}
+
+main {
+    flex:1;
+    padding:25px;
+    min-width:0;
+}
+
+.page {
+    display:none;
+    animation:fade .4s;
+}
+
+.page.active {
+    display:block;
+}
+
+@keyframes fade {
+    from {opacity:0;transform:translateY(10px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.heading {
+    margin-bottom:22px;
+}
+
+.heading h1 {
+    font-size:27px;
+    margin-bottom:7px;
+}
+
+.heading p {
+    color:#8ba7c1;
+}
+
+.status {
+    color:#35efaa;
+}
+
+.cards {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.card {
+    background:linear-gradient(145deg,#132a43,#0d1d31);
+    border:1px solid #254461;
+    border-radius:13px;
+    padding:20px;
+    min-width:0;
+    box-shadow:0 5px 20px #0003;
+}
+
+.card small {
+    color:#91a9bf;
+}
+
+.card h2 {
+    font-size:29px;
+    margin:12px 0;
+    color:#42eaff;
+}
+
+.card p {
+    font-size:12px;
+    color:#35e9aa;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:17px;
+    margin-bottom:20px;
+}
+
+.panel {
+    background:#102139;
+    border:1px solid #254461;
+    border-radius:13px;
+    padding:20px;
+    margin-bottom:17px;
+    min-width:0;
+}
+
+.panel h3 {
+    margin-bottom:18px;
+}
+
+.chart {
+    width:100%;
+    height:180px;
+}
+
+.chart svg {
+    width:100%;
+    height:100%;
+}
+
+.line {
+    fill:none;
+    stroke:#43eaff;
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-dasharray:600;
+    animation:draw 4s linear infinite;
+}
+
+@keyframes draw {
+    to {stroke-dashoffset:1200}
+}
+
+.progress {
+    height:9px;
+    background:#253d56;
+    border-radius:20px;
+    margin:10px 0 17px;
+    overflow:hidden;
+}
+
+.progress div {
+    height:100%;
+    background:linear-gradient(90deg,#1ab9e9,#42f0bc);
+    border-radius:20px;
+    transition:width .5s;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+}
+
+th,td {
+    text-align:left;
+    padding:13px 9px;
+    border-bottom:1px solid #294058;
+}
+
+th {
+    color:#42dff5;
+}
+
+button {
+    background:#087da5;
+    color:white;
+    border:0;
+    border-radius:7px;
+    padding:10px 15px;
+    cursor:pointer;
+    margin:4px;
+    transition:.2s;
+}
+
+button:hover {
+    background:#0eb8d7;
+    transform:translateY(-2px);
+}
+
+button.red {
+    background:#c03950;
+}
+
+button.green {
+    background:#168c68;
+}
+
+input,select {
+    background:#09182a;
+    color:white;
+    border:1px solid #31506c;
+    border-radius:7px;
+    padding:11px;
+    margin:5px 0;
+    max-width:100%;
+}
+
+input {
+    width:100%;
+}
+
+.terminal {
+    background:#020b14;
+    padding:17px;
+    border-radius:10px;
+    min-height:280px;
+    font-family:monospace;
+    color:#45f4a5;
+    overflow:auto;
+}
+
+.terminal input {
+    background:transparent;
+    border:0;
+    color:#45f4a5;
+    font-family:monospace;
+    outline:none;
+}
+
+.log {
+    padding:11px;
+    border-bottom:1px solid #2a4056;
+    color:#b5cce0;
+    font-size:13px;
+}
+
+.file {
+    display:inline-block;
+    background:#17334d;
+    padding:17px;
+    border-radius:10px;
+    margin:8px;
+    min-width:115px;
+    text-align:center;
+    cursor:pointer;
+}
+
+.file:hover {
+    background:#24567a;
+}
+
+footer {
+    padding:20px;
+    text-align:center;
+    color:#7896ae;
+    font-size:12px;
+    border-top:1px solid #243b54;
+}
+
+@media(max-width:950px) {
+    .cards {grid-template-columns:repeat(2,1fr)}
+    .grid {grid-template-columns:1fr}
+}
+
+@media(max-width:650px) {
+    .layout {display:block}
+    .sidebar {
+        width:100%;
+        display:flex;
+        overflow-x:auto;
+        padding:8px;
+    }
+    .sidebar h3 {display:none}
+    .nav {white-space:nowrap;padding:12px}
+    main {padding:13px}
+    header {padding:0 12px}
+    .logo {font-size:19px}
+    .cards {grid-template-columns:1fr 1fr}
+    .card {padding:13px}
+    .card h2 {font-size:22px}
+    table {font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✦ MELATI <span>SERVER OS</span></div>
+    <div class="clock" id="clock">00:00:00</div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <h3>MAIN MENU</h3>
+    <div class="nav active" onclick="showPage('dashboard',this)">▦ Dashboard</div>
+    <div class="nav" onclick="showPage('monitor',this)">◉ Monitoring</div>
+    <div class="nav" onclick="showPage('storage',this)">▤ File Manager</div>
+    <div class="nav" onclick="showPage('terminal',this)">⌘ Terminal</div>
+    <div class="nav" onclick="showPage('users',this)">♙ Users</div>
+    <div class="nav" onclick="showPage('network',this)">⌁ Network</div>
+    <div class="nav" onclick="showPage('process',this)">⚙ Processes</div>
+    <div class="nav" onclick="showPage('settings',this)">⚒ Settings</div>
+</aside>
+
+<main>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+<div class="heading">
+    <h1>Dashboard Server</h1>
+    <p>Selamat datang di MELATI Server Operating System.</p>
+    <p class="status" id="serverStatus">● SERVER ONLINE</p>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <small>CPU USAGE</small>
+        <h2 id="cpu">35%</h2>
+        <p>● Processor aktif</p>
+    </div>
+    <div class="card">
+        <small>MEMORY RAM</small>
+        <h2 id="ram">62%</h2>
+        <p>● Memory digunakan</p>
+    </div>
+    <div class="card">
+        <small>STORAGE</small>
+        <h2>48%</h2>
+        <p>● Disk sehat</p>
+    </div>
+    <div class="card">
+        <small>NETWORK</small>
+        <h2 id="networkSpeed">120</h2>
+        <p>● Mbps simulasi</p>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="panel">
+        <h3>Server Performance</h3>
+        <div class="chart">
+            <svg viewBox="0 0 500 180" preserveAspectRatio="none">
+                <path d="M0 40 H500 M0 85 H500 M0 130 H500" stroke="#29425a" fill="none"/>
+                <path class="line" d="M0 120 Q30 100 55 110 T110 75 T165 105 T220 50 T275 90 T330 35 T385 80 T440 45 T500 60"/>
+            </svg>
+        </div>
+        <small style="color:#8ba7c1">Grafik performa server secara real-time (simulasi)</small>
+    </div>
+
+    <div class="panel">
+        <h3>Resource Usage</h3>
+        CPU
+        <div class="progress"><div id="cpuBar" style="width:35%"></div></div>
+        RAM
+        <div class="progress"><div id="ramBar" style="width:62%"></div></div>
+        DISK
+        <div class="progress"><div style="width:48%"></div></div>
+        <p style="color:#35e9aa;font-size:13px">Semua sistem berjalan normal.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>Aktivitas Server Terbaru</h3>
+    <div id="activity">
+        <div class="log">[SYSTEM] MELATI Server OS berhasil dijalankan.</div>
+        <div class="log">[NETWORK] Jaringan terhubung.</div>
+        <div class="log">[SECURITY] Sistem keamanan aktif.</div>
+    </div>
+</div>
+</section>
+
+<!-- MONITORING -->
+<section class="page" id="monitor">
+<div class="heading">
+    <h1>System Monitoring</h1>
+    <p>Pemantauan perangkat keras server.</p>
+</div>
+<div class="cards">
+    <div class="card"><small>CPU</small><h2 id="mCpu">35%</h2></div>
+    <div class="card"><small>RAM</small><h2 id="mRam">62%</h2></div>
+    <div class="card"><small>DISK</small><h2>48%</h2></div>
+    <div class="card"><small>TEMPERATURE</small><h2 id="temp">45°C</h2></div>
+</div>
+<div class="panel">
+    <h3>Monitoring Resources</h3>
+    CPU Usage
+    <div class="progress"><div id="mCpuBar" style="width:35%"></div></div>
+    RAM Usage
+    <div class="progress"><div id="mRamBar" style="width:62%"></div></div>
+    Disk Usage
+    <div class="progress"><div style="width:48%"></div></div>
+</div>
+</section>
+
+<!-- STORAGE -->
+<section class="page" id="storage">
+<div class="heading">
+    <h1>File Manager</h1>
+    <p>Pengelolaan file dan direktori server.</p>
+</div>
+<div class="panel">
+    <h3>Server Root /</h3>
+    <div id="files">
+        <div class="file" onclick="openFolder('System')">📁<br>System</div>
+        <div class="file" onclick="openFolder('Users')">📁<br>Users</div>
+        <div class="file" onclick="openFolder('Backup')">📁<br>Backup</div>
+        <div class="file" onclick="openFolder('Logs')">📁<br>Logs</div>
+    </div>
+    <hr style="border-color:#294058;margin:15px 0">
+    <input id="fileName" placeholder="Masukkan nama file baru">
+    <button onclick="createFile()">+ Buat File</button>
+    <button onclick="createFolder()">+ Buat Folder</button>
+    <div id="fileMessage"></div>
+</div>
+</section>
+
+<!-- TERMINAL -->
+<section class="page" id="terminal">
+<div class="heading">
+    <h1>Server Terminal</h1>
+    <p>Simulasi command line interface.</p>
+</div>
+<div class="panel">
+    <div class="terminal" id="terminalOutput">
+        MELATI SERVER OS v1.0<br>
+        Type 'help' to see available commands.<br>
+        root@melati:~#
+        <input id="command" placeholder="Ketik perintah..." onkeydown="if(event.key==='Enter')runCommand()">
+    </div>
+    <button onclick="runCommand()">Jalankan</button>
+    <button onclick="clearTerminal()">Clear</button>
+</div>
+</section>
+
+<!-- USERS -->
+<section class="page" id="users">
+<div class="heading">
+    <h1>User Management</h1>
+    <p>Manajemen akun pengguna server.</p>
+</div>
+<div class="panel">
+    <h3>Daftar Pengguna</h3>
+    <table>
+        <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="userList">
+            <tr><td>admin</td><td>Administrator</td><td>Online</td><td><button onclick="removeUser(this)">Hapus</button></td></tr>
+            <tr><td>melati</td><td>Operator</td><td>Online</td><td><button onclick="removeUser(this)">Hapus</button></td></tr>
+        </tbody>
+    </table>
+    <br>
+    <input id="username" placeholder="Nama pengguna baru">
+    <select id="role">
+        <option>Administrator</option>
+        <option>Operator</option>
+        <option>User</option>
+    </select>
+    <button onclick="addUser()">+ Tambah Pengguna</button>
+</div>
+</section>
+
+<!-- NETWORK -->
+<section class="page" id="network">
+<div class="heading">
+    <h1>Network Management</h1>
+    <p>Informasi koneksi jaringan server.</p>
+</div>
+<div class="cards">
+    <div class="card"><small>CONNECTION</small><h2>ONLINE</h2></div>
+    <div class="card"><small>IP ADDRESS</small><h2 style="font-size:21px">192.168.1.10</h2></div>
+    <div class="card"><small>DOWNLOAD</small><h2 id="download">85 Mbps</h2></div>
+    <div class="card"><small>UPLOAD</small><h2 id="upload">42 Mbps</h2></div>
+</div>
+<div class="panel">
+    <h3>Network Information</h3>
+    <div class="log">Interface: Ethernet 0</div>
+    <div class="log">Gateway: 192.168.1.1</div>
+    <div class="log">DNS: 8.8.8.8</div>
+    <div class="log">Protocol: TCP/IP</div>
+    <button onclick="alert('Simulasi: pemeriksaan koneksi selesai!')">Test Connection</button>
+</div>
+</section>
+
+<!-- PROCESSES -->
+<section class="page" id="process">
+<div class="heading">
+    <h1>Running Processes</h1>
+    <p>Daftar proses sistem yang sedang berjalan.</p>
+</div>
+<div class="panel">
+<table>
+<thead><tr><th>PID</th><th>Process</th><th>CPU</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="processList">
+<tr><td>101</td><td>system_core</td><td>5%</td><td>Running</td><td><button onclick="stopProcess(this)">Stop</button></td></tr>
+<tr><td>102</td><td>network_service</td><td>12%</td><td>Running</td><td><button onclick="stopProcess(this)">Stop</button></td></tr>
+<tr><td>103</td><td>database</td><td>18%</td><td>Running</td><td><button onclick="stopProcess(this)">Stop</button></td></tr>
+<tr><td>104</td><td>security_service</td><td>3%</td><td>Running</td><td><button onclick="stopProcess(this)">Stop</button></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+<div class="heading">
+    <h1>Server Settings</h1>
+    <p>Pengaturan dan pengelolaan sistem server.</p>
+</div>
+<div class="panel">
+    <h3>Server Control</h3>
+    <p>Status: <span id="settingStatus" class="status">ONLINE</span></p>
+    <br>
+    <button class="green" onclick="startServer()">▶ Start Server</button>
+    <button onclick="restartServer()">↻ Restart Server</button>
+    <button class="red" onclick="shutdownServer()">⏻ Shutdown Server</button>
+</div>
+<div class="panel">
+    <h3>System Information</h3>
+    <div class="log">Operating System: MELATI Server OS</div>
+    <div class="log">Version: 1.0.0</div>
+    <div class="log">Architecture: x64 (simulasi)</div>
+    <div class="log">Developer: MELATI</div>
+    <div class="log">System Type: Server Management Simulator</div>
+</div>
+</section>
+
+</main>
+</div>
+
+<footer>
+    MELATI SERVER OS © 2026 | Created by MELATI
+    <br>Server Operating System Simulator
+</footer>
+
+<script>
+// JAM DIGITAL
+function updateClock(){
+    document.getElementById("clock").textContent =
+    new Date().toLocaleString("id-ID");
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// NAVIGASI
+function showPage(id,element){
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+    element.classList.add("active");
+}
+
+// MONITORING SIMULASI
+let cpu=35,ram=62;
+
+setInterval(()=>{
+    if(!serverOnline)return;
+    cpu=Math.floor(20+Math.random()*65);
+    ram=Math.floor(40+Math.random()*40);
+
+    document.getElementById("cpu").textContent=cpu+"%";
+    document.getElementById("ram").textContent=ram+"%";
+    document.getElementById("mCpu").textContent=cpu+"%";
+    document.getElementById("mRam").textContent=ram+"%";
+
+    document.getElementById("cpuBar").style.width=cpu+"%";
+    document.getElementById("ramBar").style.width=ram+"%";
+    document.getElementById("mCpuBar").style.width=cpu+"%";
+    document.getElementById("mRamBar").style.width=ram+"%";
+
+    document.getElementById("networkSpeed").textContent=
+    Math.floor(50+Math.random()*150);
+
+    document.getElementById("temp").textContent=
+    Math.floor(38+Math.random()*20)+"°C";
+
+    document.getElementById("download").textContent=
+    Math.floor(50+Math.random()*100)+" Mbps";
+
+    document.getElementById("upload").textContent=
+    Math.floor(20+Math.random()*70)+" Mbps";
+
+},2000);
+
+// LOG AKTIVITAS
+function logActivity(message){
+    let activity=document.getElementById("activity");
+    let log=document.createElement("div");
+    log.className="log";
+    log.textContent="["+new Date().toLocaleTimeString()+"] "+message;
+    activity.prepend(log);
+}
+
+// STATUS SERVER
+let serverOnline=true;
+
+function updateServerStatus(){
+    let text=serverOnline?"● SERVER ONLINE":"● SERVER OFFLINE";
+    document.getElementById("serverStatus").textContent=text;
+    document.getElementById("serverStatus").style.color=
+    serverOnline?"#35efaa":"#ff647c";
+    document.getElementById("settingStatus").textContent=
+    serverOnline?"ONLINE":"OFFLINE";
+}
+
+function startServer(){
+    serverOnline=true;
+    updateServerStatus();
+    logActivity("Server berhasil dinyalakan.");
+}
+
+function shutdownServer(){
+    if(confirm("Yakin ingin mematikan server?")){
+        serverOnline=false;
+        updateServerStatus();
+        logActivity("Server telah dimatikan.");
+    }
+}
+
+function restartServer(){
+    serverOnline=false;
+    updateServerStatus();
+    logActivity("Server sedang melakukan restart...");
+    setTimeout(()=>{
+        serverOnline=true;
+        updateServerStatus();
+        logActivity("Server berhasil restart.");
+        alert("MELATI Server berhasil direstart!");
+    },2000);
+}
+
+// FILE MANAGER
+function openFolder(name){
+    document.getElementById("fileMessage").textContent=
+    "📂 Membuka direktori: /"+name;
+}
+
+function createFile(){
+    let name=document.getElementById("fileName").value.trim();
+    if(!name)return alert("Masukkan nama file!");
+
+    let file=document.createElement("div");
+    file.className="file";
+    file.innerHTML="📄<br>"+escapeHTML(name);
+    document.getElementById("files").appendChild(file);
+
+    document.getElementById("fileMessage").textContent=
+    "File "+name+" berhasil dibuat (simulasi).";
+    document.getElementById("fileName").value="";
+    logActivity("File baru dibuat: "+name);
+}
+
+function createFolder(){
+    let name=document.getElementById("fileName").value.trim();
+    if(!name)return alert("Masukkan nama folder!");
+
+    let folder=document.createElement("div");
+    folder.className="file";
+    folder.innerHTML="📁<br>"+escapeHTML(name);
+    folder.onclick=()=>openFolder(name);
+    document.getElementById("files").appendChild(folder);
+
+    document.getElementById("fileMessage").textContent=
+    "Folder "+name+" berhasil dibuat.";
+    document.getElementById("fileName").value="";
+    logActivity("Folder baru dibuat: "+name);
+}
+
+function escapeHTML(text){
+    return text.replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",
+        '"':"&quot;","'":"&#39;"
+    }[c]));
+}
+
+// TERMINAL
+function runCommand(){
+    let input=document.getElementById("command");
+    let cmd=input.value.trim().toLowerCase();
+    if(!cmd)return;
+
+    let output=document.getElementById("terminalOutput");
+    let response="Command tidak dikenali. Ketik help.";
+
+    const commands={
+        "help":"Perintah: help, status, date, ls, users, cpu, ram, clear, restart, shutdown, uptime, version",
+        "status":()=>serverOnline?"Server ONLINE":"Server OFFLINE",
+        "date":()=>new Date().toString(),
+        "ls":"System   Users   Backup   Logs",
+        "users":"admin   melati",
+        "cpu":()=>cpu+"% CPU Usage",
+        "ram":()=>ram+"% RAM Usage",
+        "uptime":"MELATI Server berjalan dalam mode simulasi.",
+        "version":"MELATI SERVER OS v1.0.0",
+        "restart":"Server restart diminta. Gunakan tombol Settings untuk simulasi restart.",
+        "shutdown":"Gunakan tombol Shutdown pada Settings."
+    };
+
+    if(cmd==="clear"){
+        output.innerHTML="";
+        input.value="";
+        return;
+    }
+
+    if(commands[cmd]){
+        response=typeof commands[cmd]==="function"?
+        commands[cmd]():commands[cmd];
+    }
+
+    output.innerHTML+=
+    "<br><br>root@melati:~# "+escapeHTML(input.value)+
+    "<br>"+escapeHTML(response)+
+    "<br>root@melati:~# <input id='command' placeholder='Ketik perintah...' onkeydown=\"if(event.key==='Enter')runCommand()\">";
+
+    input.value="";
+    document.getElementById("command").focus();
+}
+
+function clearTerminal(){
+    document.getElementById("terminalOutput").innerHTML=
+    "Terminal dibersihkan.<br>root@melati:~# <input id='command' placeholder='Ketik perintah...' onkeydown=\"if(event.key==='Enter')runCommand()\">";
+}
+
+// USER MANAGEMENT
+function addUser(){
+    let name=document.getElementById("username").value.trim();
+    let role=document.getElementById("role").value;
+
+    if(!name)return alert("Masukkan username!");
+    if(!/^[a-zA-Z0-9_-]+$/.test(name))
+        return alert("Username hanya boleh berisi huruf, angka, _ dan -.");
+
+    let row=document.createElement("tr");
+    row.innerHTML="<td>"+escapeHTML(name)+"</td>"+
+    "<td>"+escapeHTML(role)+"</td><td>Online</td>"+
+    "<td><button onclick='removeUser(this)'>Hapus</button></td>";
+
+    document.getElementById("userList").appendChild(row);
+    document.getElementById("username").value="";
+    logActivity("Pengguna baru ditambahkan: "+name);
+}
+
+function removeUser(button){
+    let row=button.closest("tr");
+    if(confirm("Hapus pengguna "+row.cells[0].textContent+"?")){
+        logActivity("Pengguna dihapus: "+row.cells[0].textContent);
+        row.remove();
+    }
+}
+
+// PROCESS MANAGEMENT
+function stopProcess(button){
+    let row=button.closest("tr");
+    row.cells[3].textContent="Stopped";
+    button.disabled=true;
+    button.textContent="Stopped";
+    logActivity("Proses dihentikan: "+row.cells[1].textContent);
+}
+
+updateServerStatus();
+</script>
+</body>
+</html>
