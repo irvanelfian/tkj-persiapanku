@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi FTP Server - FileZilla</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #e8edf3;
+    color: #263445;
+}
+
+header {
+    background: linear-gradient(120deg,#173d65,#247bb0);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p {
+    margin-bottom: 0;
+    color: #d5eaff;
+}
+
+.creator {
+    color: #ffe69b;
+    font-weight: bold;
+    margin-top: 9px;
+}
+
+.app {
+    max-width: 1250px;
+    margin: 20px auto;
+    background: white;
+    border: 1px solid #b7c3ce;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px #0002;
+}
+
+.titlebar {
+    background: #f2f5f8;
+    padding: 12px;
+    border-bottom: 1px solid #cbd5df;
+    font-weight: bold;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #ddd;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    padding: 10px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+button:hover {
+    filter: brightness(.9);
+    transform: translateY(-1px);
+}
+
+.connect { background: #168c53; color: white; }
+.disconnect { background: #d84d4d; color: white; }
+.upload { background: #277cc0; color: white; }
+.download { background: #7954bd; color: white; }
+.add { background: #e5a52b; color: white; }
+.clear { background: #667788; color: white; }
+
+.connection {
+    padding: 15px;
+    background: #f5f8fb;
+    border-bottom: 1px solid #ddd;
+}
+
+.connection h3 {
+    margin-top: 0;
+}
+
+.inputs {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 10px;
+}
+
+input {
+    padding: 10px;
+    width: 100%;
+    border: 1px solid #bbc8d4;
+    border-radius: 5px;
+    outline-color: #2387c5;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #ffe5e5;
+    color: #bd2929;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.status.online {
+    background: #d7f8e4;
+    color: #16884b;
+}
+
+.network {
+    padding: 15px;
+    background: #f8fbff;
+    border-bottom: 1px solid #ddd;
+}
+
+.network h3 {
+    margin-top: 0;
+}
+
+.network svg {
+    width: 100%;
+    height: 180px;
+}
+
+.pulse {
+    stroke-dasharray: 9 7;
+    animation: move 1s linear infinite;
+}
+
+@keyframes move {
+    to { stroke-dashoffset: -32; }
+}
+
+.computers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    text-align: center;
+}
+
+.computer {
+    background: #eaf3fc;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.computer svg {
+    width: 100%;
+    max-height: 110px;
+}
+
+.panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 15px;
+}
+
+.panel {
+    border: 1px solid #ccd5de;
+    border-radius: 7px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.panel h3 {
+    background: #e9f1f8;
+    padding: 12px;
+    margin: 0;
+    font-size: 15px;
+}
+
+.path {
+    background: #f8fafc;
+    padding: 9px;
+    border-bottom: 1px solid #ddd;
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.file-list {
+    min-height: 200px;
+    padding: 8px;
+}
+
+.file {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 10px;
+    border-bottom: 1px solid #edf0f3;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.file:hover {
+    background: #e4f1ff;
+}
+
+.file.selected {
+    background: #cde6ff;
+}
+
+.file small {
+    color: #738295;
+}
+
+.progress-area {
+    padding: 15px;
+    border-top: 1px solid #ddd;
+}
+
+.progress {
+    height: 18px;
+    background: #e1e6eb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#1d9a68,#62c99a);
+    transition: width .15s;
+}
+
+.progress-text {
+    margin-top: 7px;
+    font-size: 13px;
+}
+
+.log {
+    margin: 15px;
+    border: 1px solid #b9c6d2;
+    border-radius: 7px;
+}
+
+.log h3 {
+    margin: 0;
+    background: #263d55;
+    color: white;
+    padding: 12px;
+}
+
+.log-content {
+    background: #172432;
+    color: #9ee8ba;
+    height: 160px;
+    overflow-y: auto;
+    padding: 12px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+footer {
+    text-align: center;
+    padding: 18px;
+    background: #173d65;
+    color: white;
+}
+
+footer strong {
+    color: #ffe69b;
+}
+
+@media(max-width:700px) {
+    .inputs {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .panels {
+        grid-template-columns: 1fr;
+    }
+
+    .computers {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>FTP SERVER SIMULATOR</h1>
+    <p>Simulasi Transfer File Menggunakan FileZilla di Windows</p>
+    <div class="creator">CREATED BY: DESTRI WANTI CANTIK</div>
+</header>
+
+<div class="app">
+
+<div class="titlebar">
+    🟠 FileZilla Client - FTP Connection Simulator
+</div>
+
+<div class="toolbar">
+    <button class="connect" onclick="connectFTP()">🔌 Connect</button>
+    <button class="disconnect" onclick="disconnectFTP()">⛔ Disconnect</button>
+    <button class="upload" onclick="uploadFile()">⬆ Upload</button>
+    <button class="download" onclick="downloadFile()">⬇ Download</button>
+    <button class="add" onclick="addFile()">➕ Tambah File</button>
+    <button class="clear" onclick="clearLog()">🗑 Clear Log</button>
+</div>
+
+<div class="connection">
+    <h3>⚙️ Quickconnect - Pengaturan FTP</h3>
+
+    <div class="inputs">
+        <input id="host" value="192.168.1.10" placeholder="Host">
+        <input id="username" value="ftpuser" placeholder="Username">
+        <input id="password" type="password" value="12345" placeholder="Password">
+        <input id="port" value="21" placeholder="Port">
+        <button class="connect" onclick="connectFTP()">Connect</button>
+    </div>
+
+    <div id="status" class="status">● DISCONNECTED</div>
+</div>
+
+<div class="network">
+    <h3>🌐 Topologi Jaringan FTP</h3>
+
+    <svg viewBox="0 0 800 190">
+
+        <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8"
+            refX="5" refY="3" orient="auto">
+                <path d="M0 0 L6 3 L0 6" fill="#2485ca"/>
+            </marker>
+        </defs>
+
+        <rect x="60" y="20" width="180" height="125"
+        rx="12" fill="#dceeff" stroke="#3685bd" stroke-width="2"/>
+
+        <rect x="560" y="20" width="180" height="125"
+        rx="12" fill="#d9f4e3" stroke="#29975e" stroke-width="2"/>
+
+        <!-- CLIENT PC -->
+        <rect x="110" y="43" width="80" height="52"
+        rx="4" fill="#263d55"/>
+
+        <rect x="117" y="50" width="66" height="38"
+        fill="#78c6f7"/>
+
+        <path d="M145 95 V108 H130 V112 H170 V108 H155 V95"
+        fill="#263d55"/>
+
+        <text x="150" y="130" font-size="14"
+        text-anchor="middle" fill="#17466e" font-weight="bold">
+        CLIENT
+        </text>
+
+        <!-- SERVER -->
+        <rect x="610" y="39" width="80" height="72"
+        rx="5" fill="#263d55"/>
+
+        <rect x="618" y="47" width="64" height="17"
+        rx="3" fill="#67b6dd"/>
+
+        <rect x="618" y="69" width="64" height="17"
+        rx="3" fill="#67b6dd"/>
+
+        <circle cx="675" cy="55" r="3" fill="#65ffad"/>
+        <circle cx="675" cy="77" r="3" fill="#65ffad"/>
+
+        <text x="650" y="130" font-size="14"
+        text-anchor="middle" fill="#176b42" font-weight="bold">
+        FTP SERVER
+        </text>
+
+        <!-- CONNECTION -->
+        <path id="connectionLine"
+        d="M240 80 H560"
+        stroke="#aab7c5" stroke-width="4"
+        stroke-dasharray="8 8" fill="none"/>
+
+        <path id="dataLine"
+        d="M240 80 H560"
+        stroke="#22b977" stroke-width="4"
+        stroke-dasharray="8 8" fill="none"
+        opacity="0"/>
+
+        <circle id="packet" cx="240" cy="80" r="9"
+        fill="#ffad31" opacity="0"/>
+
+        <text x="400" y="62" text-anchor="middle"
+        font-size="14" fill="#49667d" font-weight="bold">
+        FTP PORT 21
+        </text>
+
+        <text x="400" y="105" text-anchor="middle"
+        font-size="12" fill="#49667d">
+        File Transfer Protocol
+        </text>
+
+    </svg>
+
+    <div class="computers">
+        <div class="computer">
+            💻 <b>Windows Client</b>
+            <div>IP: 192.168.1.20</div>
+            <small>FileZilla Client</small>
+        </div>
+
+        <div class="computer">
+            🖥️ <b>FTP Server</b>
+            <div id="serverIP">IP: 192.168.1.10</div>
+            <small>FileZilla Server</small>
+        </div>
+    </div>
+</div>
+
+<div class="panels">
+
+    <div class="panel">
+        <h3>💻 Local Site - Windows Client</h3>
+        <div class="path">C:\Users\Windows\Documents</div>
+        <div class="file-list" id="localFiles"></div>
+    </div>
+
+    <div class="panel">
+        <h3>🖥️ Remote Site - FTP Server</h3>
+        <div class="path">/home/ftpuser/</div>
+        <div class="file-list" id="remoteFiles"></div>
+    </div>
+
+</div>
+
+<div class="progress-area">
+    <b>📦 File Transfer Progress</b>
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText">
+        Menunggu transfer file...
+    </div>
+</div>
+
+<div class="log">
+    <h3>📋 Message Log - Aktivitas FTP</h3>
+    <div class="log-content" id="logs">
+        <div>[INFO] FileZilla Client Simulator dimulai.</div>
+        <div>[INFO] Menunggu koneksi ke FTP Server...</div>
+    </div>
+</div>
+
+</div>
+
+<footer>
+    <div>SIMULASI PEMBELAJARAN JARINGAN KOMPUTER</div>
+    <div>Dibuat oleh <strong>DESTRI WANTI CANTIK</strong></div>
+    <div>XI TKJ | FTP SERVER & FILEZILLA</div>
+</footer>
+
+<script>
+
+// DATA FILE
+let localFiles = [
+    {name:"laporan.docx",size:"120 KB"},
+    {name:"gambar.jpg",size:"450 KB"},
+    {name:"materi.pdf",size:"2 MB"},
+    {name:"index.html",size:"15 KB"},
+    {name:"video.mp4",size:"8 MB"}
+];
+
+let remoteFiles = [
+    {name:"backup.zip",size:"5 MB"},
+    {name:"website.html",size:"20 KB"},
+    {name:"data.txt",size:"10 KB"}
+];
+
+let connected = false;
+let selectedLocal = -1;
+let selectedRemote = -1;
+let transferring = false;
+let transferTimer = null;
+
+// LOG
+function log(message,type="INFO") {
+    const logs = document.getElementById("logs");
+    const time = new Date().toLocaleTimeString("id-ID");
+
+    const line = document.createElement("div");
+    line.textContent = "[" + time + "] [" + type + "] " + message;
+
+    logs.appendChild(line);
+    logs.scrollTop = logs.scrollHeight;
+}
+
+function clearLog() {
+    document.getElementById("logs").innerHTML = "";
+    log("Log aktivitas dibersihkan.");
+}
+
+// TAMPILKAN FILE
+function renderFiles() {
+
+    const local = document.getElementById("localFiles");
+    const remote = document.getElementById("remoteFiles");
+
+    local.innerHTML = "";
+    remote.innerHTML = "";
+
+    localFiles.forEach((file,index) => {
+
+        const div = document.createElement("div");
+        div.className = "file" +
+        (selectedLocal === index ? " selected" : "");
+
+        div.innerHTML =
+        `<span>📄 ${escapeHTML(file.name)}</span>
+         <small>${escapeHTML(file.size)}</small>`;
+
+        div.onclick = () => {
+            selectedLocal = index;
+            renderFiles();
+            log("File lokal dipilih: " + file.name);
+        };
+
+        local.appendChild(div);
+    });
+
+    remoteFiles.forEach((file,index) => {
+
+        const div = document.createElement("div");
+        div.className = "file" +
+        (selectedRemote === index ? " selected" : "");
+
+        div.innerHTML =
+        `<span>📁 ${escapeHTML(file.name)}</span>
+         <small>${escapeHTML(file.size)}</small>`;
+
+        div.onclick = () => {
+            selectedRemote = index;
+            renderFiles();
+            log("File server dipilih: " + file.name);
+        };
+
+        remote.appendChild(div);
+    });
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+// KONEKSI FTP
+function connectFTP() {
+
+    if (connected) {
+        log("Koneksi sudah aktif.");
+        return;
+    }
+
+    const host = document.getElementById("host").value.trim();
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value;
+    const port = document.getElementById("port").value.trim();
+
+    if (!host || !user || !pass || !port) {
+        alert("Lengkapi Host, Username, Password, dan Port!");
+        return;
+    }
+
+    if (!/^\d+$/.test(port) || Number(port)<1 || Number(port)>65535) {
+        alert("Port harus berupa angka 1-65535!");
+        return;
+    }
+
+    if (transferring) {
+        alert("Tunggu transfer selesai terlebih dahulu.");
+        return;
+    }
+
+    log("Menghubungkan ke " + host + ":" + port);
+    log("Mencoba login sebagai " + user);
+
+    const status = document.getElementById("status");
+
+    status.textContent = "● CONNECTING...";
+
+    setTimeout(() => {
+
+        connected = true;
+
+        status.textContent = "● CONNECTED";
+        status.classList.add("online");
+
+        document.getElementById("serverIP").textContent = "IP: " + host;
+
+        document.getElementById("connectionLine")
+        .setAttribute("stroke","#25a96b");
+
+        log("220 FileZilla Server siap.");
+        log("331 Password diperlukan.");
+        log("230 Login berhasil.");
+        log("Sambungan FTP berhasil dibuat.");
+
+    },1000);
+}
+
+// DISCONNECT
+function disconnectFTP() {
+
+    if (transferring) {
+        alert("Transfer sedang berlangsung. Tunggu sampai selesai.");
+        return;
+    }
+
+    if (!connected) {
+        log("Tidak ada koneksi aktif.");
+        return;
+    }
+
+    connected = false;
+
+    document.getElementById("status").textContent =
+    "● DISCONNECTED";
+
+    document.getElementById("status").classList.remove("online");
+
+    document.getElementById("connectionLine")
+    .setAttribute("stroke","#aab7c5");
+
+    document.getElementById("dataLine").setAttribute("opacity","0");
+    document.getElementById("packet").setAttribute("opacity","0");
+
+    log("221 Goodbye.");
+    log("Koneksi FTP diputus.");
+}
+
+// ANIMASI TRANSFER
+function transferAnimation(file,direction,callback) {
+
+    if (!connected) {
+        alert("Hubungkan ke FTP Server terlebih dahulu!");
+        return;
+    }
+
+    if (transferring) {
+        alert("Sedang ada transfer file. Tunggu sampai selesai!");
+        return;
+    }
+
+    transferring = true;
+
+    let progress = 0;
+
+    const bar = document.getElementById("progressBar");
+    const text = document.getElementById("progressText");
+
+    const line = document.getElementById("dataLine");
+    const packet = document.getElementById("packet");
+
+    line.setAttribute("opacity","1");
+    packet.setAttribute("opacity","1");
+
+    const startX = direction === "upload" ? 240 : 560;
+    const endX = direction === "upload" ? 560 : 240;
+
+    packet.setAttribute("cx",startX);
+
+    log("Memulai transfer: " + file.name);
+    log("Mode: " + direction.toUpperCase());
+
+    text.textContent = "Mentransfer " + file.name + "...";
+
+    transferTimer = setInterval(() => {
+
+        progress += Math.random()*5 + 2;
+
+        if (progress >= 100) {
+            progress = 100;
+        }
+
+        bar.style.width = progress + "%";
+
+        const currentX = startX + (endX-startX)*(progress/100);
+
+        packet.setAttribute("cx",currentX);
+
+        text.textContent =
+        file.name + " - " + Math.floor(progress) + "%";
+
+        if (progress >= 100) {
+
+            clearInterval(transferTimer);
+            transferTimer = null;
+
+            setTimeout(() => {
+
+                line.setAttribute("opacity","0");
+                packet.setAttribute("opacity","0");
+
+                callback();
+
+                transferring = false;
+
+                text.textContent = "Transfer selesai: " + file.name;
+
+                log("226 Transfer berhasil: " + file.name,"SUCCESS");
+
+            },300);
+        }
+
+    },100);
+}
+
+// UPLOAD
+function uploadFile() {
+
+    if (!connected) {
+        alert("Hubungkan ke FTP Server terlebih dahulu!");
+        return;
+    }
+
+    if (selectedLocal === -1 || !localFiles[selectedLocal]) {
+        alert("Pilih file dari Local Site terlebih dahulu!");
+        return;
+    }
+
+    const file = {...localFiles[selectedLocal]};
+
+    if (remoteFiles.some(f => f.name.toLowerCase() === file.name.toLowerCase())) {
+        alert("File dengan nama tersebut sudah ada di server!");
+        return;
+    }
+
+    transferAnimation(file,"upload",() => {
+
+        remoteFiles.push(file);
+        selectedRemote = remoteFiles.length-1;
+
+        renderFiles();
+
+        log(file.name + " berhasil di-upload ke server.");
+
+    });
+}
+
+// DOWNLOAD
+function downloadFile() {
+
+    if (!connected) {
+        alert("Hubungkan ke FTP Server terlebih dahulu!");
+        return;
+    }
+
+    if (selectedRemote === -1 || !remoteFiles[selectedRemote]) {
+        alert("Pilih file dari Remote Site terlebih dahulu!");
+        return;
+    }
+
+    const file = {...remoteFiles[selectedRemote]};
+
+    if (localFiles.some(f => f.name.toLowerCase() === file.name.toLowerCase())) {
+        alert("File dengan nama tersebut sudah ada di komputer!");
+        return;
+    }
+
+    transferAnimation(file,"download",() => {
+
+        localFiles.push(file);
+        selectedLocal = localFiles.length-1;
+
+        renderFiles();
+
+        log(file.name + " berhasil di-download ke komputer.");
+    });
+}
+
+// TAMBAH FILE
+function addFile() {
+
+    if (transferring) {
+        alert("Tunggu transfer selesai terlebih dahulu!");
+        return;
+    }
+
+    const name = prompt("Masukkan nama file (contoh: tugas.pdf):");
+
+    if (!name || !name.trim()) return;
+
+    const cleanName = name.trim();
+
+    if (!/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(cleanName)) {
+        alert("Nama file tidak valid!");
+        return;
+    }
+
+    if (localFiles.some(f => f.name.toLowerCase() === cleanName.toLowerCase())) {
+        alert("File sudah tersedia!");
+        return;
+    }
+
+    const size = prompt("Masukkan ukuran file:", "100 KB");
+
+    if (!size || !size.trim()) return;
+
+    localFiles.push({
+        name:cleanName,
+        size:size.trim()
+    });
+
+    selectedLocal = localFiles.length-1;
+
+    renderFiles();
+
+    log("File baru ditambahkan: " + cleanName);
+}
+
+// INITIALISASI
+renderFiles();
+
+</script>
+</body>
+</html>
