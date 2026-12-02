@@ -1,0 +1,1196 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1c">
+<title>Firewall Network Lab | TKJ Simulator</title>
+
+<style>
+:root{
+ --bg:#080e1c;
+ --panel:#101a2d;
+ --panel2:#142138;
+ --border:#263650;
+ --blue:#28a9ff;
+ --cyan:#21e0df;
+ --purple:#9875ff;
+ --green:#24d69a;
+ --red:#ff5376;
+ --yellow:#ffc65c;
+ --text:#edf4ff;
+ --muted:#91a2bc;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,"Segoe UI",Arial,sans-serif;
+ font-size:14px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:#0c1425;border-right:1px solid var(--border);
+ padding:22px 15px;position:fixed;inset:0 auto 0 0;
+ display:flex;flex-direction:column;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:5px 7px 25px}
+.logo{
+ width:42px;height:42px;border-radius:13px;
+ background:linear-gradient(135deg,#168dff,#8159ff);
+ display:grid;place-items:center;box-shadow:0 0 22px #267cff55;
+}
+.logo svg{width:27px}
+.brand h2{font-size:15px;margin:0}
+.brand small{color:var(--muted);font-size:10px;letter-spacing:1px}
+.nav-label{font-size:10px;color:#71839f;padding:12px 10px 8px;letter-spacing:1.5px}
+.nav{
+ width:100%;display:flex;align-items:center;gap:12px;
+ padding:12px;border:0;border-radius:9px;background:transparent;
+ color:#a8b7cf;text-align:left;margin:2px 0;transition:.2s;
+}
+.nav svg{width:19px;height:19px;flex-shrink:0}
+.nav:hover,.nav.active{background:#1a2d49;color:#48b9ff}
+.nav.active{box-shadow:inset 3px 0 var(--blue)}
+.side-bottom{margin-top:auto;border-top:1px solid var(--border);padding:16px 8px 0}
+.author{font-size:11px;color:var(--muted);line-height:1.7}
+.author strong{color:#55c6ff}
+.main{margin-left:245px;width:calc(100% - 245px);min-width:0}
+.topbar{
+ height:65px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 28px;background:#0b1322;position:sticky;top:0;z-index:10;
+}
+.top-left{display:flex;align-items:center;gap:12px}
+.topbar h3{font-size:14px;margin:0}
+.status{display:flex;align-items:center;gap:8px;color:var(--green);font-size:11px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.menu-btn{display:none;background:none;border:0;color:white;font-size:22px}
+.content{padding:26px;max-width:1600px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px;flex-wrap:wrap}
+.heading h1{font-size:23px;margin:0 0 6px}
+.heading p{margin:0;color:var(--muted);font-size:12px}
+.tag{
+ background:#172b44;border:1px solid #294a6b;color:#63c3ff;
+ border-radius:6px;padding:7px 11px;font-size:10px;
+}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:17px;min-width:0;
+}
+.stat{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{
+ width:38px;height:38px;border-radius:10px;
+ display:grid;place-items:center;background:#1b3452;color:var(--blue)
+}
+.stat-icon svg{width:21px}
+.stat-label{color:var(--muted);font-size:11px}
+.stat-value{font-size:25px;font-weight:750;margin-top:9px}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.green{color:var(--green)!important}
+.red{color:var(--red)!important}
+.yellow{color:var(--yellow)!important}
+.blue{color:var(--blue)!important}
+.purple{color:var(--purple)!important}
+.two-col{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.card-head h3{font-size:13px;margin:0}
+.card-head small{color:var(--muted);font-size:10px}
+.topology{background:#0b1424;border:1px solid #1c304c;border-radius:10px;overflow:hidden}
+.topology svg{width:100%;display:block;min-height:240px}
+.node{fill:#132640;stroke:#3978ad;stroke-width:1.5}
+.node-fire{fill:#25234a;stroke:#9875ff;stroke-width:2}
+.node-text{fill:#e6efff;font-size:12px;font-weight:600}
+.node-small{fill:#8ca3c2;font-size:9px}
+.link{stroke:#3875a8;stroke-width:2;stroke-dasharray:6 5;fill:none}
+.packet{fill:#31e2ff;filter:drop-shadow(0 0 5px #31e2ff)}
+.flow{animation:flow 2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-22}}
+.node-online{fill:#26d69a}
+.section-gap{margin-top:17px}
+.mini-list{display:flex;flex-direction:column;gap:12px}
+.mini-row{display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.progress{height:6px;background:#25344c;border-radius:20px;overflow:hidden;margin-top:7px}
+.progress span{display:block;height:100%;border-radius:20px;background:var(--blue)}
+.btn{
+ border:1px solid #315577;background:#183554;color:#d8edff;
+ border-radius:7px;padding:9px 13px;font-size:11px;
+ transition:.2s;
+}
+.btn:hover{filter:brightness(1.3);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(120deg,#168ef5,#645bff);border:0;color:white}
+.btn.danger{background:#3b1b2a;border-color:#713147;color:#ff8094}
+.btn.success{background:#123b35;border-color:#246d58;color:#50e6b5}
+.btn.ghost{background:transparent;border-color:var(--border)}
+.btn.small{padding:6px 9px;font-size:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:570px}
+th{text-align:left;color:#8295b1;font-size:10px;font-weight:600;padding:12px 9px;border-bottom:1px solid var(--border)}
+td{padding:12px 9px;border-bottom:1px solid #1c2b40;font-size:11px}
+tr:last-child td{border:0}
+.badge{
+ padding:4px 7px;border-radius:5px;font-size:9px;
+ display:inline-block;font-weight:650;
+}
+.allow{background:#123a31;color:#4de5b0}
+.blocked{background:#401e2a;color:#ff8095}
+.neutral{background:#23344c;color:#b1c5df}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{color:#9caec8;font-size:11px}
+.field input,.field select{
+ width:100%;background:#0b1424;color:white;
+ border:1px solid #31445f;border-radius:7px;padding:11px;
+ outline:none;min-width:0;
+}
+.field input:focus,.field select:focus{border-color:var(--blue)}
+.field select option{background:#101a2d}
+.full{grid-column:1/-1}
+.notice{
+ padding:12px;border:1px solid #344d72;background:#142640;
+ color:#b7d5f8;border-radius:8px;font-size:11px;line-height:1.7;
+}
+.log-list{max-height:350px;overflow:auto}
+.log-item{
+ display:flex;gap:11px;padding:11px 4px;border-bottom:1px solid #1d2b40;
+ font-size:11px;align-items:flex-start;
+}
+.log-time{color:#7186a4;font-size:10px;white-space:nowrap}
+.log-message{flex:1;line-height:1.6}
+.log-type{font-weight:700;font-size:9px}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.rule-card{
+ background:#101c30;border:1px solid var(--border);
+ padding:13px;border-radius:9px;margin-bottom:9px;
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.rule-info{min-width:0}
+.rule-info strong{font-size:11px}
+.rule-info p{font-size:10px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+.switch{position:relative;width:36px;height:20px;flex-shrink:0}
+.switch input{display:none}
+.slider{
+ position:absolute;inset:0;background:#394860;border-radius:20px;cursor:pointer;
+}
+.slider:before{
+ content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;
+ background:white;border-radius:50%;transition:.2s;
+}
+.switch input:checked+.slider{background:#168eea}
+.switch input:checked+.slider:before{transform:translateX(16px)}
+.modal-bg{
+ display:none;position:fixed;inset:0;background:#000b;
+ z-index:100;align-items:center;justify-content:center;padding:15px;
+}
+.modal-bg.show{display:flex}
+.modal{
+ background:#111d31;border:1px solid #344967;border-radius:13px;
+ width:min(500px,100%);padding:21px;max-height:90vh;overflow:auto;
+}
+.modal h3{margin:0 0 18px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.result-box{
+ padding:18px;border-radius:10px;text-align:center;
+ background:#112e2c;border:1px solid #236b55;margin-top:14px;
+}
+.result-box.block-result{background:#351b28;border-color:#81354b}
+.result-icon{font-size:35px}
+.result-box h2{font-size:20px;margin:8px 0}
+.learn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lesson{
+ padding:17px;border:1px solid var(--border);border-radius:10px;
+ background:#111e32;margin-bottom:12px;
+}
+.lesson h3{font-size:13px;margin:0 0 9px;color:#67c4ff}
+.lesson p{font-size:11px;line-height:1.8;color:#b2c2d8;margin:0}
+.code{
+ background:#091321;border:1px solid #273950;border-radius:7px;
+ padding:12px;color:#66e2bd;font:11px/1.8 Consolas,monospace;
+ overflow-x:auto;margin-top:9px;
+}
+.quiz-option{
+ padding:12px;border:1px solid var(--border);border-radius:8px;
+ margin:9px 0;cursor:pointer;font-size:12px;transition:.2s;
+}
+.quiz-option:hover{border-color:var(--blue);background:#182c46}
+.quiz-option.selected{border-color:var(--blue);background:#1b3552}
+.quiz-option.correct{border-color:var(--green);background:#123a30}
+.quiz-option.wrong{border-color:var(--red);background:#3b1d29}
+.quiz-question{font-size:15px;line-height:1.7;margin:15px 0}
+.quiz-progress{height:5px;background:#25334b;border-radius:10px;margin:15px 0}
+.quiz-progress span{display:block;height:100%;background:var(--blue);border-radius:10px}
+.author-watermark{
+ text-align:center;color:#63758e;font-size:10px;padding:23px 0 5px;
+ letter-spacing:.5px;
+}
+.toast{
+ position:fixed;bottom:20px;right:20px;background:#19334b;
+ border:1px solid #3972a0;padding:13px 17px;border-radius:9px;
+ z-index:200;font-size:12px;display:none;box-shadow:0 8px 30px #0008;
+}
+@media(max-width:1000px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .two-col{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-100%);transition:.25s;width:260px}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;width:100%}
+ .menu-btn{display:block}
+ .topbar{padding:0 15px}
+ .content{padding:16px 12px}
+ .heading h1{font-size:20px}
+ .stats{gap:9px}
+ .card{padding:13px}
+ .stat-value{font-size:21px}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .learn-grid{grid-template-columns:1fr}
+ .topology svg{min-height:180px}
+}
+@media(max-width:380px){
+ .stats{grid-template-columns:1fr 1fr}
+ .stat-value{font-size:19px}
+ .tag{font-size:9px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="logo">
+   <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+    <path d="M12 2 20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>
+    <path d="m8 12 3 3 5-6"/>
+   </svg>
+  </div>
+  <div><h2>FIREWALL LAB</h2><small>TKJ NETWORK SIMULATOR</small></div>
+ </div>
+
+ <div class="nav-label">MENU UTAMA</div>
+ <button class="nav active" data-page="dashboard">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></svg>
+  Dashboard
+ </button>
+ <button class="nav" data-page="topology">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10 8 6 16m8-8 4 8M8 19h8"/></svg>
+  Topologi Jaringan
+ </button>
+ <button class="nav" data-page="traffic">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M13 5l7 7-7 7M4 5v14"/></svg>
+  Simulasi Traffic
+ </button>
+ <button class="nav" data-page="rules">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-5 3v4"/></svg>
+  Firewall Rules
+ </button>
+ <button class="nav" data-page="logs">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg>
+  Activity Logs
+ </button>
+
+ <div class="nav-label">PEMBELAJARAN</div>
+ <button class="nav" data-page="learn">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H20v17H6.5A3.5 3.5 0 0 0 3 22z"/><path d="M3 5v17m5-16h8m-8 4h8"/></svg>
+  Materi TKJ
+ </button>
+ <button class="nav" data-page="quiz">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3v.1"/></svg>
+  Kuis Evaluasi
+ </button>
+
+ <div class="side-bottom">
+  <div class="author">DEVELOPED BY<br><strong>Nabila Alcia Putri</strong><br>Educational Network Lab v1.0</div>
+ </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+<header class="topbar">
+ <div class="top-left">
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <h3 id="pageTitle">Dashboard Overview</h3>
+ </div>
+ <div class="status"><span class="dot"></span><span id="firewallStatus">FIREWALL ACTIVE</span></div>
+</header>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+ <div class="heading">
+  <div><h1>Network Security Dashboard</h1>
+  <p>Monitoring dan pengelolaan keamanan jaringan virtual.</p></div>
+  <span class="tag">● SIMULATION MODE</span>
+ </div>
+
+ <div class="grid stats">
+  <div class="card">
+   <div class="stat"><span class="stat-label">TOTAL PACKETS</span><span class="stat-icon">⇄</span></div>
+   <div class="stat-value" id="totalPackets">0</div>
+   <div class="stat-sub">Paket yang telah diuji</div>
+  </div>
+  <div class="card">
+   <div class="stat"><span class="stat-label">PACKETS ALLOWED</span><span class="stat-icon" style="color:var(--green)">✓</span></div>
+   <div class="stat-value green" id="allowedPackets">0</div>
+   <div class="stat-sub">Paket berhasil diizinkan</div>
+  </div>
+  <div class="card">
+   <div class="stat"><span class="stat-label">PACKETS BLOCKED</span><span class="stat-icon" style="color:var(--red)">⊘</span></div>
+   <div class="stat-value red" id="blockedPackets">0</div>
+   <div class="stat-sub">Paket berhasil diblokir</div>
+  </div>
+  <div class="card">
+   <div class="stat"><span class="stat-label">ACTIVE RULES</span><span class="stat-icon" style="color:var(--purple)">⚙</span></div>
+   <div class="stat-value purple" id="activeRules">0</div>
+   <div class="stat-sub">Aturan firewall aktif</div>
+  </div>
+ </div>
+
+ <div class="grid two-col">
+  <div class="card">
+   <div class="card-head"><h3>Network Topology</h3><span class="badge allow">ONLINE</span></div>
+   <div class="topology">
+    <svg viewBox="0 0 650 300" role="img" aria-label="Topologi jaringan virtual">
+     <defs>
+      <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#398ac3"/></marker>
+     </defs>
+     <path class="link flow" d="M325 63V102" marker-end="url(#arrow)"/>
+     <path class="link flow" d="M325 164V197H155V225M325 197V225M325 197H495V225"/>
+     <g transform="translate(285 12)">
+      <circle cx="40" cy="25" r="22" fill="#173652" stroke="#28a9ff"/>
+      <path d="M27 29h26m-22-8h18m-14-6h10" stroke="#5dc7ff" stroke-width="2" fill="none"/>
+      <text x="40" y="58" text-anchor="middle" class="node-text">INTERNET</text>
+     </g>
+     <g transform="translate(275 101)">
+      <rect class="node-fire" width="100" height="63" rx="10"/>
+      <path d="M50 10 67 17v13c0 10-8 17-17 21-9-4-17-11-17-21V17z" fill="none" stroke="#b39cff" stroke-width="2"/>
+      <path d="m42 29 6 6 11-13" fill="none" stroke="#b39cff" stroke-width="2"/>
+      <text x="50" y="58" text-anchor="middle" class="node-text" font-size="9">FIREWALL</text>
+     </g>
+     <g transform="translate(105 225)">
+      <rect class="node" width="100" height="50" rx="8"/>
+      <rect x="38" y="8" width="24" height="15" rx="2" fill="none" stroke="#5ac5ff"/>
+      <path d="M43 28h14" stroke="#5ac5ff"/>
+      <text x="50" y="43" text-anchor="middle" class="node-small">PC CLIENT</text>
+     </g>
+     <g transform="translate(275 225)">
+      <rect class="node" width="100" height="50" rx="8"/>
+      <path d="M38 9h24v8H38zm0 12h24v8H38z" fill="none" stroke="#5ac5ff"/>
+      <text x="50" y="43" text-anchor="middle" class="node-small">SWITCH</text>
+     </g>
+     <g transform="translate(445 225)">
+      <rect class="node" width="100" height="50" rx="8"/>
+      <path d="M40 8h20v25H40zM44 13h12m-12 6h12m-12 6h12" fill="none" stroke="#5ac5ff"/>
+      <text x="50" y="43" text-anchor="middle" class="node-small">SERVER</text>
+     </g>
+     <circle class="packet" r="4"><animateMotion dur="3s" repeatCount="indefinite" path="M325 63V100"/></circle>
+     <circle class="packet" r="4"><animateMotion dur="4s" repeatCount="indefinite" path="M325 164V197H155V225"/></circle>
+     <circle class="node-online" cx="370" cy="112" r="4"/>
+     <text x="385" y="115" class="node-small">ACTIVE</text>
+     <text x="325" y="290" class="node-small" text-anchor="middle">VIRTUAL NETWORK ENVIRONMENT</text>
+    </svg>
+   </div>
+   <div class="actions" style="margin-top:13px">
+    <button class="btn primary" onclick="showPage('topology')">Lihat Topologi Lengkap →</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="card-head"><h3>Firewall Configuration</h3><span class="badge allow">RUNNING</span></div>
+   <div class="mini-list">
+    <div><div class="mini-row"><span>Firewall Engine</span><strong class="green">ACTIVE</strong></div></div>
+    <div><div class="mini-row"><span>Default Policy</span><strong id="defaultPolicyView">ALLOW</strong></div></div>
+    <div><div class="mini-row"><span>Security Level</span><strong class="blue">RULE BASED</strong></div></div>
+    <div><div class="mini-row"><span>Filtering Method</span><strong>Packet Filtering</strong></div></div>
+   </div>
+   <div class="notice section-gap">Firewall memeriksa paket berdasarkan aturan yang telah dikonfigurasi sebelum menentukan apakah paket boleh melewati jaringan.</div>
+   <div class="actions section-gap">
+    <button class="btn primary" onclick="showPage('traffic')">▶ Uji Traffic</button>
+    <button class="btn" onclick="showPage('rules')">Kelola Rules</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="card section-gap">
+  <div class="card-head"><h3>Recent Network Activity</h3><button class="btn small ghost" onclick="showPage('logs')">Semua Log →</button></div>
+  <div id="recentLogs" class="log-list"><div class="empty">Belum ada aktivitas jaringan.</div></div>
+ </div>
+</section>
+
+<!-- TOPOLOGY -->
+<section class="page" id="topology">
+ <div class="heading">
+  <div><h1>Network Topology</h1><p>Pelajari jalur komunikasi dan posisi firewall dalam jaringan.</p></div>
+  <span class="tag">SVG NETWORK MAP</span>
+ </div>
+ <div class="card">
+  <div class="card-head"><h3>Interactive Network Diagram</h3><span class="badge allow">VIRTUAL LAB</span></div>
+  <div class="topology">
+   <svg viewBox="0 0 700 390">
+    <path class="link flow" d="M350 75V120"/>
+    <path class="link flow" d="M350 205V250H115V295M350 250V295M350 250H585V295"/>
+    <path class="link" d="M350 250V275H350V295"/>
+    <g transform="translate(300 15)">
+     <circle cx="50" cy="30" r="30" fill="#173b5e" stroke="#28a9ff" stroke-width="2"/>
+     <path d="M32 35h36M38 25h24M44 17h12" stroke="#69c9ff" stroke-width="2"/>
+     <text x="50" y="77" text-anchor="middle" class="node-text">INTERNET</text>
+     <text x="50" y="91" text-anchor="middle" class="node-small">PUBLIC NETWORK</text>
+    </g>
+    <g transform="translate(290 120)">
+     <rect class="node-fire" width="120" height="85" rx="12"/>
+     <path d="M60 10 82 19v17c0 17-10 28-22 35-12-7-22-18-22-35V19z" fill="none" stroke="#b29cff" stroke-width="2.5"/>
+     <path d="m50 39 7 7 14-16" fill="none" stroke="#b29cff" stroke-width="2.5"/>
+     <text x="60" y="78" text-anchor="middle" class="node-text">FIREWALL</text>
+    </g>
+    <g transform="translate(65 295)">
+     <rect class="node" width="100" height="60" rx="8"/>
+     <rect x="38" y="8" width="24" height="20" rx="2" fill="none" stroke="#5ac5ff" stroke-width="2"/>
+     <path d="M44 32h12" stroke="#5ac5ff"/>
+     <text x="50" y="47" text-anchor="middle" class="node-text">PC CLIENT</text>
+    </g>
+    <g transform="translate(300 295)">
+     <rect class="node" width="100" height="60" rx="8"/>
+     <rect x="30" y="9" width="40" height="22" rx="3" fill="none" stroke="#5ac5ff"/>
+     <path d="M36 16h28M36 23h28" stroke="#5ac5ff"/>
+     <text x="50" y="48" text-anchor="middle" class="node-text">SWITCH</text>
+    </g>
+    <g transform="translate(535 295)">
+     <rect class="node" width="100" height="60" rx="8"/>
+     <rect x="36" y="8" width="28" height="30" rx="3" fill="none" stroke="#5ac5ff"/>
+     <path d="M41 15h18m-18 7h18m-18 7h18" stroke="#5ac5ff"/>
+     <text x="50" y="48" text-anchor="middle" class="node-text">SERVER</text>
+    </g>
+    <text x="350" y="380" class="node-small" text-anchor="middle">ALL COMMUNICATION IS SIMULATED</text>
+   </svg>
+  </div>
+  <div class="notice section-gap"><strong>Alur jaringan:</strong> Internet → Firewall → Jaringan internal. Firewall berfungsi sebagai pengontrol lalu lintas yang masuk dan keluar berdasarkan kebijakan keamanan.</div>
+ </div>
+ <div class="grid learn-grid section-gap">
+  <div class="card"><h3 class="blue">Internet / WAN</h3><p class="stat-sub">Jaringan eksternal yang menghubungkan perangkat ke jaringan publik.</p></div>
+  <div class="card"><h3 class="purple">Firewall</h3><p class="stat-sub">Memfilter paket berdasarkan IP, port, protokol, dan kebijakan.</p></div>
+  <div class="card"><h3 class="cyan">Switch / LAN</h3><p class="stat-sub">Menghubungkan perangkat dalam jaringan lokal.</p></div>
+  <div class="card"><h3 class="green">Server</h3><p class="stat-sub">Menyediakan layanan seperti web, DNS, dan file sharing.</p></div>
+ </div>
+</section>
+
+<!-- TRAFFIC -->
+<section class="page" id="traffic">
+ <div class="heading">
+  <div><h1>Traffic Simulation</h1><p>Uji pengiriman paket jaringan melalui firewall.</p></div>
+  <span class="tag">PACKET TESTING</span>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <div class="card-head"><h3>Packet Configuration</h3><span class="badge neutral">INPUT</span></div>
+   <div class="form-grid">
+    <div class="field"><label>Source IP Address</label><input id="sourceIP" value="192.168.1.10" placeholder="192.168.1.10"></div>
+    <div class="field"><label>Destination IP Address</label><input id="destIP" value="8.8.8.8" placeholder="8.8.8.8"></div>
+    <div class="field"><label>Protocol</label>
+     <select id="protocol" onchange="protocolChange()">
+      <option value="TCP">TCP</option><option value="UDP">UDP</option><option value="ICMP">ICMP</option>
+     </select>
+    </div>
+    <div class="field"><label>Destination Port</label>
+     <select id="port">
+      <option value="80">80 - HTTP</option>
+      <option value="443">443 - HTTPS</option>
+      <option value="22">22 - SSH</option>
+      <option value="21">21 - FTP</option>
+      <option value="53">53 - DNS</option>
+      <option value="3389">3389 - RDP</option>
+      <option value="8080">8080 - HTTP ALT</option>
+      <option value="3306">3306 - MySQL</option>
+     </select>
+    </div>
+    <div class="field full"><label>Direction</label>
+     <select id="direction">
+      <option value="OUTBOUND">OUTBOUND (Keluar)</option>
+      <option value="INBOUND">INBOUND (Masuk)</option>
+     </select>
+    </div>
+    <div class="field full">
+     <button class="btn primary" onclick="simulateTraffic()">▶ KIRIM PAKET & UJI FIREWALL</button>
+    </div>
+   </div>
+   <div class="notice section-gap">Isi alamat IP sumber, tujuan, protokol, dan port. Firewall akan mencocokkan paket dengan aturan aktif dari urutan paling atas.</div>
+  </div>
+
+  <div class="card">
+   <div class="card-head"><h3>Packet Inspection Result</h3><span class="badge neutral">LIVE RESULT</span></div>
+   <div id="packetResult" class="empty">Belum ada paket yang diuji.<br><br>Konfigurasikan paket lalu tekan tombol kirim.</div>
+  </div>
+ </div>
+
+ <div class="card section-gap">
+  <div class="card-head"><h3>Quick Test Scenarios</h3><small>Contoh pengujian otomatis</small></div>
+  <div class="actions">
+   <button class="btn" onclick="preset('TCP',80)">HTTP (80)</button>
+   <button class="btn" onclick="preset('TCP',443)">HTTPS (443)</button>
+   <button class="btn" onclick="preset('TCP',22)">SSH (22)</button>
+   <button class="btn" onclick="preset('TCP',21)">FTP (21)</button>
+   <button class="btn" onclick="preset('UDP',53)">DNS (53)</button>
+   <button class="btn" onclick="preset('ICMP',0)">PING / ICMP</button>
+  </div>
+ </div>
+</section>
+
+<!-- RULES -->
+<section class="page" id="rules">
+ <div class="heading">
+  <div><h1>Firewall Rules Manager</h1><p>Buat kebijakan keamanan untuk mengontrol paket jaringan.</p></div>
+  <button class="btn primary" onclick="openRuleModal()">+ Tambah Rule</button>
+ </div>
+ <div class="grid two-col">
+  <div class="card">
+   <div class="card-head"><h3>Firewall Policy</h3><span class="badge allow">CONFIGURATION</span></div>
+   <div class="field">
+    <label>Default Incoming / Outgoing Policy</label>
+    <select id="defaultPolicy" onchange="changePolicy()">
+     <option value="ALLOW">ALLOW - Izinkan jika tidak ada aturan cocok</option>
+     <option value="BLOCK">BLOCK - Blokir jika tidak ada aturan cocok</option>
+    </select>
+   </div>
+   <div class="notice section-gap"><strong>Prioritas aturan:</strong> Aturan diperiksa berdasarkan urutan dari atas ke bawah. Aturan pertama yang cocok akan menentukan keputusan.</div>
+  </div>
+  <div class="card">
+   <div class="card-head"><h3>Rule Statistics</h3></div>
+   <div class="mini-list">
+    <div class="mini-row"><span>Total Rules</span><strong id="ruleCount">0</strong></div>
+    <div class="mini-row"><span>Enabled Rules</span><strong class="green" id="enabledCount">0</strong></div>
+    <div class="mini-row"><span>Disabled Rules</span><strong class="red" id="disabledCount">0</strong></div>
+   </div>
+  </div>
+ </div>
+ <div class="card section-gap">
+  <div class="card-head"><h3>Configured Rules</h3><button class="btn small ghost" onclick="resetRules()">Reset Default</button></div>
+  <div id="ruleList"></div>
+ </div>
+</section>
+
+<!-- LOGS -->
+<section class="page" id="logs">
+ <div class="heading">
+  <div><h1>Activity Logs</h1><p>Riwayat pemeriksaan dan aktivitas firewall.</p></div>
+  <div class="actions">
+   <button class="btn" onclick="exportLogs()">↓ Export CSV</button>
+   <button class="btn danger" onclick="clearLogs()">Hapus Log</button>
+  </div>
+ </div>
+ <div class="grid stats">
+  <div class="card"><div class="stat-label">TOTAL LOG</div><div class="stat-value" id="logTotal">0</div></div>
+  <div class="card"><div class="stat-label">ALLOWED</div><div class="stat-value green" id="logAllowed">0</div></div>
+  <div class="card"><div class="stat-label">BLOCKED</div><div class="stat-value red" id="logBlocked">0</div></div>
+  <div class="card"><div class="stat-label">SYSTEM EVENTS</div><div class="stat-value purple" id="logSystem">0</div></div>
+ </div>
+ <div class="card">
+  <div class="card-head"><h3>Firewall Event History</h3><select id="logFilter" onchange="renderLogs()" style="background:#101a2d;color:white;border:1px solid #34445b;padding:7px;border-radius:6px;font-size:10px"><option value="ALL">Semua Aktivitas</option><option value="ALLOW">Allowed</option><option value="BLOCK">Blocked</option><option value="SYSTEM">System</option></select></div>
+  <div class="table-wrap">
+   <table><thead><tr><th>TIME</th><th>TYPE</th><th>DETAIL</th><th>STATUS</th></tr></thead><tbody id="logTable"></tbody></table>
+  </div>
+ </div>
+</section>
+
+<!-- LEARNING -->
+<section class="page" id="learn">
+ <div class="heading">
+  <div><h1>Materi Pembelajaran TKJ</h1><p>Dasar-dasar implementasi dan konfigurasi firewall.</p></div>
+  <span class="tag">LEARNING CENTER</span>
+ </div>
+ <div class="lesson">
+  <h3>01. Apa Itu Firewall?</h3>
+  <p>Firewall adalah sistem keamanan jaringan yang bertugas memantau dan mengontrol lalu lintas data yang masuk maupun keluar berdasarkan aturan keamanan yang telah ditentukan. Firewall dapat berbentuk perangkat keras (hardware), perangkat lunak (software), atau kombinasi keduanya.</p>
+ </div>
+ <div class="lesson">
+  <h3>02. Fungsi Firewall</h3>
+  <p>• Mengontrol akses jaringan.<br>• Memblokir koneksi yang tidak diizinkan.<br>• Melindungi jaringan internal dari akses tidak sah.<br>• Memfilter lalu lintas berdasarkan IP, port, dan protokol.<br>• Mencatat aktivitas koneksi untuk keperluan monitoring.</p>
+ </div>
+ <div class="lesson">
+  <h3>03. Jenis Firewall</h3>
+  <p><strong>Packet Filtering:</strong> Memeriksa paket berdasarkan alamat IP, port, dan protokol.<br><br><strong>Stateful Inspection:</strong> Memantau status koneksi dan konteks komunikasi jaringan.<br><br><strong>Proxy Firewall:</strong> Menjadi perantara komunikasi antara client dan server.<br><br><strong>Next-Generation Firewall (NGFW):</strong> Menggabungkan berbagai fitur keamanan lanjutan seperti inspeksi aplikasi dan pencegahan ancaman.</p>
+ </div>
+ <div class="lesson">
+  <h3>04. IP Address</h3>
+  <p>IP Address adalah alamat numerik yang digunakan untuk mengidentifikasi perangkat dalam jaringan.</p>
+  <div class="code">Contoh IP Address:<br>192.168.1.10<br>192.168.1.1<br>8.8.8.8<br><br>192.168.1.0/24 = contoh jaringan lokal</div>
+ </div>
+ <div class="lesson">
+  <h3>05. Port dan Protokol</h3>
+  <p>Port merupakan nomor identifikasi layanan jaringan. Protokol mengatur bagaimana perangkat berkomunikasi.</p>
+  <div class="table-wrap"><table>
+   <thead><tr><th>PORT</th><th>PROTOKOL / LAYANAN</th><th>FUNGSI</th></tr></thead>
+   <tbody>
+    <tr><td>20/21</td><td>FTP</td><td>Transfer file</td></tr>
+    <tr><td>22</td><td>SSH</td><td>Akses terminal jarak jauh yang terenkripsi</td></tr>
+    <tr><td>25</td><td>SMTP</td><td>Pengiriman email</td></tr>
+    <tr><td>53</td><td>DNS</td><td>Penerjemahan nama domain</td></tr>
+    <tr><td>80</td><td>HTTP</td><td>Akses web tanpa enkripsi</td></tr>
+    <tr><td>443</td><td>HTTPS</td><td>Akses web terenkripsi</td></tr>
+    <tr><td>3306</td><td>MySQL</td><td>Layanan database</td></tr>
+    <tr><td>3389</td><td>RDP</td><td>Remote Desktop</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+ <div class="lesson">
+  <h3>06. Inbound dan Outbound</h3>
+  <p><strong>Inbound:</strong> Lalu lintas data yang masuk menuju jaringan atau perangkat yang dilindungi.<br><br><strong>Outbound:</strong> Lalu lintas data yang keluar dari jaringan internal menuju jaringan lain.</p>
+ </div>
+ <div class="lesson">
+  <h3>07. Allow, Block, dan Default Policy</h3>
+  <p><strong>ALLOW:</strong> Mengizinkan paket melewati firewall.<br><strong>BLOCK:</strong> Menolak paket yang cocok dengan aturan.<br><strong>Default ALLOW:</strong> Paket yang tidak cocok dengan aturan akan diizinkan.<br><strong>Default BLOCK:</strong> Paket yang tidak cocok dengan aturan akan diblokir.</p>
+ </div>
+ <div class="lesson">
+  <h3>08. Contoh Implementasi Firewall Linux (UFW)</h3>
+  <p>Berikut contoh perintah konfigurasi firewall pada sistem Linux menggunakan UFW. Perintah ini merupakan materi referensi, bukan perintah yang dijalankan simulator.</p>
+  <div class="code">
+sudo ufw enable<br>
+sudo ufw status verbose<br>
+sudo ufw allow 80/tcp<br>
+sudo ufw allow 443/tcp<br>
+sudo ufw deny 23/tcp<br>
+sudo ufw delete deny 23/tcp
+  </div>
+ </div>
+ <div class="lesson">
+  <h3>09. Contoh Implementasi Windows Defender Firewall</h3>
+  <p>Pada Windows, konfigurasi dapat dilakukan melalui Windows Defender Firewall with Advanced Security. Siswa dapat mempelajari pembuatan Inbound Rules dan Outbound Rules untuk mengizinkan atau memblokir koneksi berdasarkan port, protokol, dan aplikasi.</p>
+ </div>
+ <div class="lesson">
+  <h3>10. Praktik Terbaik Keamanan Firewall</h3>
+  <p>• Gunakan prinsip least privilege.<br>• Jangan membuka port yang tidak diperlukan.<br>• Gunakan default deny untuk jaringan yang membutuhkan keamanan ketat.<br>• Audit dan periksa log secara rutin.<br>• Perbarui sistem keamanan.<br>• Uji konfigurasi sebelum diterapkan pada jaringan produksi.</p>
+ </div>
+</section>
+
+<!-- QUIZ -->
+<section class="page" id="quiz">
+ <div class="heading">
+  <div><h1>TKJ Knowledge Quiz</h1><p>Uji pengetahuanmu mengenai firewall dan keamanan jaringan.</p></div>
+  <span class="tag">10 QUESTIONS</span>
+ </div>
+ <div class="card" id="quizCard">
+  <div class="card-head"><h3>Firewall Assessment</h3><span class="badge neutral" id="quizNumber">SOAL 1/10</span></div>
+  <div class="quiz-progress"><span id="quizProgress" style="width:10%"></span></div>
+  <div class="quiz-question" id="question">Memuat soal...</div>
+  <div id="quizOptions"></div>
+  <div id="quizFeedback"></div>
+  <div class="actions section-gap">
+   <button class="btn primary" id="nextQuiz" onclick="nextQuestion()" disabled>Soal Berikutnya →</button>
+   <button class="btn ghost" onclick="restartQuiz()">Ulangi Kuis</button>
+  </div>
+ </div>
+ <div class="card section-gap">
+  <h3>Target Pembelajaran</h3>
+  <p class="stat-sub" style="line-height:2">Pelajari fungsi firewall, konfigurasi rules, port jaringan, protokol, serta cara menganalisis paket yang diizinkan dan diblokir.</p>
+ </div>
+</section>
+
+<div class="author-watermark">FIREWALL NETWORK LAB · CREATED BY <strong>NABILA ALCIA PUTRI</strong></div>
+</div>
+</main>
+</div>
+
+<!-- RULE MODAL -->
+<div class="modal-bg" id="ruleModal">
+ <div class="modal">
+  <h3 id="modalTitle">Tambah Firewall Rule</h3>
+  <div class="form-grid">
+   <div class="field full"><label>Nama Rule</label><input id="rName" placeholder="Contoh: Block SSH"></div>
+   <div class="field"><label>Action</label><select id="rAction"><option value="ALLOW">ALLOW</option><option value="BLOCK">BLOCK</option></select></div>
+   <div class="field"><label>Direction</label><select id="rDirection"><option value="ANY">ANY</option><option value="INBOUND">INBOUND</option><option value="OUTBOUND">OUTBOUND</option></select></div>
+   <div class="field"><label>Protocol</label><select id="rProtocol"><option value="ANY">ANY</option><option value="TCP">TCP</option><option value="UDP">UDP</option><option value="ICMP">ICMP</option></select></div>
+   <div class="field"><label>Destination Port</label><input id="rPort" type="number" min="0" max="65535" placeholder="ANY"></div>
+   <div class="field full"><label>Source IP (opsional)</label><input id="rSource" placeholder="ANY atau 192.168.1.10"></div>
+   <div class="field full"><label>Destination IP (opsional)</label><input id="rDest" placeholder="ANY atau 8.8.8.8"></div>
+  </div>
+  <div class="modal-foot">
+   <button class="btn ghost" onclick="closeRuleModal()">Batal</button>
+   <button class="btn primary" onclick="saveRule()">Simpan Rule</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================================
+// FIREWALL NETWORK LAB
+// CREATED BY NABILA ALCIA PUTRI
+// =====================================
+
+let rules = [
+ {id:1,name:"Allow HTTPS",action:"ALLOW",direction:"ANY",protocol:"TCP",port:"443",source:"ANY",dest:"ANY",enabled:true},
+ {id:2,name:"Allow HTTP",action:"ALLOW",direction:"ANY",protocol:"TCP",port:"80",source:"ANY",dest:"ANY",enabled:true},
+ {id:3,name:"Block FTP",action:"BLOCK",direction:"ANY",protocol:"TCP",port:"21",source:"ANY",dest:"ANY",enabled:true},
+ {id:4,name:"Block Telnet",action:"BLOCK",direction:"ANY",protocol:"TCP",port:"23",source:"ANY",dest:"ANY",enabled:true},
+ {id:5,name:"Allow DNS",action:"ALLOW",direction:"ANY",protocol:"UDP",port:"53",source:"ANY",dest:"ANY",enabled:true}
+];
+
+let defaultPolicy="ALLOW";
+let logs=[];
+let total=0,allowed=0,blocked=0;
+let editingId=null;
+let quizIndex=0,quizScore=0,quizAnswered=false;
+
+const $=id=>document.getElementById(id);
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",2600);
+}
+
+function toggleMenu(){
+ $("sidebar").classList.toggle("open");
+}
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(name).classList.add("active");
+ document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===name));
+ const titles={
+ dashboard:"Dashboard Overview",
+ topology:"Network Topology",
+ traffic:"Traffic Simulation",
+ rules:"Firewall Rules Manager",
+ logs:"Activity Logs",
+ learn:"Materi Pembelajaran TKJ",
+ quiz:"Knowledge Assessment"
+ };
+ $("pageTitle").textContent=titles[name];
+ $("sidebar").classList.remove("open");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".nav").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+function validIP(ip){
+ if(ip==="ANY")return true;
+ const parts=ip.split(".");
+ return parts.length===4&&parts.every(x=>/^\d+$/.test(x)&&Number(x)>=0&&Number(x)<=255);
+}
+
+function protocolChange(){
+ const p=$("protocol").value;
+ if(p==="ICMP"){
+  $("port").disabled=true;
+ }else{
+  $("port").disabled=false;
+ }
+}
+
+function preset(protocol,port){
+ $("protocol").value=protocol;
+ protocolChange();
+ if(protocol!=="ICMP")$("port").value=String(port);
+ $("sourceIP").value="192.168.1.10";
+ $("destIP").value="8.8.8.8";
+ $("direction").value="OUTBOUND";
+ showPage("traffic");
+ toast("Konfigurasi paket berhasil dimuat.");
+}
+
+function simulateTraffic(){
+ const source=$("sourceIP").value.trim();
+ const dest=$("destIP").value.trim();
+ const protocol=$("protocol").value;
+ const port=protocol==="ICMP"?"0":$("port").value;
+ const direction=$("direction").value;
+
+ if(!validIP(source)||!validIP(dest)){
+  toast("Format alamat IP tidak valid!");
+  return;
+ }
+
+ if(source==="0.0.0.0"||dest==="0.0.0.0"){
+  toast("Gunakan alamat IP host yang valid.");
+  return;
+ }
+
+ const packet={source,dest,protocol,port,direction};
+ const result=inspectPacket(packet);
+
+ total++;
+ if(result.action==="ALLOW")allowed++;
+ else blocked++;
+
+ const time=new Date().toLocaleTimeString("id-ID");
+ addLog(result.action,
+ `${source} → ${dest} | ${protocol} | Port ${port} | ${direction}`,
+ result.action,
+ time);
+
+ renderStats();
+ renderLogs();
+ showResult(packet,result);
+ toast(result.action==="ALLOW"?"Paket diizinkan oleh firewall.":"Paket diblokir oleh firewall.");
+}
+
+function inspectPacket(packet){
+ for(let i=0;i<rules.length;i++){
+  const r=rules[i];
+  if(!r.enabled)continue;
+
+  const matchDirection=r.direction==="ANY"||r.direction===packet.direction;
+  const matchProtocol=r.protocol==="ANY"||r.protocol===packet.protocol;
+  const matchPort=r.port===""||r.port==="ANY"||r.port===packet.port;
+  const matchSource=r.source==="ANY"||r.source===packet.source;
+  const matchDest=r.dest==="ANY"||r.dest===packet.dest;
+
+  if(matchDirection&&matchProtocol&&matchPort&&matchSource&&matchDest){
+   return {action:r.action,reason:"Cocok dengan rule: "+r.name,rule:r};
+  }
+ }
+ return {
+  action:defaultPolicy,
+  reason:"Tidak ada rule yang cocok. Menggunakan default policy: "+defaultPolicy,
+  rule:null
+ };
+}
+
+function showResult(packet,result){
+ const isAllow=result.action==="ALLOW";
+ $("packetResult").innerHTML=`
+  <div class="result-box ${isAllow?"":"block-result"}">
+   <div class="result-icon">${isAllow?"✓":"⛔"}</div>
+   <h2 class="${isAllow?"green":"red"}">${isAllow?"PACKET ALLOWED":"PACKET BLOCKED"}</h2>
+   <p style="font-size:11px;color:#b6c5da">${result.reason}</p>
+  </div>
+  <div class="mini-list section-gap">
+   <div class="mini-row"><span>Source IP</span><strong>${escapeHTML(packet.source)}</strong></div>
+   <div class="mini-row"><span>Destination IP</span><strong>${escapeHTML(packet.dest)}</strong></div>
+   <div class="mini-row"><span>Protocol</span><strong>${packet.protocol}</strong></div>
+   <div class="mini-row"><span>Destination Port</span><strong>${packet.port}</strong></div>
+   <div class="mini-row"><span>Direction</span><strong>${packet.direction}</strong></div>
+   <div class="mini-row"><span>Firewall Decision</span><strong class="${isAllow?"green":"red"}">${result.action}</strong></div>
+   <div class="mini-row"><span>Matched Rule</span><strong>${escapeHTML(result.rule?result.rule.name:"Default Policy")}</strong></div>
+  </div>`;
+}
+
+function escapeHTML(str){
+ return String(str).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function openRuleModal(id=null){
+ editingId=id;
+ const rule=rules.find(r=>r.id===id);
+ $("modalTitle").textContent=rule?"Edit Firewall Rule":"Tambah Firewall Rule";
+ $("rName").value=rule?.name||"";
+ $("rAction").value=rule?.action||"BLOCK";
+ $("rDirection").value=rule?.direction||"ANY";
+ $("rProtocol").value=rule?.protocol||"ANY";
+ $("rPort").value=rule?.port==="ANY"?"":rule?.port||"";
+ $("rSource").value=rule?.source==="ANY"?"":rule?.source||"";
+ $("rDest").value=rule?.dest==="ANY"?"":rule?.dest||"";
+ $("ruleModal").classList.add("show");
+}
+
+function closeRuleModal(){
+ $("ruleModal").classList.remove("show");
+ editingId=null;
+}
+
+function saveRule(){
+ const name=$("rName").value.trim();
+ const port=$("rPort").value.trim();
+ const source=$("rSource").value.trim()||"ANY";
+ const dest=$("rDest").value.trim()||"ANY";
+
+ if(!name){toast("Nama rule harus diisi.");return}
+ if(port&&(Number(port)<1||Number(port)>65535||!Number.isInteger(Number(port)))){
+  toast("Port harus antara 1 sampai 65535.");return;
+ }
+ if(!validIP(source)||!validIP(dest)){
+  toast("Format IP pada rule tidak valid.");return;
+ }
+
+ const data={
+  name,
+  action:$("rAction").value,
+  direction:$("rDirection").value,
+  protocol:$("rProtocol").value,
+  port:port||"ANY",
+  source,dest,
+  enabled:true
+ };
+
+ if(editingId!==null){
+  const index=rules.findIndex(r=>r.id===editingId);
+  if(index!==-1)rules[index]={...rules[index],...data};
+  addLog("SYSTEM","Firewall rule diubah: "+name,"SYSTEM");
+ }else{
+  data.id=Date.now();
+  rules.push(data);
+  addLog("SYSTEM","Firewall rule baru dibuat: "+name,"SYSTEM");
+ }
+ closeRuleModal();
+ renderRules();
+ renderStats();
+ renderLogs();
+ toast("Konfigurasi rule berhasil disimpan.");
+}
+
+function toggleRule(id){
+ const rule=rules.find(r=>r.id===id);
+ if(!rule)return;
+ rule.enabled=!rule.enabled;
+ addLog("SYSTEM",`Rule ${rule.name} ${rule.enabled?"diaktifkan":"dinonaktifkan"}`,"SYSTEM");
+ renderRules();
+ renderStats();
+ renderLogs();
+}
+
+function deleteRule(id){
+ const rule=rules.find(r=>r.id===id);
+ if(!rule)return;
+ if(!confirm("Hapus rule "+rule.name+"?"))return;
+ rules=rules.filter(r=>r.id!==id);
+ addLog("SYSTEM","Rule dihapus: "+rule.name,"SYSTEM");
+ renderRules();
+ renderStats();
+ renderLogs();
+}
+
+function renderRules(){
+ $("ruleList").innerHTML=rules.length?rules.map((r,i)=>`
+ <div class="rule-card">
+  <div class="rule-info">
+   <div><strong>${i+1}. ${escapeHTML(r.name)}</strong>
+    <span class="badge ${r.action==="ALLOW"?"allow":"blocked"}">${r.action}</span>
+    <span class="badge neutral">${r.enabled?"ENABLED":"DISABLED"}</span>
+   </div>
+   <p>Direction: ${r.direction} · Protocol: ${r.protocol} · Port: ${r.port}<br>Source: ${r.source} → Destination: ${r.dest}</p>
+   <div class="actions" style="margin-top:8px">
+    <button class="btn small" onclick="openRuleModal(${r.id})">Edit</button>
+    <button class="btn small danger" onclick="deleteRule(${r.id})">Hapus</button>
+   </div>
+  </div>
+  <label class="switch" title="Aktif/nonaktif">
+   <input type="checkbox" ${r.enabled?"checked":""} onchange="toggleRule(${r.id})">
+   <span class="slider"></span>
+  </label>
+ </div>`).join(""):'<div class="empty">Belum ada firewall rule.</div>';
+
+ $("ruleCount").textContent=rules.length;
+ $("enabledCount").textContent=rules.filter(r=>r.enabled).length;
+ $("disabledCount").textContent=rules.filter(r=>!r.enabled).length;
+}
+
+function changePolicy(){
+ defaultPolicy=$("defaultPolicy").value;
+ $("defaultPolicyView").textContent=defaultPolicy;
+ $("defaultPolicyView").className=defaultPolicy==="ALLOW"?"green":"red";
+ addLog("SYSTEM","Default policy diubah menjadi "+defaultPolicy,"SYSTEM");
+ renderStats();
+ renderLogs();
+ toast("Default policy diperbarui.");
+}
+
+function resetRules(){
+ if(!confirm("Kembalikan seluruh rule ke konfigurasi awal?"))return;
+ rules=[
+  {id:1,name:"Allow HTTPS",action:"ALLOW",direction:"ANY",protocol:"TCP",port:"443",source:"ANY",dest:"ANY",enabled:true},
+  {id:2,name:"Allow HTTP",action:"ALLOW",direction:"ANY",protocol:"TCP",port:"80",source:"ANY",dest:"ANY",enabled:true},
+  {id:3,name:"Block FTP",action:"BLOCK",direction:"ANY",protocol:"TCP",port:"21",source:"ANY",dest:"ANY",enabled:true},
+  {id:4,name:"Block Telnet",action:"BLOCK",direction:"ANY",protocol:"TCP",port:"23",source:"ANY",dest:"ANY",enabled:true},
+  {id:5,name:"Allow DNS",action:"ALLOW",direction:"ANY",protocol:"UDP",port:"53",source:"ANY",dest:"ANY",enabled:true}
+ ];
+ defaultPolicy="ALLOW";
+ $("defaultPolicy").value="ALLOW";
+ $("defaultPolicyView").textContent="ALLOW";
+ renderRules();
+ renderStats();
+ addLog("SYSTEM","Konfigurasi firewall direset","SYSTEM");
+ renderLogs();
+ toast("Konfigurasi awal dipulihkan.");
+}
+
+function addLog(type,message,status,time){
+ logs.unshift({
+  type,message,status,
+  time:time||new Date().toLocaleTimeString("id-ID"),
+  date:new Date().toLocaleDateString("id-ID")
+ });
+ if(logs.length>300)logs.pop();
+}
+
+function renderStats(){
+ $("totalPackets").textContent=total;
+ $("allowedPackets").textContent=allowed;
+ $("blockedPackets").textContent=blocked;
+ $("activeRules").textContent=rules.filter(r=>r.enabled).length;
+ $("defaultPolicyView").textContent=defaultPolicy;
+}
+
+function renderLogs(){
+ const filter=$("logFilter")?.value||"ALL";
+ const filtered=logs.filter(l=>filter==="ALL"||l.status===filter);
+ $("logTable").innerHTML=filtered.length?filtered.map(l=>`
+ <tr>
+  <td>${l.time}</td>
+  <td>${l.type==="SYSTEM"?"SYSTEM":"PACKET"}</td>
+  <td>${escapeHTML(l.message)}</td>
+  <td><span class="badge ${l.status==="ALLOW"?"allow":l.status==="BLOCK"?"blocked":"neutral"}">${l.status}</span></td>
+ </tr>`).join(""):'<tr><td colspan="4" class="empty">Tidak ada aktivitas.</td></tr>';
+
+ $("recentLogs").innerHTML=logs.slice(0,5).map(l=>`
+ <div class="log-item">
+  <span class="log-time">${l.time}</span>
+  <div class="log-message">${escapeHTML(l.message)}</div>
+  <span class="log-type ${l.status==="ALLOW"?"green":l.status==="BLOCK"?"red":"blue"}">${l.status}</span>
+ </div>`).join("")||'<div class="empty">Belum ada aktivitas jaringan.</div>';
+
+ $("logTotal").textContent=logs.length;
+ $("logAllowed").textContent=logs.filter(l=>l.status==="ALLOW").length;
+ $("logBlocked").textContent=logs.filter(l=>l.status==="BLOCK").length;
+ $("logSystem").textContent=logs.filter(l=>l.status==="SYSTEM").length;
+}
+
+function clearLogs(){
+ if(!confirm("Hapus semua log aktivitas?"))return;
+ logs=[];
+ renderLogs();
+ toast("Log berhasil dihapus.");
+}
+
+function exportLogs(){
+ if(!logs.length){toast("Belum ada log untuk diekspor.");return}
+ const rows=[["Waktu","Tanggal","Jenis","Detail","Status"]];
+ logs.forEach(l=>rows.push([l.time,l.date,l.type,l.message,l.status]));
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="firewall-activity-logs.csv";a.click();
+ URL.revokeObjectURL(url);
+ toast("File CSV berhasil dibuat.");
+}
+
+// =====================================
+// QUIZ
+// =====================================
+
+const questions=[
+ {q:"Apa fungsi utama firewall dalam jaringan?",o:["Mempercepat prosesor","Mengontrol lalu lintas jaringan berdasarkan aturan keamanan","Menghapus semua file","Mengganti alamat MAC"],a:1,e:"Firewall memantau dan mengontrol lalu lintas jaringan berdasarkan aturan keamanan."},
+ {q:"Port standar untuk layanan HTTPS adalah...",o:["80","21","443","22"],a:2,e:"HTTPS menggunakan TCP port 443 secara standar."},
+ {q:"Apa yang dimaksud dengan inbound traffic?",o:["Data yang keluar dari jaringan","Data yang masuk ke jaringan","Data yang dihapus","Data yang tersimpan"],a:1,e:"Inbound merupakan lalu lintas data yang masuk menuju jaringan yang dilindungi."},
+ {q:"Protokol yang umum digunakan untuk mengakses terminal jarak jauh secara aman adalah...",o:["FTP","HTTP","SSH","SMTP"],a:2,e:"SSH menggunakan port standar 22 untuk akses terminal jarak jauh yang terenkripsi."},
+ {q:"Apa fungsi aturan BLOCK?",o:["Mengizinkan semua paket","Menolak paket yang cocok dengan aturan","Mengubah IP Address","Menambah bandwidth"],a:1,e:"BLOCK menolak paket yang sesuai dengan kriteria aturan."},
+ {q:"Port standar DNS adalah...",o:["53","443","3306","3389"],a:0,e:"DNS umumnya menggunakan UDP port 53 dan juga dapat menggunakan TCP port 53."},
+ {q:"Apa arti default policy BLOCK?",o:["Semua paket diizinkan","Paket yang tidak cocok dengan rule diblokir","Firewall dimatikan","Semua port dibuka"],a:1,e:"Default BLOCK berarti paket yang tidak cocok dengan aturan aktif akan ditolak."},
+ {q:"Apa kepanjangan dari IP?",o:["Internet Program","Internal Protocol","Internet Protocol","Input Process"],a:2,e:"IP adalah Internet Protocol, yaitu protokol pengalamatan dan pengiriman paket jaringan."},
+ {q:"Apa yang dimaksud dengan outbound traffic?",o:["Lalu lintas data keluar dari jaringan","Lalu lintas masuk","Paket yang diblokir","Paket tanpa IP"],a:0,e:"Outbound adalah lalu lintas data dari jaringan internal menuju jaringan lain."},
+ {q:"Jika firewall memiliki rule BLOCK TCP port 23, apa yang terjadi pada paket TCP port 23 yang cocok dengan rule tersebut?",o:["Diizinkan","Diblokir","Diubah menjadi UDP","Diubah menjadi HTTPS"],a:1,e:"Paket TCP yang cocok dengan rule BLOCK port 23 akan ditolak."}
+];
+
+function renderQuestion(){
+ const q=questions[quizIndex];
+ quizAnswered=false;
+ $("quizNumber").textContent=`SOAL ${quizIndex+1}/${questions.length}`;
+ $("quizProgress").style.width=((quizIndex+1)/questions.length*100)+"%";
+ $("question").textContent=q.q;
+ $("quizFeedback").innerHTML="";
+ $("nextQuiz").disabled=true;
+ $("nextQuiz").textContent=quizIndex===questions.length-1?"Lihat Hasil":"Soal Berikutnya →";
+ $("quizOptions").innerHTML=q.o.map((o,i)=>`
+ <div class="quiz-option" onclick="answerQuestion(${i})" id="option${i}">
+ ${String.fromCharCode(65+i)}. ${o}
+ </div>`).join("");
+}
+
+function answerQuestion(index){
+ if(quizAnswered)return;
+ quizAnswered=true;
+ const q=questions[quizIndex];
+ const correct=index===q.a;
+ if(correct)quizScore++;
+
+ q.o.forEach((o,i)=>{
+  const el=$("option"+i);
+  if(i===q.a)el.classList.add("correct");
+  else if(i===index)el.classList.add("wrong");
+ });
+ $("quizFeedback").innerHTML=`
+ <div class="notice" style="margin-top:14px">
+  <strong class="${correct?"green":"red"}">${correct?"✓ Jawaban Benar!":"✕ Jawaban Belum Tepat"}</strong><br>
+  ${q.e}
+ </div>`;
+ $("nextQuiz").disabled=false;
+}
+
+function nextQuestion(){
+ if(!quizAnswered)return;
+ if(quizIndex<questions.length-1){
+  quizIndex++;
+  renderQuestion();
+ }else{
+  const percent=Math.round(quizScore/questions.length*100);
+  $("quizCard").innerHTML=`
+   <div style="text-align:center;padding:30px 10px">
+    <div style="font-size:50px">${percent>=70?"🏆":"📘"}</div>
+    <h2>Hasil Evaluasi</h2>
+    <div style="font-size:42px;font-weight:800;color:${percent>=70?"var(--green)":"var(--yellow)"}">${percent}</div>
+    <p style="color:var(--muted)">Nilai akhir kamu</p>
+    <h3>${quizScore} dari ${questions.length} jawaban benar</h3>
+    <p class="stat-sub">${percent>=70?"Bagus! Kamu memahami materi dasar firewall.":"Tetap semangat! Pelajari kembali materi dan coba lagi."}</p>
+    <button class="btn primary" onclick="restartQuiz()">Ulangi Kuis</button>
+   </div>`;
+ }
+}
+
+function restartQuiz(){
+ quizIndex=0;
+ quizScore=0;
+ quizAnswered=false;
+ $("quizCard").innerHTML=`
+ <div class="card-head"><h3>Firewall Assessment</h3><span class="badge neutral" id="quizNumber">SOAL 1/10</span></div>
+ <div class="quiz-progress"><span id="quizProgress" style="width:10%"></span></div>
+ <div class="quiz-question" id="question"></div>
+ <div id="quizOptions"></div>
+ <div id="quizFeedback"></div>
+ <div class="actions section-gap">
+ <button class="btn primary" id="nextQuiz" onclick="nextQuestion()" disabled>Soal Berikutnya →</button>
+ <button class="btn ghost" onclick="restartQuiz()">Ulangi Kuis</button>
+ </div>`;
+ renderQuestion();
+}
+
+// =====================================
+// INITIALIZATION
+// =====================================
+
+renderRules();
+renderStats();
+renderLogs();
+renderQuestion();
+protocolChange();
+
+addLog("SYSTEM","Firewall Network Lab berhasil diinisialisasi","SYSTEM");
+renderLogs();
+
+$("ruleModal").addEventListener("click",e=>{
+ if(e.target===$("ruleModal"))closeRuleModal();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeRuleModal();
+});
+</script>
+</body>
+</html>
