@@ -1,0 +1,764 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debian Linux Terminal Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Consolas, monospace;
+    background: #111827;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1050px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    color: #e9546b;
+    margin-bottom: 5px;
+}
+
+.header p {
+    color: #aaa;
+}
+
+.terminal {
+    background: #171717;
+    border: 1px solid #555;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px #0009;
+}
+
+.titlebar {
+    height: 48px;
+    background: #292929;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    gap: 8px;
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.red { background: #ff5f56; }
+.yellow { background: #ffbd2e; }
+.green { background: #27c93f; }
+
+.title {
+    flex: 1;
+    text-align: center;
+    color: #ddd;
+    font-size: 13px;
+}
+
+.terminal-body {
+    height: 440px;
+    padding: 18px;
+    overflow-y: auto;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.welcome {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 15px;
+}
+
+.welcome svg {
+    width: 75px;
+    flex-shrink: 0;
+}
+
+.welcome h2 {
+    color: #e9546b;
+    margin: 0;
+}
+
+.welcome p {
+    color: #aaa;
+    margin: 5px 0;
+}
+
+.output {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.prompt {
+    color: #6ee7b7;
+    font-weight: bold;
+}
+
+.command {
+    color: white;
+}
+
+.error {
+    color: #ff7777;
+}
+
+.success {
+    color: #7ee787;
+}
+
+.info {
+    color: #75c9ff;
+}
+
+.input-line {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    gap: 8px;
+}
+
+#commandInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.toolbar {
+    padding: 15px;
+    background: #222;
+    border-top: 1px solid #444;
+}
+
+.toolbar h3 {
+    font-size: 13px;
+    color: #e9546b;
+    margin-top: 0;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+button {
+    background: #383838;
+    border: 1px solid #555;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button:hover {
+    background: #e9546b;
+    border-color: #e9546b;
+}
+
+.footer {
+    text-align: center;
+    color: #aaa;
+    padding: 18px;
+    font-size: 13px;
+}
+
+.footer strong {
+    color: #e9546b;
+}
+
+@media(max-width:600px) {
+    .terminal-body {
+        height: 420px;
+        font-size: 12px;
+    }
+    .welcome {
+        gap: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+    <h1>🐧 DEBIAN LINUX TERMINAL</h1>
+    <p>Interactive Operating System Simulator</p>
+</div>
+
+<div class="terminal">
+
+<div class="titlebar">
+    <span class="dot red"></span>
+    <span class="dot yellow"></span>
+    <span class="dot green"></span>
+    <div class="title">destri@debian: ~</div>
+</div>
+
+<div class="terminal-body" id="terminal">
+
+<div class="welcome">
+
+<!-- SVG LOGO DEBIAN -->
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="46" fill="none"
+    stroke="#e9546b" stroke-width="5"/>
+    <path d="M68 27
+    C45 13 22 34 32 54
+    C40 72 65 69 70 51
+    C74 36 55 26 44 37
+    C34 47 42 61 53 59
+    C63 57 62 46 54 44"
+    fill="none" stroke="#e9546b"
+    stroke-width="6" stroke-linecap="round"/>
+</svg>
+
+<div>
+    <h2>Debian GNU/Linux</h2>
+    <p>Welcome to Debian Terminal Simulator!</p>
+    <p>Type <b>help</b> to see available commands.</p>
+</div>
+
+</div>
+
+<div id="output"></div>
+
+<div class="input-line">
+    <span class="prompt" id="prompt">
+        destri@debian:~$
+    </span>
+    <input id="commandInput" autofocus
+    autocomplete="off" spellcheck="false"
+    placeholder="Masukkan perintah Linux...">
+</div>
+
+</div>
+
+<div class="toolbar">
+<h3>⚡ PERINTAH CEPAT</h3>
+<div class="buttons">
+    <button onclick="quick('help')">Help</button>
+    <button onclick="quick('ls')">List File</button>
+    <button onclick="quick('pwd')">PWD</button>
+    <button onclick="quick('whoami')">Whoami</button>
+    <button onclick="quick('date')">Date</button>
+    <button onclick="quick('uname -a')">System Info</button>
+    <button onclick="quick('ifconfig')">Network</button>
+    <button onclick="quick('clear')">Clear</button>
+</div>
+</div>
+
+</div>
+
+<div class="footer">
+    Dibuat oleh <strong>DESTRI WANTI</strong><br>
+    Simulasi Pembelajaran Sistem Operasi Linux Debian
+</div>
+
+</div>
+
+<script>
+const terminal = document.getElementById("terminal");
+const output = document.getElementById("output");
+const input = document.getElementById("commandInput");
+const prompt = document.getElementById("prompt");
+
+let currentPath = "~";
+let history = [];
+let historyIndex = 0;
+
+const fileSystem = {
+    "~": {
+        type: "dir",
+        children: {
+            "Documents": {
+                type: "dir",
+                children: {
+                    "tugas.txt": {
+                        type: "file",
+                        content: "Tugas Praktik Linux Debian."
+                    }
+                }
+            },
+            "Downloads": {
+                type: "dir",
+                children: {}
+            },
+            "Pictures": {
+                type: "dir",
+                children: {}
+            },
+            "readme.txt": {
+                type: "file",
+                content: "Selamat belajar Linux Debian!"
+            }
+        }
+    },
+    "/": {
+        type: "dir",
+        children: {
+            "home": {
+                type: "dir",
+                children: {}
+            },
+            "etc": {
+                type: "dir",
+                children: {}
+            },
+            "var": {
+                type: "dir",
+                children: {}
+            },
+            "usr": {
+                type: "dir",
+                children: {}
+            },
+            "bin": {
+                type: "dir",
+                children: {}
+            }
+        }
+    }
+};
+
+function print(text, type="") {
+    const line = document.createElement("div");
+    line.className = "output " + type;
+    line.textContent = text;
+    output.appendChild(line);
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+function updatePrompt() {
+    prompt.textContent = "destri@debian:" + currentPath + "$";
+}
+
+function getDir(path) {
+    if (path === "~") return fileSystem["~"];
+    if (path === "/") return fileSystem["/"];
+
+    let parts = path.split("/").filter(Boolean);
+    let node = fileSystem["~"];
+
+    if (parts.length === 0) return node;
+
+    for (let part of parts) {
+        if (!node.children || !node.children[part]) {
+            return null;
+        }
+        node = node.children[part];
+    }
+
+    return node;
+}
+
+function resolvePath(path) {
+    if (!path || path === "~") return "~";
+    if (path === "/") return "/";
+
+    if (path.startsWith("/")) {
+        return path;
+    }
+
+    if (path.startsWith("~/")) {
+        return "~/" + path.slice(2);
+    }
+
+    if (path === "..") {
+        if (currentPath === "~") return "~";
+        if (currentPath === "/") return "/";
+        return currentPath.split("/").slice(0,-1).join("/") || "/";
+    }
+
+    if (path === ".") return currentPath;
+
+    return currentPath === "~"
+        ? "~/" + path
+        : currentPath + "/" + path;
+}
+
+function getNode(path) {
+    if (path === "~") return fileSystem["~"];
+    if (path === "/") return fileSystem["/"];
+
+    if (path.startsWith("~/")) {
+        const parts = path.slice(2).split("/");
+        let node = fileSystem["~"];
+
+        for (let part of parts) {
+            if (!node.children || !node.children[part]) return null;
+            node = node.children[part];
+        }
+        return node;
+    }
+
+    if (path.startsWith("/")) {
+        const parts = path.slice(1).split("/");
+        let node = fileSystem["/"];
+
+        for (let part of parts) {
+            if (!node.children || !node.children[part]) return null;
+            node = node.children[part];
+        }
+        return node;
+    }
+
+    return null;
+}
+
+function parentAndName(path) {
+    const index = path.lastIndexOf("/");
+    let parent = index < 0 ? "~" : path.slice(0,index);
+    let name = path.slice(index+1);
+
+    if (path.startsWith("~/") && index === 1) parent = "~";
+    if (parent === "") parent = "/";
+
+    return {parent, name};
+}
+
+function execute(raw) {
+    const cmd = raw.trim();
+    if (!cmd) return;
+
+    print("destri@debian:" + currentPath + "$ " + cmd, "command");
+    history.push(cmd);
+    historyIndex = history.length;
+
+    const parts = cmd.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+    const args = parts.map(x => x.replace(/^["']|["']$/g,""));
+    const name = args[0];
+    const arg = args[1];
+
+    switch(name) {
+
+    case "help":
+        print(`DAFTAR PERINTAH DEBIAN LINUX
+
+INFORMASI SISTEM:
+  help          Menampilkan bantuan
+  whoami        Melihat nama pengguna
+  hostname      Melihat nama komputer
+  uname -a      Informasi sistem
+  date          Melihat tanggal dan waktu
+  uptime        Melihat status waktu aktif
+
+FILE & DIREKTORI:
+  ls            Melihat isi direktori
+  pwd           Melihat lokasi saat ini
+  cd [folder]   Pindah direktori
+  mkdir [nama]  Membuat folder
+  touch [file]  Membuat file
+  cat [file]    Membaca file
+  echo [teks]   Menampilkan teks
+  rm [file]     Menghapus file
+  clear         Membersihkan terminal
+
+JARINGAN:
+  ifconfig      Informasi jaringan
+  ip addr       Informasi IP
+  ping [host]   Simulasi ping
+
+LAINNYA:
+  history       Riwayat perintah
+  sudo [cmd]    Simulasi hak administrator
+  apt update    Simulasi update paket
+  neofetch      Informasi Debian
+  exit          Menampilkan pesan keluar`, "info");
+        break;
+
+    case "clear":
+        output.innerHTML = "";
+        break;
+
+    case "whoami":
+        print("destri", "success");
+        break;
+
+    case "hostname":
+        print("debian", "success");
+        break;
+
+    case "pwd":
+        print(currentPath === "~" ? "/home/destri" :
+        currentPath.startsWith("~/") ?
+        "/home/destri/" + currentPath.slice(2) : currentPath);
+        break;
+
+    case "date":
+        print(new Date().toString(), "success");
+        break;
+
+    case "uptime":
+        print("up 2 hours, 15 minutes, 1 user, load average: 0.10, 0.05, 0.01");
+        break;
+
+    case "uname":
+        print(args[1] === "-a" ?
+        "Linux debian 6.1.0-amd64 #1 SMP Debian GNU/Linux x86_64 GNU/Linux" :
+        "Linux");
+        break;
+
+    case "ls": {
+        const path = resolvePath(arg || ".");
+        const dir = getNode(path);
+        if (!dir || dir.type !== "dir") {
+            print("ls: tidak dapat membuka direktori: " + (arg || "."), "error");
+        } else {
+            const names = Object.keys(dir.children);
+            print(names.length ? names.join("    ") : "(direktori kosong)", "success");
+        }
+        break;
+    }
+
+    case "cd": {
+        const path = resolvePath(arg || "~");
+        const dir = getNode(path);
+        if (dir && dir.type === "dir") {
+            currentPath = path;
+            updatePrompt();
+        } else {
+            print("cd: direktori tidak ditemukan: " + (arg || ""), "error");
+        }
+        break;
+    }
+
+    case "mkdir": {
+        if (!arg) {
+            print("Penggunaan: mkdir nama_folder", "error");
+            break;
+        }
+        const path = resolvePath(arg);
+        const {parent, name} = parentAndName(path);
+        const dir = getNode(parent);
+
+        if (!dir || dir.type !== "dir") {
+            print("mkdir: direktori induk tidak ditemukan", "error");
+        } else if (dir.children[name]) {
+            print("mkdir: file atau folder sudah ada", "error");
+        } else {
+            dir.children[name] = {type:"dir", children:{}};
+            print("Folder berhasil dibuat: " + name, "success");
+        }
+        break;
+    }
+
+    case "touch": {
+        if (!arg) {
+            print("Penggunaan: touch nama_file", "error");
+            break;
+        }
+        const path = resolvePath(arg);
+        const {parent, name} = parentAndName(path);
+        const dir = getNode(parent);
+
+        if (!dir || dir.type !== "dir") {
+            print("touch: direktori tidak ditemukan", "error");
+        } else if (dir.children[name]) {
+            print("File sudah ada: " + name, "info");
+        } else {
+            dir.children[name] = {type:"file",content:""};
+            print("File berhasil dibuat: " + name, "success");
+        }
+        break;
+    }
+
+    case "cat": {
+        const node = arg ? getNode(resolvePath(arg)) : null;
+        if (!node || node.type !== "file") {
+            print("cat: file tidak ditemukan", "error");
+        } else {
+            print(node.content || "(file kosong)", "success");
+        }
+        break;
+    }
+
+    case "echo":
+        print(args.slice(1).join(" "));
+        break;
+
+    case "rm": {
+        if (!arg) {
+            print("Penggunaan: rm nama_file", "error");
+            break;
+        }
+        const path = resolvePath(arg);
+        const {parent,name} = parentAndName(path);
+        const dir = getNode(parent);
+
+        if (dir && dir.children[name] && dir.children[name].type === "file") {
+            delete dir.children[name];
+            print("File dihapus: " + name, "success");
+        } else {
+            print("rm: file tidak ditemukan atau bukan file", "error");
+        }
+        break;
+    }
+
+    case "ifconfig":
+    case "ip":
+        print(`eth0:
+  inet 192.168.1.10
+  netmask 255.255.255.0
+  broadcast 192.168.1.255
+  state UP
+
+lo:
+  inet 127.0.0.1
+  netmask 255.0.0.0
+  state UNKNOWN`, "info");
+        break;
+
+    case "ping":
+        if (!arg) {
+            print("Penggunaan: ping nama_host", "error");
+        } else {
+            print("PING " + arg + " (192.168.1.1): 56 data bytes");
+            print("64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=2.5 ms", "success");
+            print("64 bytes from 192.168.1.1: icmp_seq=2 ttl=64 time=2.3 ms", "success");
+            print("--- " + arg + " ping statistics ---");
+            print("2 packets transmitted, 2 received, 0% packet loss");
+        }
+        break;
+
+    case "history":
+        history.forEach((h,i) => print((i+1) + "  " + h));
+        break;
+
+    case "sudo":
+        print("[sudo] password for destri: ********");
+        if (args[1] === "apt" && args[2] === "update") {
+            print("Hit:1 http://deb.debian.org/debian stable InRelease");
+            print("Reading package lists... Done", "success");
+            print("All packages are up to date.", "success");
+        } else {
+            print("Simulasi: perintah administrator dijalankan.", "success");
+        }
+        break;
+
+    case "apt":
+        if (arg === "update") {
+            print("Menghubungkan ke repositori Debian...");
+            print("Reading package lists... Done", "success");
+            print("Building dependency tree... Done");
+            print("All packages are up to date.", "success");
+        } else if (arg === "install") {
+            print("Simulasi instalasi paket. Gunakan sudo apt install nama_paket.");
+        } else {
+            print("Penggunaan: sudo apt update / sudo apt install nama_paket");
+        }
+        break;
+
+    case "neofetch":
+        print(`
+       _,met$$$$$gg.
+    ,g$$$$$$$$$$$$$$$P.
+  ,g$$P"     """Y$$.".
+ ,$$P'              \`$$$.
+',$$P       ,ggs.     \`$$b:
+\`d$$'     ,$P"'   .    $$$
+ $$P      d$'     ,    $$P
+ $$:      $$.   -    ,d$$'
+ $$;      Y$b._   _,d$P'
+ Y$$.    \`.\`"Y$$$$P"'
+ \`$$b      "-.__
+  \`Y$$
+   \`Y$$.
+     \`$$b.
+       \`Y$$b.
+          \`"Y$b._
+              \`"""
+
+OS: Debian GNU/Linux
+Host: Debian Simulator
+Kernel: Linux 6.1
+Shell: Bash
+User: destri
+Architecture: x86_64`, "info");
+        break;
+
+    case "exit":
+        print("Terima kasih telah menggunakan Debian Terminal Simulator!");
+        break;
+
+    default:
+        print("bash: " + name + ": perintah tidak ditemukan. Ketik 'help' untuk bantuan.", "error");
+    }
+
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+function quick(cmd) {
+    input.value = cmd;
+    runInput();
+}
+
+function runInput() {
+    const value = input.value;
+    input.value = "";
+    execute(value);
+    input.focus();
+}
+
+input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        runInput();
+    }
+
+    if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (historyIndex > 0) {
+            historyIndex--;
+            input.value = history[historyIndex];
+        }
+    }
+
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (historyIndex < history.length - 1) {
+            historyIndex++;
+            input.value = history[historyIndex];
+        } else {
+            historyIndex = history.length;
+            input.value = "";
+        }
+    }
+});
+
+updatePrompt();
+input.focus();
+</script>
+
+</body>
+</html>
