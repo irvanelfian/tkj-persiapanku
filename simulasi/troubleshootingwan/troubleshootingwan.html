@@ -1,0 +1,918 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Troubleshooting WAN</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef3f0;
+    color: #263b32;
+}
+
+header {
+    background: linear-gradient(120deg,#123d2d,#24845c);
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+header p {
+    font-size: 14px;
+}
+
+.author {
+    margin-top: 13px;
+    display: inline-block;
+    background: #d5f4df;
+    color: #155b37;
+    padding: 8px 17px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 18px;
+}
+
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+h2 {
+    font-size: 19px;
+    color: #176341;
+    margin-bottom: 15px;
+}
+
+.network {
+    overflow-x: auto;
+}
+
+svg {
+    width: 100%;
+    min-width: 650px;
+    height: auto;
+}
+
+.device {
+    cursor: pointer;
+}
+
+.device:hover {
+    opacity: .8;
+}
+
+.device-label {
+    font-size: 13px;
+    font-weight: bold;
+    fill: #263b32;
+}
+
+.connection {
+    stroke: #269a63;
+    stroke-width: 5;
+    fill: none;
+}
+
+.broken {
+    stroke: #e53935;
+    stroke-dasharray: 10 8;
+}
+
+.packet {
+    fill: #ff9f1c;
+    stroke: white;
+    stroke-width: 2;
+}
+
+.status {
+    font-size: 11px;
+    font-weight: bold;
+    fill: #168348;
+}
+
+.status.offline {
+    fill: #e53935;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+button {
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    background: #238354;
+    color: white;
+    font-weight: bold;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(.9);
+}
+
+button.red {
+    background: #d94b42;
+}
+
+button.orange {
+    background: #e99b29;
+}
+
+button.gray {
+    background: #596b61;
+}
+
+button.blue {
+    background: #287bb4;
+}
+
+select, input {
+    padding: 11px;
+    border: 1px solid #ccd8d0;
+    border-radius: 7px;
+    outline: none;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+    gap: 12px;
+}
+
+.device-card {
+    padding: 13px;
+    background: #f5faf6;
+    border: 1px solid #dce9df;
+    border-radius: 9px;
+}
+
+.device-card strong {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.online {
+    color: #18864c;
+    font-weight: bold;
+}
+
+.offline {
+    color: #db3939;
+    font-weight: bold;
+}
+
+.terminal {
+    background: #101b16;
+    color: #65f59b;
+    border-radius: 9px;
+    padding: 15px;
+    font-family: monospace;
+}
+
+#output {
+    height: 190px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.terminal-input {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.terminal input {
+    flex: 1;
+    background: #26382e;
+    color: white;
+    border: 1px solid #45614e;
+}
+
+.log {
+    height: 160px;
+    overflow-y: auto;
+    background: #f5faf6;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.step {
+    border-left: 4px solid #299b65;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #f4faf5;
+    border-radius: 5px;
+}
+
+.step.done {
+    border-color: #16864b;
+    background: #e5f8eb;
+}
+
+.step.active {
+    border-color: #e99b29;
+}
+
+footer {
+    text-align: center;
+    background: #143d2d;
+    color: white;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+@media(max-width:600px) {
+    header h1 {font-size: 21px;}
+    .container {padding: 10px;}
+    .terminal-input {flex-wrap: wrap;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌐 SIMULASI TROUBLESHOOTING JARINGAN WAN</h1>
+    <p>Media Pembelajaran Teknik Komputer dan Jaringan</p>
+    <div class="author">PEMBUAT: DESTRI WANTI CANTIK</div>
+</header>
+
+<div class="container">
+
+<section class="panel">
+    <h2>📡 Topologi Jaringan WAN</h2>
+    <p style="margin-bottom:12px;font-size:13px">
+        Klik perangkat untuk melihat informasi dan status koneksinya.
+    </p>
+
+    <div class="network">
+    <svg viewBox="0 0 900 440">
+
+    <!-- Background -->
+    <rect x="5" y="5" width="890" height="430"
+    rx="15" fill="#f5faf7"/>
+
+    <!-- Garis jaringan -->
+    <path id="line1" class="connection"
+    d="M160 210 L350 210"/>
+
+    <path id="line2" class="connection"
+    d="M430 210 L610 105"/>
+
+    <path id="line3" class="connection"
+    d="M430 210 L610 315"/>
+
+    <path id="line4" class="connection"
+    d="M690 105 L790 105"/>
+
+    <path id="line5" class="connection"
+    d="M690 315 L790 315"/>
+
+    <!-- Internet -->
+    <g class="device" onclick="showDevice('internet')">
+        <circle cx="100" cy="210" r="43"
+        fill="#d9ecff" stroke="#277bb4" stroke-width="3"/>
+        <path d="M75 207 Q100 180 125 207 M100 168 V250
+        M78 226 Q100 242 122 226"
+        stroke="#277bb4" stroke-width="3" fill="none"/>
+        <text x="100" y="275" text-anchor="middle"
+        class="device-label">INTERNET</text>
+        <text id="status-internet" x="100" y="291"
+        text-anchor="middle" class="status">ONLINE</text>
+    </g>
+
+    <!-- Router pusat -->
+    <g class="device" onclick="showDevice('router')">
+        <rect x="350" y="175" width="80" height="70"
+        rx="10" fill="#d7e9dc" stroke="#218351" stroke-width="3"/>
+        <path d="M370 194 H410 M370 205 H410 M370 216 H410"
+        stroke="#218351" stroke-width="3"/>
+        <text x="390" y="263" text-anchor="middle"
+        class="device-label">ROUTER PUSAT</text>
+        <text id="status-router" x="390" y="279"
+        text-anchor="middle" class="status">ONLINE</text>
+    </g>
+
+    <!-- Cabang A -->
+    <g class="device" onclick="showDevice('cabangA')">
+        <rect x="610" y="70" width="80" height="70"
+        rx="10" fill="#fff0cc" stroke="#d69a26" stroke-width="3"/>
+        <path d="M630 90 H670 M630 101 H670 M630 112 H670"
+        stroke="#b77b10" stroke-width="3"/>
+        <text x="650" y="155" text-anchor="middle"
+        class="device-label">ROUTER A</text>
+        <text id="status-cabangA" x="650" y="171"
+        text-anchor="middle" class="status">ONLINE</text>
+    </g>
+
+    <!-- Cabang B -->
+    <g class="device" onclick="showDevice('cabangB')">
+        <rect x="610" y="280" width="80" height="70"
+        rx="10" fill="#fff0cc" stroke="#d69a26" stroke-width="3"/>
+        <path d="M630 300 H670 M630 311 H670 M630 322 H670"
+        stroke="#b77b10" stroke-width="3"/>
+        <text x="650" y="365" text-anchor="middle"
+        class="device-label">ROUTER B</text>
+        <text id="status-cabangB" x="650" y="381"
+        text-anchor="middle" class="status">ONLINE</text>
+    </g>
+
+    <!-- Server A -->
+    <g class="device" onclick="showDevice('serverA')">
+        <rect x="790" y="70" width="65" height="70"
+        rx="8" fill="#dce5ff" stroke="#506ec4" stroke-width="3"/>
+        <path d="M802 88 H843 V99 H802 Z M802 106 H843 V117 H802 Z"
+        fill="#506ec4"/>
+        <text x="822" y="155" text-anchor="middle"
+        class="device-label">SERVER A</text>
+        <text id="status-serverA" x="822" y="171"
+        text-anchor="middle" class="status">ONLINE</text>
+    </g>
+
+    <!-- Server B -->
+    <g class="device" onclick="showDevice('serverB')">
+        <rect x="790" y="280" width="65" height="70"
+        rx="8" fill="#dce5ff" stroke="#506ec4" stroke-width="3"/>
+        <path d="M802 298 H843 V309 H802 Z M802 316 H843 V327 H802 Z"
+        fill="#506ec4"/>
+        <text x="822" y="365" text-anchor="middle"
+        class="device-label">SERVER B</text>
+        <text id="status-serverB" x="822" y="381"
+        text-anchor="middle" class="status">ONLINE</text>
+    </g>
+
+    <!-- Animasi paket -->
+    <circle class="packet" r="7">
+        <animateMotion dur="3s" repeatCount="indefinite"
+        path="M100 210 L390 210 L650 105 L822 105"/>
+    </circle>
+
+    <circle class="packet" r="7">
+        <animateMotion dur="4s" repeatCount="indefinite"
+        path="M100 210 L390 210 L650 315 L822 315"/>
+    </circle>
+
+    <text x="450" y="415" text-anchor="middle"
+    fill="#71847a" font-size="12">
+    SIMULASI HUBUNGAN ANTARJARINGAN KANTOR PUSAT DAN CABANG
+    </text>
+
+    </svg>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>🖥️ Status Perangkat Jaringan</h2>
+    <div class="grid" id="deviceList"></div>
+</section>
+
+<section class="panel">
+    <h2>⚙️ Simulasi Gangguan Jaringan</h2>
+    <p style="font-size:13px;margin-bottom:12px">
+        Pilih jenis gangguan untuk membuat jaringan mengalami kerusakan.
+    </p>
+
+    <div class="controls">
+        <button class="red" onclick="damage('router')">
+        🔴 Router Pusat Rusak
+        </button>
+
+        <button class="red" onclick="damage('cableA')">
+        🔴 Kabel Cabang A Putus
+        </button>
+
+        <button class="red" onclick="damage('cableB')">
+        🔴 Kabel Cabang B Putus
+        </button>
+
+        <button class="red" onclick="damage('internet')">
+        🔴 Internet Terputus
+        </button>
+
+        <button class="orange" onclick="damage('dns')">
+        ⚠️ DNS Bermasalah
+        </button>
+
+        <button class="orange" onclick="damage('gateway')">
+        ⚠️ Gateway Salah
+        </button>
+
+        <button class="gray" onclick="resetNetwork()">
+        🔄 Reset Jaringan
+        </button>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>🔎 Pengujian Koneksi</h2>
+    <div class="controls">
+        <button onclick="testConnection()">TEST KONEKSI</button>
+        <button class="blue" onclick="pingTest()">PING SERVER</button>
+        <button class="blue" onclick="traceRoute()">TRACERT</button>
+        <button class="blue" onclick="dnsTest()">CEK DNS</button>
+    </div>
+
+    <div id="testResult" style="margin-top:15px;
+    background:#f3f8f4;padding:14px;border-radius:8px">
+    Belum ada pengujian. Silakan klik tombol pengujian.
+    </div>
+</section>
+
+<section class="panel">
+    <h2>🛠️ Panduan Troubleshooting</h2>
+    <div id="steps">
+        <div class="step active" id="step1">
+            <b>1. Periksa koneksi fisik</b>
+            <p>Periksa kabel WAN, konektor, dan indikator lampu router.</p>
+        </div>
+
+        <div class="step" id="step2">
+            <b>2. Periksa konfigurasi IP</b>
+            <p>Pastikan alamat IP, subnet mask, dan gateway benar.</p>
+        </div>
+
+        <div class="step" id="step3">
+            <b>3. Uji koneksi menggunakan PING</b>
+            <p>Gunakan perintah ping untuk mengetahui konektivitas.</p>
+        </div>
+
+        <div class="step" id="step4">
+            <b>4. Periksa DNS</b>
+            <p>Pastikan DNS dapat menerjemahkan nama domain.</p>
+        </div>
+
+        <div class="step" id="step5">
+            <b>5. Perbaiki dan uji kembali</b>
+            <p>Lakukan perbaikan lalu pastikan jaringan kembali normal.</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="nextStep()">LANGKAH BERIKUTNYA ➜</button>
+        <button class="gray" onclick="restartSteps()">ULANGI PANDUAN</button>
+    </div>
+    <p id="stepMessage" style="margin-top:12px;color:#238354">
+    Mulai pemeriksaan dari langkah pertama.
+    </p>
+</section>
+
+<section class="panel">
+    <h2>💻 Terminal Jaringan</h2>
+    <div class="terminal">
+        <div id="output">DESTRI WAN TERMINAL v1.0
+Sistem siap digunakan.
+Ketik help untuk melihat perintah.
+
+C:\></div>
+
+        <div class="terminal-input">
+            <input id="command" placeholder="Masukkan perintah..." 
+            onkeydown="if(event.key==='Enter')runCommand()">
+            <button onclick="runCommand()">ENTER</button>
+        </div>
+    </div>
+
+    <p style="font-size:12px;margin-top:10px">
+    Perintah tersedia: help, ipconfig, ping 8.8.8.8,
+    ping 192.168.10.1, tracert, nslookup, repair.
+    </p>
+</section>
+
+<section class="panel">
+    <h2>📋 Log Aktivitas</h2>
+    <div class="log" id="logs">
+        Sistem simulasi WAN berhasil dijalankan.
+    </div>
+    <button class="gray" style="margin-top:10px"
+    onclick="clearLog()">HAPUS LOG</button>
+</section>
+
+<section class="panel">
+    <h2>📚 Materi Singkat</h2>
+    <div class="grid">
+        <div class="device-card">
+            <strong>WAN</strong>
+            WAN adalah jaringan yang menghubungkan jaringan komputer
+            dengan cakupan geografis yang luas.
+        </div>
+        <div class="device-card">
+            <strong>Router</strong>
+            Router meneruskan paket data antarjaringan.
+        </div>
+        <div class="device-card">
+            <strong>Gateway</strong>
+            Gateway adalah jalur keluar dari jaringan lokal menuju
+            jaringan lain.
+        </div>
+        <div class="device-card">
+            <strong>DNS</strong>
+            DNS menerjemahkan nama domain menjadi alamat IP.
+        </div>
+        <div class="device-card">
+            <strong>PING</strong>
+            PING digunakan untuk menguji keterjangkauan perangkat
+            melalui jaringan.
+        </div>
+        <div class="device-card">
+            <strong>TRACERT</strong>
+            TRACERT digunakan untuk melihat jalur paket menuju tujuan.
+        </div>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    <h3>SIMULASI TROUBLESHOOTING WAN</h3>
+    <p>Media Pembelajaran TKJ</p>
+    <p>Created by: DESTRI WANTI CANTIK</p>
+    <p>© 2026 - All Rights Reserved</p>
+</footer>
+
+<script>
+
+// STATUS JARINGAN
+const devices = {
+    internet: {name:"Internet",ip:"8.8.8.8",online:true},
+    router: {name:"Router Pusat",ip:"192.168.10.1",online:true},
+    cabangA: {name:"Router Cabang A",ip:"192.168.20.1",online:true},
+    cabangB: {name:"Router Cabang B",ip:"192.168.30.1",online:true},
+    serverA: {name:"Server Cabang A",ip:"192.168.20.10",online:true},
+    serverB: {name:"Server Cabang B",ip:"192.168.30.10",online:true}
+};
+
+let faults = {
+    cableA:false,
+    cableB:false,
+    dns:false,
+    gateway:false
+};
+
+let currentStep = 1;
+
+function log(message) {
+    const box = document.getElementById("logs");
+    const time = new Date().toLocaleTimeString("id-ID");
+    box.innerHTML += `<div>[${time}] ${message}</div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+function isOnline(id) {
+    if (!devices[id].online) return false;
+    if (id === "internet") return devices.internet.online;
+
+    if (id === "router") {
+        return devices.router.online && devices.internet.online;
+    }
+
+    if (id === "cabangA" || id === "serverA") {
+        return devices.router.online &&
+        devices.internet.online &&
+        devices.cabangA.online &&
+        !faults.cableA &&
+        !faults.gateway;
+    }
+
+    if (id === "cabangB" || id === "serverB") {
+        return devices.router.online &&
+        devices.internet.online &&
+        devices.cabangB.online &&
+        !faults.cableB &&
+        !faults.gateway;
+    }
+
+    return false;
+}
+
+function render() {
+    const list = document.getElementById("deviceList");
+    list.innerHTML = "";
+
+    for (const id in devices) {
+        const d = devices[id];
+        const status = isOnline(id);
+
+        list.innerHTML += `
+        <div class="device-card">
+            <strong>${d.name}</strong>
+            IP: ${d.ip}<br>
+            Status:
+            <span class="${status?'online':'offline'}">
+            ${status?'● ONLINE':'● OFFLINE'}
+            </span>
+        </div>`;
+
+        const label = document.getElementById("status-"+id);
+        if (label) {
+            label.textContent = status?"ONLINE":"OFFLINE";
+            label.classList.toggle("offline",!status);
+        }
+    }
+
+    document.getElementById("line1").classList.toggle(
+        "broken",!devices.internet.online || !devices.router.online
+    );
+
+    document.getElementById("line2").classList.toggle(
+        "broken",faults.cableA || !devices.router.online
+    );
+
+    document.getElementById("line3").classList.toggle(
+        "broken",faults.cableB || !devices.router.online
+    );
+
+    document.getElementById("line4").classList.toggle(
+        "broken",faults.cableA || !devices.cabangA.online
+    );
+
+    document.getElementById("line5").classList.toggle(
+        "broken",faults.cableB || !devices.cabangB.online
+    );
+}
+
+function showDevice(id) {
+    const d = devices[id];
+    const status = isOnline(id);
+
+    alert(
+        "PERANGKAT: "+d.name+
+        "\nIP Address: "+d.ip+
+        "\nStatus: "+(status?"ONLINE":"OFFLINE")
+    );
+}
+
+// MEMBUAT KERUSAKAN
+function damage(type) {
+    switch(type) {
+        case "router":
+            devices.router.online=false;
+            break;
+
+        case "internet":
+            devices.internet.online=false;
+            break;
+
+        case "cableA":
+            faults.cableA=true;
+            break;
+
+        case "cableB":
+            faults.cableB=true;
+            break;
+
+        case "dns":
+            faults.dns=true;
+            break;
+
+        case "gateway":
+            faults.gateway=true;
+            break;
+    }
+
+    render();
+    log("Gangguan terdeteksi: "+type);
+    document.getElementById("testResult").innerHTML =
+    "⚠️ Gangguan "+type+" telah disimulasikan. Silakan lakukan troubleshooting.";
+}
+
+// RESET
+function resetNetwork() {
+    for (const id in devices) {
+        devices[id].online=true;
+    }
+
+    faults = {
+        cableA:false,
+        cableB:false,
+        dns:false,
+        gateway:false
+    };
+
+    render();
+    log("Seluruh jaringan berhasil direset.");
+    document.getElementById("testResult").innerHTML =
+    "✅ Jaringan berhasil direset. Semua perangkat kembali normal.";
+}
+
+// TEST KONEKSI
+function testConnection() {
+    const internet=isOnline("internet");
+    const pusat=isOnline("router");
+    const a=isOnline("serverA");
+    const b=isOnline("serverB");
+
+    let result="<b>HASIL PENGUJIAN JARINGAN</b><br><br>";
+
+    result+="Internet: "+(internet?"✅ OK":"❌ GAGAL")+"<br>";
+    result+="Router Pusat: "+(pusat?"✅ OK":"❌ GAGAL")+"<br>";
+    result+="Server Cabang A: "+(a?"✅ OK":"❌ GAGAL")+"<br>";
+    result+="Server Cabang B: "+(b?"✅ OK":"❌ GAGAL")+"<br>";
+
+    if(internet && pusat && a && b && !faults.dns) {
+        result+="<br>🎉 Semua koneksi jaringan normal!";
+    } else {
+        result+="<br>⚠️ Ditemukan gangguan jaringan.";
+    }
+
+    document.getElementById("testResult").innerHTML=result;
+    log("Pengujian koneksi WAN dilakukan.");
+}
+
+function pingTest() {
+    const output=document.getElementById("testResult");
+
+    if(!isOnline("internet")) {
+        output.innerHTML="❌ Request timed out. Internet tidak terhubung.";
+    } else {
+        output.innerHTML="PING 8.8.8.8<br>"+
+        "Reply from 8.8.8.8: bytes=32 time=24ms TTL=117<br>"+
+        "Reply from 8.8.8.8: bytes=32 time=22ms TTL=117<br>"+
+        "Reply from 8.8.8.8: bytes=32 time=26ms TTL=117<br>"+
+        "Packets: Sent = 3, Received = 3, Lost = 0 (0% loss)";
+    }
+
+    log("Pengujian PING dilakukan.");
+}
+
+function traceRoute() {
+    let result="<b>TRACERT 8.8.8.8</b><br><br>";
+
+    if(!isOnline("internet")) {
+        result+="1    * * * Request timed out.";
+    } else {
+        result+="1    192.168.10.1<br>";
+        result+="2    10.10.10.1<br>";
+        result+="3    172.16.0.1<br>";
+        result+="4    8.8.8.8<br><br>Trace complete.";
+    }
+
+    document.getElementById("testResult").innerHTML=result;
+    log("Perintah TRACERT dijalankan.");
+}
+
+function dnsTest() {
+    const result = faults.dns
+    ? "❌ DNS request timed out. Server DNS tidak merespons."
+    : "✅ DNS berhasil menerjemahkan google.com menjadi 142.250.4.100";
+
+    document.getElementById("testResult").innerHTML=result;
+    log("Pemeriksaan DNS dilakukan.");
+}
+
+// TERMINAL
+function terminal(text) {
+    const out=document.getElementById("output");
+    out.textContent+="\n"+text+"\nC:\\>";
+    out.scrollTop=out.scrollHeight;
+}
+
+function runCommand() {
+    const input=document.getElementById("command");
+    const cmd=input.value.trim().toLowerCase();
+
+    if(!cmd) return;
+
+    const out=document.getElementById("output");
+    out.textContent+="\nC:\\>"+cmd;
+
+    switch(cmd) {
+
+        case "help":
+            terminal(
+            "ipconfig = Melihat konfigurasi IP"+
+            "\nping 8.8.8.8 = Menguji internet"+
+            "\nping 192.168.10.1 = Menguji gateway"+
+            "\ntracert = Melihat jalur jaringan"+
+            "\nnslookup = Memeriksa DNS"+
+            "\nrepair = Memperbaiki gangguan"
+            );
+            break;
+
+        case "ipconfig":
+            terminal(
+            "Ethernet Adapter WAN:"+
+            "\nIPv4 Address: 192.168.10.2"+
+            "\nSubnet Mask: 255.255.255.0"+
+            "\nDefault Gateway: "+(faults.gateway?"192.168.99.1":"192.168.10.1")
+            );
+            break;
+
+        case "ping 8.8.8.8":
+            terminal(isOnline("internet")
+            ?"Reply from 8.8.8.8: time=24ms TTL=117"
+            :"Request timed out.");
+            break;
+
+        case "ping 192.168.10.1":
+            terminal(isOnline("router")
+            ?"Reply from 192.168.10.1: time=1ms TTL=64"
+            :"Destination host unreachable.");
+            break;
+
+        case "tracert":
+            terminal(isOnline("internet")
+            ?"1 192.168.10.1\n2 10.10.10.1\n3 8.8.8.8\nTrace complete."
+            :"Request timed out.");
+            break;
+
+        case "nslookup":
+            terminal(faults.dns
+            ?"DNS request timed out."
+            :"Server: 8.8.8.8\nName: google.com\nAddress: 142.250.4.100");
+            break;
+
+        case "repair":
+            resetNetwork();
+            terminal("Perbaikan simulasi selesai. Jaringan telah dipulihkan.");
+            break;
+
+        default:
+            terminal("Perintah tidak dikenal. Ketik help.");
+    }
+
+    input.value="";
+    log("Terminal: "+cmd);
+}
+
+// PANDUAN
+function nextStep() {
+    if(currentStep>5) {
+        document.getElementById("stepMessage").textContent=
+        "🎉 Semua langkah troubleshooting telah selesai!";
+        return;
+    }
+
+    document.getElementById("step"+currentStep).classList.remove("active");
+    document.getElementById("step"+currentStep).classList.add("done");
+
+    currentStep++;
+
+    if(currentStep<=5) {
+        document.getElementById("step"+currentStep).classList.add("active");
+        document.getElementById("stepMessage").textContent=
+        "Sekarang kerjakan langkah "+currentStep+".";
+    } else {
+        document.getElementById("stepMessage").textContent=
+        "🎉 Semua langkah troubleshooting telah selesai!";
+    }
+
+    log("Panduan troubleshooting langkah "+(currentStep-1)+" selesai.");
+}
+
+function restartSteps() {
+    currentStep=1;
+
+    for(let i=1;i<=5;i++) {
+        document.getElementById("step"+i).className="step";
+    }
+
+    document.getElementById("step1").classList.add("active");
+    document.getElementById("stepMessage").textContent=
+    "Panduan dimulai kembali dari langkah pertama.";
+
+    log("Panduan troubleshooting diulang.");
+}
+
+function clearLog() {
+    document.getElementById("logs").innerHTML=
+    "Log aktivitas telah dibersihkan.";
+}
+
+// MULAI
+render();
+
+</script>
+</body>
+</html>
