@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Konfigurasi IP Debian</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #171b25;
+    color: white;
+}
+
+header {
+    background: #a80030;
+    padding: 16px;
+    text-align: center;
+    border-bottom: 4px solid #e65a7d;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #ffd9e3;
+}
+
+.desktop {
+    min-height: 100vh;
+    padding: 20px;
+    background:
+    radial-gradient(circle at top right,#333d55,#171b25 65%);
+}
+
+.info {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.card {
+    background: #252c3b;
+    border: 1px solid #414c62;
+    border-radius: 12px;
+    padding: 15px;
+    flex: 1;
+    min-width: 160px;
+}
+
+.card span {
+    color: #abb8cc;
+    font-size: 13px;
+}
+
+.card h3 {
+    margin: 8px 0 0;
+    color: #ff779a;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 18px;
+}
+
+.panel {
+    background: #222a38;
+    border: 1px solid #414c62;
+    border-radius: 13px;
+    padding: 18px;
+    min-width: 0;
+}
+
+h2 {
+    color: #ff789b;
+    margin-top: 0;
+}
+
+.network {
+    width: 100%;
+    max-width: 450px;
+    display: block;
+    margin: auto;
+}
+
+.device {
+    cursor: pointer;
+    transition: .3s;
+}
+
+.device:hover {
+    opacity: .7;
+}
+
+.device rect {
+    fill: #36465e;
+    stroke: #ff779a;
+    stroke-width: 2;
+}
+
+.device text {
+    fill: white;
+    font-size: 13px;
+    text-anchor: middle;
+}
+
+.network-line {
+    stroke: #8294ad;
+    stroke-width: 4;
+    stroke-dasharray: 8;
+    animation: flow 1s linear infinite;
+}
+
+@keyframes flow {
+    to { stroke-dashoffset: -16; }
+}
+
+.status {
+    text-align: center;
+    background: #172c27;
+    color: #6bffba;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 15px 0;
+}
+
+.form-group {
+    margin: 12px 0;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    color: #cbd6e6;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    background: #141a25;
+    color: white;
+    border: 1px solid #53627b;
+    border-radius: 7px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #ff779a;
+}
+
+button {
+    background: #c12753;
+    color: white;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 4px 2px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #ed4777;
+}
+
+.secondary {
+    background: #40516c;
+}
+
+.terminal {
+    background: #080d12;
+    border: 1px solid #526078;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.terminal-head {
+    background: #303b4d;
+    padding: 10px;
+    color: #e0e7f2;
+}
+
+.terminal-output {
+    height: 300px;
+    overflow-y: auto;
+    padding: 13px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #72ffad;
+    white-space: pre-wrap;
+}
+
+.terminal-input {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #303b4d;
+}
+
+.terminal-input input {
+    border: none;
+    flex: 1;
+    background: transparent;
+    color: #75ffae;
+    font-family: Consolas, monospace;
+}
+
+.command {
+    color: #7cc6ff;
+}
+
+.success {
+    color: #72ffad;
+}
+
+.error {
+    color: #ff7777;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #aebbd0;
+}
+
+.exercise {
+    margin-top: 18px;
+    background: #2b3547;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+@media(max-width:800px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐧 DEBIAN LINUX NETWORK SIMULATOR</h1>
+    <p>Simulasi Konfigurasi Jaringan IP Address</p>
+</header>
+
+<div class="desktop">
+
+<div class="info">
+    <div class="card">
+        <span>Sistem Operasi</span>
+        <h3>Debian Linux</h3>
+    </div>
+
+    <div class="card">
+        <span>Interface</span>
+        <h3>ens33</h3>
+    </div>
+
+    <div class="card">
+        <span>IP Address</span>
+        <h3 id="displayIP">192.168.1.10</h3>
+    </div>
+
+    <div class="card">
+        <span>Status Jaringan</span>
+        <h3 id="displayStatus">Disconnected</h3>
+    </div>
+</div>
+
+<div class="workspace">
+
+<!-- PANEL TOPOLOGI -->
+<div class="panel">
+    <h2>🌐 Topologi Jaringan</h2>
+
+    <svg class="network" viewBox="0 0 400 340"
+         xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+            <linearGradient id="pc" x2="0" y2="1">
+                <stop stop-color="#596d8c"/>
+                <stop offset="1" stop-color="#27364c"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Router -->
+        <g class="device">
+            <rect x="130" y="15" width="140" height="55"
+                  rx="10" fill="url(#pc)"/>
+            <text x="200" y="39">ROUTER</text>
+            <text x="200" y="55">192.168.1.1</text>
+        </g>
+
+        <line class="network-line"
+              x1="200" y1="70" x2="200" y2="135"/>
+
+        <!-- Switch -->
+        <g class="device">
+            <rect x="130" y="135" width="140" height="55"
+                  rx="10"/>
+            <text x="200" y="159">SWITCH</text>
+            <text x="200" y="176">Layer 2</text>
+        </g>
+
+        <line class="network-line"
+              x1="200" y1="190" x2="200" y2="220"/>
+
+        <line class="network-line"
+              x1="85" y1="220" x2="315" y2="220"/>
+
+        <line class="network-line"
+              x1="85" y1="220" x2="85" y2="250"/>
+
+        <line class="network-line"
+              x1="200" y1="220" x2="200" y2="250"/>
+
+        <line class="network-line"
+              x1="315" y1="220" x2="315" y2="250"/>
+
+        <!-- Client -->
+        <g class="device">
+            <rect x="35" y="250" width="100" height="65"
+                  rx="8"/>
+            <text x="85" y="274">PC CLIENT</text>
+            <text x="85" y="293">Windows</text>
+        </g>
+
+        <!-- Debian -->
+        <g class="device" onclick="showDebian()">
+            <rect x="150" y="250" width="100" height="65"
+                  rx="8" stroke="#ff779a"/>
+            <text x="200" y="274">🐧 DEBIAN</text>
+            <text x="200" y="293">ens33</text>
+        </g>
+
+        <!-- Server -->
+        <g class="device">
+            <rect x="265" y="250" width="100" height="65"
+                  rx="8"/>
+            <text x="315" y="274">SERVER</text>
+            <text x="315" y="293">Linux</text>
+        </g>
+    </svg>
+
+    <div class="status" id="networkStatus">
+        ● Jaringan Belum Terhubung
+    </div>
+
+    <button onclick="connectNetwork()">Hubungkan Jaringan</button>
+    <button class="secondary" onclick="disconnectNetwork()">Putuskan</button>
+
+    <div class="exercise">
+        <h3>📚 Informasi Jaringan</h3>
+        <p>IP Router: 192.168.1.1</p>
+        <p>Subnet: 255.255.255.0</p>
+        <p>Gateway: 192.168.1.1</p>
+        <p>DNS: 8.8.8.8</p>
+    </div>
+</div>
+
+<!-- PANEL KONFIGURASI -->
+<div class="panel">
+    <h2>⚙️ Konfigurasi IP Address</h2>
+
+    <div class="form-group">
+        <label>Nama Interface</label>
+        <input id="interface" value="ens33">
+    </div>
+
+    <div class="form-group">
+        <label>IP Address</label>
+        <input id="ip" value="192.168.1.10">
+    </div>
+
+    <div class="form-group">
+        <label>Subnet Mask</label>
+        <input id="mask" value="255.255.255.0">
+    </div>
+
+    <div class="form-group">
+        <label>Gateway</label>
+        <input id="gateway" value="192.168.1.1">
+    </div>
+
+    <div class="form-group">
+        <label>DNS Server</label>
+        <input id="dns" value="8.8.8.8">
+    </div>
+
+    <button onclick="applyConfig()">Terapkan Konfigurasi</button>
+    <button class="secondary" onclick="resetConfig()">Reset</button>
+
+    <h2 style="margin-top:25px">💻 Terminal Debian</h2>
+
+    <div class="terminal">
+        <div class="terminal-head">
+            ● Terminal - root@debian
+        </div>
+
+        <div class="terminal-output" id="output">
+Debian GNU/Linux 12
+Welcome to Debian Network Simulator!
+
+root@debian:~# Ketik help untuk melihat perintah.
+        </div>
+
+        <div class="terminal-input">
+            <span style="color:#ff789b">root@debian:~#</span>
+            <input id="command" placeholder="Masukkan perintah..."
+                   onkeydown="if(event.key==='Enter')runCommand()">
+        </div>
+    </div>
+
+    <button onclick="runCommand()">Jalankan Perintah</button>
+    <button class="secondary" onclick="clearTerminal()">Clear Terminal</button>
+
+    <div class="exercise">
+        <h3>📖 Perintah Linux Debian</h3>
+        <button class="secondary" onclick="quick('ip addr')">ip addr</button>
+        <button class="secondary" onclick="quick('ip route')">ip route</button>
+        <button class="secondary" onclick="quick('ping 192.168.1.1')">ping</button>
+        <button class="secondary" onclick="quick('cat /etc/resolv.conf')">DNS</button>
+        <button class="secondary" onclick="quick('help')">help</button>
+    </div>
+</div>
+
+</div>
+
+<!-- LATIHAN -->
+<div class="panel exercise">
+    <h2>🎯 Latihan Konfigurasi IP</h2>
+    <p>Konfigurasikan komputer Debian dengan ketentuan berikut:</p>
+    <ul>
+        <li>IP Address: 192.168.10.2</li>
+        <li>Subnet Mask: 255.255.255.0</li>
+        <li>Gateway: 192.168.10.1</li>
+        <li>DNS: 8.8.8.8</li>
+    </ul>
+
+    <button onclick="checkExercise()">Periksa Jawaban</button>
+    <p id="exerciseResult"></p>
+</div>
+
+<footer>
+    <h3>SIMULASI PEMBELAJARAN TKJ</h3>
+    <p>Dibuat oleh: <strong>DESTRI WANTI</strong></p>
+    <p>Belajar Konfigurasi Jaringan Linux Debian</p>
+</footer>
+
+</div>
+
+<script>
+// DATA KONFIGURASI
+let config = {
+    ip: "192.168.1.10",
+    mask: "255.255.255.0",
+    gateway: "192.168.1.1",
+    dns: "8.8.8.8",
+    interface: "ens33"
+};
+
+let connected = false;
+
+function log(text, type="success") {
+    const output = document.getElementById("output");
+    output.innerHTML +=
+        `<div class="${type}">${escapeHTML(text)}</div>`;
+    output.scrollTop = output.scrollHeight;
+}
+
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+    }[c]));
+}
+
+function validIP(ip) {
+    const parts = ip.split(".");
+    return parts.length === 4 &&
+        parts.every(x => /^\d+$/.test(x) &&
+        Number(x) >= 0 && Number(x) <= 255);
+}
+
+function applyConfig() {
+    const ip = document.getElementById("ip").value.trim();
+    const mask = document.getElementById("mask").value.trim();
+    const gateway = document.getElementById("gateway").value.trim();
+    const dns = document.getElementById("dns").value.trim();
+    const iface = document.getElementById("interface").value.trim();
+
+    if (!validIP(ip) || !validIP(mask) ||
+        !validIP(gateway) || !validIP(dns) || !iface) {
+        alert("Data IP tidak valid! Periksa kembali konfigurasi.");
+        return;
+    }
+
+    config = {ip, mask, gateway, dns, interface:iface};
+
+    document.getElementById("displayIP").textContent = ip;
+
+    log("root@debian:~# nano /etc/network/interfaces", "command");
+    log("Konfigurasi berhasil disimpan (simulasi).");
+    log("Interface: " + iface);
+    log("Address: " + ip);
+    log("Netmask: " + mask);
+    log("Gateway: " + gateway);
+    log("DNS: " + dns);
+
+    if (connected) {
+        updateStatus();
+    }
+}
+
+function connectNetwork() {
+    if (!validIP(config.ip) || !validIP(config.gateway)) {
+        alert("Konfigurasi IP belum benar.");
+        return;
+    }
+
+    connected = true;
+    updateStatus();
+    log("Mengaktifkan interface " + config.interface + "...");
+    log("Interface berhasil diaktifkan.");
+    log("Jaringan berhasil terhubung (simulasi).");
+}
+
+function disconnectNetwork() {
+    connected = false;
+    updateStatus();
+    log("Interface dinonaktifkan.", "error");
+}
+
+function updateStatus() {
+    const status = document.getElementById("networkStatus");
+    const display = document.getElementById("displayStatus");
+
+    if (connected) {
+        status.innerHTML = "● JARINGAN TERHUBUNG";
+        status.style.color = "#72ffad";
+        display.textContent = "Connected";
+        display.style.color = "#72ffad";
+    } else {
+        status.innerHTML = "● Jaringan Belum Terhubung";
+        status.style.color = "#ff7777";
+        display.textContent = "Disconnected";
+        display.style.color = "#ff7777";
+    }
+}
+
+function runCommand() {
+    const input = document.getElementById("command");
+    const cmd = input.value.trim();
+    if (!cmd) return;
+
+    log("root@debian:~# " + cmd, "command");
+    input.value = "";
+
+    const parts = cmd.split(/\s+/);
+
+    switch(parts[0]) {
+
+        case "help":
+            log("DAFTAR PERINTAH:");
+            log("ip addr          : melihat IP address");
+            log("ip route         : melihat gateway");
+            log("ping IP          : menguji koneksi");
+            log("ifconfig         : melihat interface");
+            log("hostname         : melihat nama komputer");
+            log("clear            : membersihkan terminal");
+            log("cat /etc/resolv.conf : melihat DNS");
+            log("ip link          : melihat status interface");
+            log("whoami           : melihat pengguna");
+            log("date             : melihat tanggal simulasi");
+            break;
+
+        case "ip":
+            if (parts[1] === "addr" || parts[1] === "a") {
+                log("2: " + config.interface + ": <BROADCAST,MULTICAST," +
+                    (connected ? "UP" : "DOWN") + ">");
+                log("    inet " + config.ip + "/24");
+                log("    netmask " + config.mask);
+                log("    link/ether 08:00:27:12:34:56");
+            } else if (parts[1] === "route") {
+                log("default via " + config.gateway +
+                    " dev " + config.interface);
+                log("192.168.1.0/24 dev " +
+                    config.interface + " proto kernel");
+            } else if (parts[1] === "link") {
+                log(config.interface + ": " +
+                    (connected ? "UP" : "DOWN"));
+            } else {
+                log("Penggunaan: ip addr | ip route | ip link");
+            }
+            break;
+
+        case "ping":
+            if (!parts[1]) {
+                log("Gunakan: ping alamat_IP", "error");
+            } else if (!validIP(parts[1])) {
+                log("Alamat IP tidak valid.", "error");
+            } else if (!connected) {
+                log("Destination Host Unreachable", "error");
+            } else if (parts[1] === config.gateway ||
+                       parts[1] === config.ip) {
+                log("64 bytes from " + parts[1] +
+                    ": icmp_seq=1 ttl=64 time=1.2 ms");
+                log("64 bytes from " + parts[1] +
+                    ": icmp_seq=2 ttl=64 time=1.1 ms");
+                log("64 bytes from " + parts[1] +
+                    ": icmp_seq=3 ttl=64 time=1.3 ms");
+                log("--- Ping successful ---");
+            } else {
+                log("Tidak ada respons dari " + parts[1], "error");
+            }
+            break;
+
+        case "ifconfig":
+            log(config.interface + ": flags=4163<UP,BROADCAST,RUNNING>");
+            log("inet " + config.ip);
+            log("netmask " + config.mask);
+            break;
+
+        case "hostname":
+            log("debian");
+            break;
+
+        case "whoami":
+            log("root");
+            break;
+
+        case "date":
+            log(new Date().toLocaleString("id-ID"));
+            break;
+
+        case "cat":
+            if (cmd === "cat /etc/resolv.conf") {
+                log("nameserver " + config.dns);
+            } else {
+                log("File tidak ditemukan.", "error");
+            }
+            break;
+
+        case "clear":
+            clearTerminal();
+            break;
+
+        default:
+            log("Perintah tidak dikenali. Ketik help.", "error");
+    }
+}
+
+function quick(cmd) {
+    document.getElementById("command").value = cmd;
+    runCommand();
+}
+
+function clearTerminal() {
+    document.getElementById("output").innerHTML = "";
+}
+
+function resetConfig() {
+    document.getElementById("ip").value = "192.168.1.10";
+    document.getElementById("mask").value = "255.255.255.0";
+    document.getElementById("gateway").value = "192.168.1.1";
+    document.getElementById("dns").value = "8.8.8.8";
+    document.getElementById("interface").value = "ens33";
+
+    config = {
+        ip:"192.168.1.10",
+        mask:"255.255.255.0",
+        gateway:"192.168.1.1",
+        dns:"8.8.8.8",
+        interface:"ens33"
+    };
+
+    connected = false;
+    updateStatus();
+    document.getElementById("displayIP").textContent = config.ip;
+    log("Konfigurasi dikembalikan ke pengaturan awal.");
+}
+
+function showDebian() {
+    log("Perangkat Debian dipilih.");
+    log("Interface aktif: " + config.interface);
+}
+
+function checkExercise() {
+    const correct =
+        config.ip === "192.168.10.2" &&
+        config.mask === "255.255.255.0" &&
+        config.gateway === "192.168.10.1" &&
+        config.dns === "8.8.8.8";
+
+    const result = document.getElementById("exerciseResult");
+
+    if (correct) {
+        result.innerHTML = "🎉 BENAR! Semua konfigurasi IP sesuai.";
+        result.style.color = "#72ffad";
+    } else {
+        result.innerHTML = "❌ Belum tepat. Periksa kembali konfigurasi IP kamu!";
+        result.style.color = "#ff7777";
+    }
+}
+</script>
+
+</body>
+</html>
