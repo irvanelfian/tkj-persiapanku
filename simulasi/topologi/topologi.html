@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorium Interaktif Topologi Jaringan | TKJ PERSIAPAN</title>
+<style>
+:root{
+  --navy:#102a43;--green:#087f5b;--green2:#12a875;--mint:#d9fbe9;
+  --ink:#243447;--muted:#64748b;--line:#dbe5e7;--paper:#f4f8f6;
+  --white:#fff;--orange:#f59e0b;--red:#dc5454;--blue:#2785d8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.6}
+button{font:inherit}
+.lab{max-width:1180px;margin:auto;padding:22px}
+.hero{background:linear-gradient(130deg,#102a43,#087f5b 75%,#12a875);color:#fff;border-radius:22px;padding:30px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff30;border-radius:50%;right:-70px;top:-110px;box-shadow:0 0 0 25px #ffffff0b,0 0 0 55px #ffffff0b}
+.eyebrow{display:inline-block;background:#ffffff20;border:1px solid #ffffff40;padding:5px 12px;border-radius:30px;font-size:12px;font-weight:bold;letter-spacing:.7px}
+.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:14px 0 8px;color:white}
+.hero p{max-width:760px;color:#e4fff2;margin:0}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-stats span{background:#ffffff18;border:1px solid #ffffff30;padding:7px 12px;border-radius:9px;font-size:13px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;margin-top:18px}
+.panel,.sidebar{background:var(--white);border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 20px #102a4308}
+.sidebar{padding:16px;height:max-content;position:sticky;top:12px}
+.sidebar h3{margin:2px 0 12px;color:var(--navy);font-size:16px}
+.topology-list{display:grid;gap:8px}
+.topology-btn{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--ink);transition:.2s}
+.topology-btn:hover{border-color:var(--green2);transform:translateX(2px)}
+.topology-btn.active{background:#e9fbf2;border-color:var(--green);color:#056344;font-weight:bold;box-shadow:inset 3px 0 var(--green)}
+.topology-btn .symbol{width:31px;height:31px;border-radius:9px;background:#eef7f3;display:grid;place-items:center;color:var(--green);font-weight:bold}
+.side-note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.main{min-width:0;display:grid;gap:16px}
+.panel{padding:19px}
+.panel h2{margin:0 0 7px;font-size:20px;color:var(--navy)}
+.panel h3{margin:0 0 7px;color:var(--green);font-size:16px}
+.lead{color:var(--muted);margin:0 0 14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.action{border:0;border-radius:9px;background:var(--green);color:#fff;padding:10px 14px;font-weight:bold;cursor:pointer;transition:.2s}
+.action:hover{background:#056344;transform:translateY(-1px)}
+.action.secondary{background:#e8eef2;color:var(--navy)}
+.action.secondary:hover{background:#d9e4e9}
+.action.orange{background:#b96b08}
+.stage{background:linear-gradient(180deg,#f7fcf9,#eef8f3);border:1px solid #cde9d9;border-radius:14px;padding:10px;overflow:hidden}
+#topologySvg{width:100%;height:auto;display:block;min-height:240px}
+.edge{stroke:#78918a;stroke-width:3.5;fill:none;stroke-linecap:round}
+.edge.backbone{stroke:#087f5b;stroke-width:5}
+.node rect,.node circle,.node polygon{fill:#fff;stroke:#087f5b;stroke-width:2.5;filter:drop-shadow(0 3px 3px #102a431c)}
+.node text{font-size:12px;fill:#173b32;font-weight:bold;text-anchor:middle;pointer-events:none}
+.node .sub{font-size:9px;fill:#64748b;font-weight:normal}
+.node.core rect{fill:#d9fbe9;stroke:#056344;stroke-width:3}
+.node.server rect{fill:#fff4d9;stroke:#d18a16}
+.packet{fill:#f59e0b;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 5px #f59e0b)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 2px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--green)}
+.dot.packet-dot{background:var(--orange)}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+.info-card{background:#f8fbfa;border:1px solid var(--line);border-radius:12px;padding:12px}
+.info-card strong{display:block;color:var(--navy);font-size:13px;margin-bottom:4px}
+.info-card p{margin:0;color:var(--muted);font-size:13px}
+.description{margin:0;color:var(--ink)}
+.proscons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.proscons>div{border-radius:12px;padding:13px;background:#f0fbf5;border:1px solid #d3f0df}
+.proscons>div:last-child{background:#fff8ed;border-color:#f6e4c5}
+.proscons ul{padding-left:18px;margin:5px 0 0;font-size:13px}
+.quiz-question{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.quiz-question p{font-weight:bold;margin:0 0 8px}
+.quiz-question label{display:block;padding:6px 8px;border-radius:7px;cursor:pointer}
+.quiz-question label:hover{background:#f1f8f4}
+.quiz-question input{accent-color:var(--green);margin-right:7px}
+.feedback{display:none;padding:12px;border-radius:10px;background:#e9fbf2;color:#056344;font-weight:bold;margin-top:10px}
+.tip{border-left:4px solid var(--orange);background:#fff8ed;padding:12px 14px;border-radius:8px;color:#62451c;font-size:13px;margin-top:12px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+@media(max-width:820px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{position:static}
+ .topology-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .info-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+ .lab{padding:12px}
+ .hero{padding:22px 18px}
+ .panel{padding:14px}
+ .topology-list{grid-template-columns:1fr 1fr}
+ .topology-btn{font-size:13px;padding:8px}
+ .info-grid,.proscons{grid-template-columns:1fr}
+ #topologySvg{min-height:190px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="lab">
+
+<header class="hero">
+  <span class="eyebrow">LABORATORIUM DIGITAL • KELAS XI TKJ</span>
+  <h1>Eksplorasi Topologi Jaringan</h1>
+  <p>Pelajari bagaimana komputer dan perangkat jaringan disusun. Pilih topologi, amati diagram SVG, jalankan perjalanan paket data, lalu uji pemahamanmu.</p>
+  <div class="hero-stats">
+    <span>6 jenis topologi</span>
+    <span>Diagram interaktif</span>
+    <span>Animasi paket data</span>
+    <span>Kuis evaluasi</span>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <h3>Pilih Topologi</h3>
+  <div class="topology-list" id="topologyList">
+    <button class="topology-btn active" data-topology="star"><span class="symbol">✦</span>Star</button>
+    <button class="topology-btn" data-topology="bus"><span class="symbol">━</span>Bus</button>
+    <button class="topology-btn" data-topology="ring"><span class="symbol">◯</span>Ring</button>
+    <button class="topology-btn" data-topology="mesh"><span class="symbol">⌘</span>Mesh</button>
+    <button class="topology-btn" data-topology="tree"><span class="symbol">♧</span>Tree</button>
+    <button class="topology-btn" data-topology="p2p"><span class="symbol">↔</span>Point-to-Point</button>
+  </div>
+  <div class="side-note">Pilih salah satu nama topologi untuk mengganti diagram dan materi penjelasan secara langsung.</div>
+</aside>
+
+<main class="main">
+
+<section class="panel">
+  <h2 id="topologyTitle">Topologi Star (Bintang)</h2>
+  <p class="lead" id="topologySubtitle">Semua perangkat terhubung ke satu perangkat pusat.</p>
+
+  <div class="stage">
+    <svg id="topologySvg" viewBox="0 0 700 360" role="img" aria-label="Diagram topologi jaringan interaktif">
+      <g id="edges"></g>
+      <g id="nodes"></g>
+      <circle id="packet" class="packet" r="8" cx="-30" cy="-30" visibility="hidden"/>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot"></i>Perangkat jaringan</span>
+    <span><i class="dot packet-dot"></i>Paket data bergerak</span>
+  </div>
+
+  <div class="toolbar">
+    <button class="action" id="sendPacket">▶ Jalankan Animasi Data</button>
+    <button class="action secondary" id="resetPacket">↺ Ulangi</button>
+    <button class="action secondary" id="toggleLabels">Sembunyikan Label</button>
+  </div>
+
+  <p class="lead" id="animationStatus" aria-live="polite">Tekan “Jalankan Animasi Data” untuk melihat alur komunikasi.</p>
+</section>
+
+<section class="panel">
+  <h2>Kenali Karakteristiknya</h2>
+  <p class="description" id="topologyDescription"></p>
+
+  <div class="info-grid">
+    <div class="info-card"><strong>Susunan</strong><p id="structureText"></p></div>
+    <div class="info-card"><strong>Alur komunikasi</strong><p id="flowText"></p></div>
+    <div class="info-card"><strong>Contoh penggunaan</strong><p id="exampleText"></p></div>
+  </div>
+
+  <div class="proscons">
+    <div><h3>✓ Kelebihan</h3><ul id="prosList"></ul></div>
+    <div><h3>! Kekurangan</h3><ul id="consList"></ul></div>
+  </div>
+
+  <div class="tip" id="learningTip"></div>
+</section>
+
+<section class="panel" id="quizPanel">
+  <h2>Uji Pemahaman</h2>
+  <p class="lead">Pilih jawaban yang paling tepat. Skor akan muncul setelah semua soal dijawab.</p>
+
+  <div id="quizArea"></div>
+
+  <div class="toolbar">
+    <button class="action" id="checkQuiz">Periksa Jawaban</button>
+    <button class="action secondary" id="retryQuiz">Ulangi Kuis</button>
+  </div>
+
+  <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+</section>
+
+</main>
+</div>
+
+<div class="footer">Media pembelajaran interaktif • Teknik Komputer dan Jaringan • TKJ PERSIAPAN</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const data={
+
+star:{
+ title:"Topologi Star (Bintang)",
+ subtitle:"Semua perangkat terhubung ke satu perangkat pusat.",
+ description:"Pada topologi Star, setiap komputer memiliki jalur koneksi sendiri menuju perangkat pusat, biasanya switch. Ketika satu komputer mengirim data ke komputer lain, data melewati switch terlebih dahulu.",
+ structure:"Setiap komputer terhubung langsung ke switch atau hub pusat.",
+ flow:"Komputer sumber → switch → komputer tujuan.",
+ example:"Laboratorium komputer sekolah dengan satu switch yang menghubungkan seluruh PC.",
+ pros:[
+  "Mudah menambah atau melepas komputer.",
+  "Gangguan pada satu kabel biasanya tidak memutus perangkat lain.",
+  "Pengelolaan dan pemeriksaan jaringan relatif mudah."
+ ],
+ cons:[
+  "Jika switch pusat rusak, komunikasi jaringan terganggu.",
+  "Membutuhkan kabel lebih banyak dibanding topologi bus.",
+  "Kinerja bergantung pada kapasitas perangkat pusat."
+ ],
+ tip:"Perhatikan perangkat pusat di tengah diagram. Jika switch pusat bermasalah, sebagian besar atau seluruh koneksi pada segmen tersebut dapat terputus.",
+ nodes:[
+  ["PC 1",130,65],
+  ["PC 2",350,45],
+  ["PC 3",570,65],
+  ["PC 4",130,285],
+  ["PC 5",350,305],
+  ["PC 6",570,285],
+  ["SWITCH",350,175,"core"]
+ ],
+ routes:[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[0,6,2],[3,6,5]]
+},
+
+bus:{
+ title:"Topologi Bus",
+ subtitle:"Semua perangkat berbagi satu jalur kabel utama (backbone).",
+ description:"Topologi Bus menggunakan satu kabel utama sebagai jalur komunikasi bersama. Setiap komputer tersambung ke kabel backbone. Data dikirim melalui jalur tersebut dan perangkat tujuan menerima data sesuai alamatnya.",
+ structure:"Seluruh komputer tersambung ke satu kabel utama dengan terminator di kedua ujung.",
+ flow:"Komputer sumber → kabel backbone → seluruh segmen; perangkat tujuan memproses data yang sesuai.",
+ example:"Jaringan kabel koaksial sederhana yang menggunakan satu jalur utama.",
+ pros:[
+  "Penggunaan kabel utama relatif hemat.",
+  "Susunan jaringan sederhana untuk skala kecil.",
+  "Tidak memerlukan switch pusat."
+ ],
+ cons:[
+  "Kerusakan kabel backbone dapat mengganggu seluruh jaringan.",
+  "Performa dapat menurun ketika lalu lintas meningkat.",
+  "Pelacakan gangguan kabel dapat menyulitkan."
+ ],
+ tip:"Garis panjang di tengah adalah backbone. Pada implementasi bus klasik, terminator dipasang di kedua ujung kabel untuk mengurangi pantulan sinyal.",
+ nodes:[
+  ["PC 1",100,95],
+  ["PC 2",230,95],
+  ["PC 3",350,95],
+  ["PC 4",470,95],
+  ["PC 5",600,95]
+ ],
+ routes:[[0,1,2,3,4],[4,3,2,1,0]]
+},
+
+ring:{
+ title:"Topologi Ring (Cincin)",
+ subtitle:"Setiap perangkat terhubung dengan dua perangkat tetangganya membentuk lingkaran.",
+ description:"Topologi Ring membentuk jalur melingkar. Setiap node terhubung ke dua node lain. Data bergerak melewati node-node dalam cincin hingga mencapai tujuan. Pada beberapa implementasi, mekanisme token digunakan untuk mengatur giliran pengiriman.",
+ structure:"Perangkat tersusun melingkar dan setiap node memiliki dua tetangga.",
+ flow:"Data diteruskan dari satu node ke node berikutnya mengelilingi cincin.",
+ example:"Jaringan ring berbasis teknologi Token Ring atau rancangan ring pada jaringan tertentu.",
+ pros:[
+  "Alur komunikasi teratur pada mekanisme tertentu.",
+  "Setiap node memiliki peran meneruskan data.",
+  "Dapat memberikan akses yang terprediksi pada desain token."
+ ],
+ cons:[
+  "Gangguan pada satu titik dapat memengaruhi ring jika tidak ada jalur cadangan.",
+  "Penambahan atau pelepasan node dapat mengganggu jaringan.",
+  "Waktu tempuh data dapat bertambah seiring jumlah node."
+ ],
+ tip:"Amati bentuk lingkarannya. Animasi akan bergerak dari satu komputer ke komputer berikutnya mengikuti jalur ring.",
+ nodes:[
+  ["PC 1",350,45],
+  ["PC 2",545,130],
+  ["PC 3",545,255],
+  ["PC 4",350,315],
+  ["PC 5",155,255],
+  ["PC 6",155,130]
+ ],
+ routes:[[0,1,2,3,4,5,0],[3,2,1,0]]
+},
+
+mesh:{
+ title:"Topologi Mesh",
+ subtitle:"Perangkat memiliki banyak jalur koneksi ke perangkat lain.",
+ description:"Dalam topologi Mesh, node saling terhubung melalui beberapa jalur. Pada Full Mesh, setiap node terhubung langsung ke semua node lainnya. Pada Partial Mesh, hanya sebagian koneksi langsung yang dibuat.",
+ structure:"Banyak koneksi antarnode; Full Mesh menghubungkan setiap pasangan node.",
+ flow:"Data dapat melewati satu dari beberapa jalur yang tersedia sesuai rancangan jaringan.",
+ example:"Interkoneksi antar-router atau jaringan nirkabel mesh pada area tertentu.",
+ pros:[
+  "Memiliki redundansi jalur yang baik.",
+  "Kegagalan satu link tidak selalu memutus komunikasi.",
+  "Dapat meningkatkan keandalan jaringan."
+ ],
+ cons:[
+  "Membutuhkan banyak kabel atau link.",
+  "Biaya perangkat dan instalasi lebih tinggi.",
+  "Konfigurasi dan pemeliharaan lebih kompleks."
+ ],
+ tip:"Banyaknya garis menunjukkan banyak jalur alternatif. Full Mesh dengan n perangkat memiliki n(n−1)/2 koneksi dua arah.",
+ nodes:[
+  ["PC 1",170,75],
+  ["PC 2",530,75],
+  ["PC 3",170,275],
+  ["PC 4",530,275],
+  ["PC 5",350,175]
+ ],
+ routes:[[0,1,4,3],[2,4,1],[0,4,3]]
+},
+
+tree:{
+ title:"Topologi Tree (Pohon)",
+ subtitle:"Susunan bertingkat dengan perangkat inti dan beberapa cabang.",
+ description:"Topologi Tree menggabungkan beberapa kelompok jaringan dalam struktur hierarki. Perangkat inti menghubungkan perangkat atau switch pada tingkat di bawahnya, kemudian setiap cabang menghubungkan komputer pengguna.",
+ structure:"Hierarki bertingkat: core → distribution/access → komputer.",
+ flow:"Data melewati perangkat pada cabang dan tingkat jaringan yang sesuai.",
+ example:"Jaringan sekolah yang membagi koneksi ke beberapa laboratorium atau ruangan.",
+ pros:[
+  "Mudah dikembangkan secara bertahap.",
+  "Pembagian jaringan berdasarkan ruangan atau bagian lebih teratur.",
+  "Gangguan dapat lebih mudah dilokalisasi pada cabang tertentu."
+ ],
+ cons:[
+  "Gangguan perangkat inti dapat berdampak luas.",
+  "Membutuhkan lebih banyak perangkat dan kabel.",
+  "Perencanaan hierarki perlu dilakukan dengan baik."
+ ],
+ tip:"Baca diagram dari atas ke bawah. Perangkat di tingkat atas menghubungkan cabang-cabang di bawahnya.",
+ nodes:[
+  ["CORE",350,45,"core"],
+  ["SW 1",190,150,"core"],
+  ["SW 2",510,150,"core"],
+  ["PC 1",100,280],
+  ["PC 2",250,280],
+  ["PC 3",450,280],
+  ["PC 4",600,280]
+ ],
+ routes:[[0,1,3],[0,1,4],[0,2,5],[0,2,6]]
+},
+
+p2p:{
+ title:"Topologi Point-to-Point",
+ subtitle:"Dua perangkat terhubung secara langsung melalui satu jalur.",
+ description:"Point-to-Point adalah hubungan langsung antara dua perangkat. Koneksi ini dapat menggunakan media kabel atau nirkabel, tergantung kebutuhan dan perangkat yang digunakan.",
+ structure:"Dua titik/perangkat dihubungkan oleh satu link khusus.",
+ flow:"Perangkat A ↔ link komunikasi ↔ perangkat B.",
+ example:"Koneksi langsung dua router atau dua komputer melalui kabel jaringan.",
+ pros:[
+  "Konsep dan konfigurasi relatif sederhana.",
+  "Jalur komunikasi khusus antara dua titik.",
+  "Mudah memahami sumber dan tujuan komunikasi."
+ ],
+ cons:[
+  "Hanya menghubungkan dua titik pada satu link.",
+  "Tidak langsung cocok untuk banyak perangkat tanpa perangkat tambahan.",
+  "Putusnya link menghentikan komunikasi pada koneksi tersebut."
+ ],
+ tip:"Model ini menjadi dasar untuk memahami koneksi langsung. Simulasi P2P pada materi praktik dapat digunakan untuk mengamati hubungan dua komputer.",
+ nodes:[
+  ["PERANGKAT A",150,175],
+  ["PERANGKAT B",550,175]
+ ],
+ routes:[[0,1],[1,0]]
+}
+
+};
+
+const svgNS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("topologySvg");
+const edgeLayer=document.getElementById("edges");
+const nodeLayer=document.getElementById("nodes");
+const packet=document.getElementById("packet");
+
+let current="star";
+let showLabels=true;
+let animationTimer=null;
+let animationToken=0;
+
+function el(tag,attrs,parent){
+ const n=document.createElementNS(svgNS,tag);
+
+ Object.entries(attrs||{}).forEach(([k,v])=>{
+  n.setAttribute(k,v);
+ });
+
+ if(parent)parent.appendChild(n);
+ return n;
+}
+
+function line(a,b,extra){
+ el("line",{
+  x1:a[0],y1:a[1],
+  x2:b[0],y2:b[1],
+  class:extra||"edge"
+ },edgeLayer);
+}
+
+function node(item,index){
+ const [label,x,y,type]=item;
+
+ const g=el("g",{
+  class:"node "+(type||""),
+  transform:`translate(${x} ${y})`,
+  "data-index":index
+ },nodeLayer);
+
+ el("rect",{
+  x:-43,y:-22,
+  width:86,height:44,
+  rx:10
+ },g);
+
+ const t=el("text",{x:0,y:2},g);
+ t.textContent=label;
+
+ if(showLabels){
+  const s=el("text",{
+   x:0,y:15,
+   class:"sub"
+  },g);
+
+  s.textContent=type==="core"?"PERANGKAT INTI":"NODE JARINGAN";
+ }
+
+ return [x,y];
+}
+
+function render(){
+ stopAnimation();
+
+ const d=data[current];
+
+ document.getElementById("topologyTitle").textContent=d.title;
+ document.getElementById("topologySubtitle").textContent=d.subtitle;
+ document.getElementById("topologyDescription").textContent=d.description;
+ document.getElementById("structureText").textContent=d.structure;
+ document.getElementById("flowText").textContent=d.flow;
+ document.getElementById("exampleText").textContent=d.example;
+ document.getElementById("learningTip").textContent="Catatan belajar: "+d.tip;
+
+ document.getElementById("prosList").innerHTML=
+  d.pros.map(x=>`<li>${x}</li>`).join("");
+
+ document.getElementById("consList").innerHTML=
+  d.cons.map(x=>`<li>${x}</li>`).join("");
+
+ edgeLayer.innerHTML="";
+ nodeLayer.innerHTML="";
+
+ const positions=d.nodes.map(n=>[n[1],n[2]]);
+
+ if(current==="bus"){
+
+  line([55,95],[645,95],"edge backbone");
+
+  positions.forEach(p=>{
+   line([p[0],p[1]],[p[0],95],"edge");
+  });
+
+  el("rect",{
+   x:47,y:86,width:8,height:18,
+   rx:2,fill:"#dc5454"
+  },edgeLayer);
+
+  el("rect",{
+   x:645,y:86,width:8,height:18,
+   rx:2,fill:"#dc5454"
+  },edgeLayer);
+
+ }else{
+
+  d.routes.forEach((route,ri)=>{
+
+   if(current==="mesh"){
+
+    if(ri===0){
+     for(let i=0;i<positions.length;i++){
+      for(let j=i+1;j<positions.length;j++){
+       line(positions[i],positions[j]);
+      }
+     }
+    }
+
+   }else if(
+    current==="star"||
+    current==="tree"||
+    current==="p2p"
+   ){
+
+    line(
+     positions[route[0]],
+     positions[route[1]],
+     "edge"
+    );
+
+   }else{
+
+    for(let i=0;i<route.length-1;i++){
+     line(positions[route[i]],positions[route[i+1]]);
+    }
+
+   }
+
+  });
+
+ }
+
+ d.nodes.forEach(node);
+
+ document.querySelectorAll(".topology-btn").forEach(b=>{
+  b.classList.toggle(
+   "active",
+   b.dataset.topology===current
+  );
+ });
+
+ document.getElementById("animationStatus").textContent=
+  "Diagram "+d.title+" siap. Jalankan animasi untuk melihat perjalanan paket data.";
+
+ packet.setAttribute("visibility","hidden");
+}
+
+function stopAnimation(){
+ animationToken++;
+
+ if(animationTimer){
+  clearInterval(animationTimer);
+  animationTimer=null;
+ }
+
+ packet.setAttribute("visibility","hidden");
+}
+
+function runAnimation(){
+
+ stopAnimation();
+
+ const token=animationToken;
+ const routes=data[current].routes;
+
+ const route=routes[
+  Math.floor(Math.random()*routes.length)
+ ];
+
+ const points=route.map(i=>[
+  data[current].nodes[i][1],
+  data[current].nodes[i][2]
+ ]);
+
+ if(current==="bus"){
+  points.unshift([55,95],[645,95]);
+ }
+
+ if(points.length<2)return;
+
+ let segment=0;
+ let progress=0;
+
+ packet.setAttribute("visibility","visible");
+
+ document.getElementById("animationStatus").textContent=
+  "Paket data sedang bergerak melalui jalur "+data[current].title+".";
+
+ animationTimer=setInterval(()=>{
+
+  if(token!==animationToken){
+   clearInterval(animationTimer);
+   return;
+  }
+
+  const a=points[segment];
+  const b=points[segment+1];
+
+  progress+=.045;
+
+  const t=Math.min(progress,1);
+
+  packet.setAttribute(
+   "cx",
+   a[0]+(b[0]-a[0])*t
+  );
+
+  packet.setAttribute(
+   "cy",
+   a[1]+(b[1]-a[1])*t
+  );
+
+  if(progress>=1){
+
+   segment++;
+   progress=0;
+
+   if(segment>=points.length-1){
+
+    clearInterval(animationTimer);
+    animationTimer=null;
+
+    document.getElementById("animationStatus").textContent=
+     "Paket data tiba di titik tujuan. Coba topologi lain dan bandingkan jalurnya.";
+
+    setTimeout(()=>{
+     if(token===animationToken){
+      packet.setAttribute("visibility","hidden");
+     }
+    },700);
+
+   }
+  }
+
+ },25);
+}
+
+document.getElementById("topologyList").addEventListener("click",e=>{
+
+ const b=e.target.closest("[data-topology]");
+
+ if(!b)return;
+
+ current=b.dataset.topology;
+ render();
+
+});
+
+document.getElementById("sendPacket").addEventListener(
+ "click",
+ runAnimation
+);
+
+document.getElementById("resetPacket").addEventListener(
+ "click",
+ ()=>{
+  stopAnimation();
+
+  document.getElementById("animationStatus").textContent=
+   "Animasi direset. Tekan jalankan untuk memulai lagi.";
+ }
+);
+
+document.getElementById("toggleLabels").addEventListener(
+ "click",
+ ()=>{
+  showLabels=!showLabels;
+  render();
+
+  document.getElementById("toggleLabels").textContent=
+   showLabels?"Sembunyikan Label":"Tampilkan Label";
+ }
+);
+
+/* =========================
+   KUIS EVALUASI
+========================= */
+
+const questions=[
+
+ {
+  q:"Pada topologi Star, perangkat yang menjadi pusat koneksi umumnya adalah ...",
+  a:[
+   "Router internet saja",
+   "Switch atau hub",
+   "Modem setiap komputer",
+   "Kabel backbone"
+  ],
+  k:1,
+  e:"Perangkat-perangkat pada topologi Star terhubung ke switch atau hub pusat."
+ },
+
+ {
+  q:"Ciri utama topologi Bus adalah ...",
+  a:[
+   "Semua komputer terhubung ke satu kabel utama",
+   "Setiap komputer terhubung ke semua komputer lain",
+   "Komputer membentuk lingkaran",
+   "Hanya ada dua perangkat"
+  ],
+  k:0,
+  e:"Topologi Bus menggunakan satu kabel backbone yang dipakai bersama."
+ },
+
+ {
+  q:"Topologi yang membentuk jalur melingkar disebut ...",
+  a:[
+   "Tree",
+   "Mesh",
+   "Ring",
+   "Star"
+  ],
+  k:2,
+  e:"Ring menghubungkan node dalam bentuk cincin."
+ },
+
+ {
+  q:"Kelebihan utama topologi Mesh adalah ...",
+  a:[
+   "Tidak membutuhkan kabel",
+   "Memiliki beberapa jalur alternatif",
+   "Hanya membutuhkan satu kabel utama",
+   "Tidak membutuhkan konfigurasi"
+  ],
+  k:1,
+  e:"Banyaknya link dapat menyediakan jalur alternatif ketika salah satu link gagal."
+ },
+
+ {
+  q:"Topologi yang memiliki susunan hierarki bertingkat adalah ...",
+  a:[
+   "Bus",
+   "Ring",
+   "Point-to-Point",
+   "Tree"
+  ],
+  k:3,
+  e:"Tree memiliki struktur bercabang dan bertingkat."
+ },
+
+ {
+  q:"Hubungan langsung antara dua perangkat disebut ...",
+  a:[
+   "Point-to-Point",
+   "Full Mesh",
+   "Tree",
+   "Bus"
+  ],
+  k:0,
+  e:"Point-to-Point menghubungkan dua titik melalui satu jalur komunikasi."
+ }
+
+];
+
+function buildQuiz(){
+
+ document.getElementById("quizArea").innerHTML=
+  questions.map((q,i)=>`
+
+   <div class="quiz-question">
+
+    <p>${i+1}. ${q.q}</p>
+
+    ${q.a.map((a,j)=>`
+     <label>
+      <input type="radio" name="q${i}" value="${j}">
+      ${String.fromCharCode(65+j)}. ${a}
+     </label>
+    `).join("")}
+
+   </div>
+
+  `).join("");
+
+ document.getElementById("quizFeedback").style.display="none";
+}
+
+document.getElementById("checkQuiz").addEventListener(
+ "click",
+ ()=>{
+
+  let score=0;
+  let answered=0;
+  let explanations=[];
+
+  questions.forEach((q,i)=>{
+
+   const chosen=document.querySelector(
+    `input[name="q${i}"]:checked`
+   );
+
+   if(chosen){
+    answered++;
+
+    if(Number(chosen.value)===q.k){
+     score++;
+    }
+   }
+
+   explanations.push(
+    `${i+1}. ${
+     chosen&&Number(chosen.value)===q.k
+      ?"Benar"
+      :"Jawaban: "+String.fromCharCode(65+q.k)
+    } — ${q.e}`
+   );
+
+  });
+
+  const box=document.getElementById("quizFeedback");
+
+  box.style.display="block";
+
+  if(answered<questions.length){
+
+   box.textContent=
+    `Kamu baru menjawab ${answered} dari ${questions.length} soal. Lengkapi semua soal terlebih dahulu.`;
+
+   return;
+  }
+
+  box.innerHTML=`
+   Skor kamu: ${Math.round(score/questions.length*100)}/100
+   (${score} benar dari ${questions.length}).
+   <br><br>
+   ${explanations.join("<br>")}
+  `;
+
+ }
+);
+
+document.getElementById("retryQuiz").addEventListener(
+ "click",
+ buildQuiz
+);
+
+buildQuiz();
+render();
+
+})();
+</script>
+</body>
+</html>
