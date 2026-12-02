@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi DHCP Server Debian</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101914;color:#e8f5e9}
+header{background:#1c3528;padding:22px;text-align:center;border-bottom:3px solid #75b798}
+header h1{margin:0;color:#b8e6c9}
+header p{margin:8px 0 0;color:#c4d9ca}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#17271e;justify-content:center}
+button{border:0;border-radius:7px;padding:10px 15px;cursor:pointer;font-weight:bold;background:#477d5d;color:white}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.active{background:#a3d6b3;color:#102018}
+main{max-width:1200px;margin:auto;padding:18px}
+.page{display:none}
+.page.show{display:block}
+.card{background:#1b2b21;border:1px solid #3d644b;border-radius:12px;padding:17px;margin-bottom:16px}
+h2{color:#a8dfb8;margin-top:0}
+h3{color:#c0e8cc}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#294535;padding:15px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#b7ebc8;margin-top:8px}
+input{background:#101b14;color:white;border:1px solid #668d70;border-radius:6px;padding:10px;width:100%;margin:5px 0 12px}
+label{display:block;color:#b9ddc3;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:10px;border-bottom:1px solid #46604b;text-align:left}
+th{background:#294535}
+.tablewrap{overflow-x:auto}
+.status{color:#8ce6a6;font-weight:bold}
+.offline{color:#ff9e9e}
+#terminal{background:#07100a;color:#83e89d;padding:15px;border-radius:8px;height:260px;overflow:auto;font-family:monospace;white-space:pre-wrap}
+#terminalInput{font-family:monospace}
+svg{width:100%;height:auto;background:#14251b;border-radius:10px}
+.pcnode{cursor:pointer}
+.pcnode:hover{opacity:.75}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modalbox{background:#1c3528;border:1px solid #7bb58c;padding:22px;border-radius:12px;width:100%;max-width:420px}
+.progress{height:12px;background:#334638;border-radius:20px;overflow:hidden}
+.progress div{height:100%;width:0;background:#8ee0a7;transition:width .4s}
+.step{padding:9px;background:#293f30;border-radius:7px;margin:6px 0}
+.step.done{background:#386849}
+footer{text-align:center;padding:22px;color:#a8c8b2}
+small{color:#a9c7b1}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SIMULASI DHCP SERVER DEBIAN</h1>
+<p>Praktik Konfigurasi dan Pembagian IP Address Otomatis</p>
+<p><b>PEMBUAT: DESTRI WANTI | XI TKJ</b></p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('topologi',this)">Topologi</button>
+<button onclick="showPage('konfigurasi',this)">Konfigurasi DHCP</button>
+<button onclick="showPage('client',this)">IP Pool & Client</button>
+<button onclick="showPage('terminalPage',this)">Terminal Debian</button>
+<button onclick="showPage('materi',this)">Materi</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="page show">
+<div class="card">
+<h2>Dashboard DHCP Server</h2>
+<p>Kelola server DHCP dan lihat status pembagian alamat IP kepada komputer client.</p>
+<div class="stats">
+<div class="stat">Status Server<strong id="serverStatus">STOP</strong></div>
+<div class="stat">Total Client<strong id="totalClient">0</strong></div>
+<div class="stat">Client Online<strong id="onlineClient">0</strong></div>
+<div class="stat">IP Tersedia<strong id="availableIP">0</strong></div>
+</div>
+<br>
+<button onclick="startServer()">▶ START SERVER</button>
+<button onclick="stopServer()" style="background:#a74c4c">■ STOP SERVER</button>
+<button onclick="requestAll()">MINTA IP SEMUA PC</button>
+</div>
+
+<div class="card">
+<h2>Proses DHCP DORA</h2>
+<div id="steps">
+<div class="step" id="step0">1. DISCOVER - Client mencari DHCP Server</div>
+<div class="step" id="step1">2. OFFER - Server menawarkan IP Address</div>
+<div class="step" id="step2">3. REQUEST - Client meminta IP Address</div>
+<div class="step" id="step3">4. ACK - Server menyetujui permintaan</div>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="processText">Belum ada proses DHCP.</p>
+</div>
+
+<div class="card">
+<h2>Informasi Server</h2>
+<div class="grid">
+<div>IP Server: <b id="dashServerIP">192.168.1.1</b></div>
+<div>Subnet Mask: <b id="dashMask">255.255.255.0</b></div>
+<div>Gateway: <b id="dashGateway">192.168.1.1</b></div>
+<div>DNS: <b id="dashDNS">8.8.8.8</b></div>
+</div>
+</div>
+</section>
+
+<section id="topologi" class="page">
+<div class="card">
+<h2>Topologi Jaringan DHCP</h2>
+<p>Klik komputer client untuk melihat informasi IP Address sebelum dan sesudah DHCP.</p>
+<svg id="networkSVG" viewBox="0 0 900 420">
+<line x1="450" y1="90" x2="450" y2="160" stroke="#8bcba0" stroke-width="5"/>
+<line x1="140" y1="160" x2="760" y2="160" stroke="#8bcba0" stroke-width="5"/>
+<rect x="365" y="25" width="170" height="65" rx="10" fill="#477d5d"/>
+<text x="450" y="52" text-anchor="middle" fill="white" font-size="17">DHCP SERVER</text>
+<text x="450" y="74" text-anchor="middle" fill="white" font-size="12">192.168.1.1</text>
+<rect x="330" y="135" width="240" height="50" rx="8" fill="#31553d"/>
+<text x="450" y="166" text-anchor="middle" fill="white">SWITCH</text>
+<g id="svgClients"></g>
+</svg>
+</div>
+</section>
+
+<section id="konfigurasi" class="page">
+<div class="card">
+<h2>Konfigurasi DHCP Server</h2>
+<div class="grid">
+<div><label>IP Address Server</label><input id="serverIP" value="192.168.1.1"></div>
+<div><label>Subnet Mask</label><input id="subnetMask" value="255.255.255.0"></div>
+<div><label>IP Pool Awal</label><input id="poolStart" value="192.168.1.10"></div>
+<div><label>IP Pool Akhir</label><input id="poolEnd" value="192.168.1.100"></div>
+<div><label>Gateway</label><input id="gateway" value="192.168.1.1"></div>
+<div><label>DNS Server</label><input id="dns" value="8.8.8.8"></div>
+<div><label>Lease Time (detik)</label><input id="lease" type="number" value="3600"></div>
+<div><label>Network Interface</label><input id="interface" value="ens33"></div>
+</div>
+<button onclick="saveConfig()">SIMPAN KONFIGURASI</button>
+<button onclick="previewConfig()">LIHAT dhcpd.conf</button>
+<pre id="configPreview" style="white-space:pre-wrap;background:#0b160e;padding:15px;border-radius:8px;overflow:auto"></pre>
+</div>
+</section>
+
+<section id="client" class="page">
+<div class="card">
+<h2>Manajemen Komputer Client</h2>
+<button onclick="addClient()">+ TAMBAH 1 PC</button>
+<button onclick="addMultiple()">+ TAMBAH 3 PC</button>
+<button onclick="requestAll()">BAGIKAN IP SEMUA PC</button>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Nama PC</th><th>MAC Address</th><th>IP Address</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="clientTable"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<h2>IP Pool</h2>
+<p>Rentang IP yang dapat dibagikan server DHCP.</p>
+<p id="poolInfo"></p>
+</div>
+</section>
+
+<section id="terminalPage" class="page">
+<div class="card">
+<h2>Terminal Debian (Simulasi)</h2>
+<div id="terminal">destri@debian:~$ Selamat datang di Terminal Simulasi DHCP Debian.
+Ketik help untuk melihat daftar perintah.
+</div>
+<input id="terminalInput" placeholder="Ketik perintah Linux Debian..." onkeydown="if(event.key==='Enter')runCommand()">
+<button onclick="runCommand()">JALANKAN</button>
+<button onclick="clearTerminal()">CLEAR</button>
+</div>
+</section>
+
+<section id="materi" class="page">
+<div class="card">
+<h2>Apa Itu DHCP Server?</h2>
+<p>DHCP (Dynamic Host Configuration Protocol) adalah protokol jaringan yang digunakan untuk memberikan konfigurasi IP secara otomatis kepada perangkat client.</p>
+<h3>Fungsi DHCP</h3>
+<ul>
+<li>Memberikan IP Address otomatis.</li>
+<li>Mengatur Subnet Mask.</li>
+<li>Memberikan Default Gateway.</li>
+<li>Memberikan DNS Server.</li>
+<li>Mengurangi kesalahan konfigurasi IP manual.</li>
+</ul>
+<h3>Proses DHCP DORA</h3>
+<ol>
+<li><b>Discover:</b> Client mencari server DHCP.</li>
+<li><b>Offer:</b> Server menawarkan alamat IP.</li>
+<li><b>Request:</b> Client meminta alamat IP tersebut.</li>
+<li><b>ACK:</b> Server mengonfirmasi pemberian IP.</li>
+</ol>
+<h3>Perbedaan Network ID dan Host ID</h3>
+<p>Network ID menunjukkan jaringan yang digunakan. Host ID menunjukkan identitas perangkat dalam jaringan tersebut.</p>
+<p>Contoh: 192.168.1.10 dan 192.168.1.11 memiliki Network ID yang sama, tetapi Host ID berbeda.</p>
+</div>
+</section>
+
+</main>
+
+<div class="modal" id="pcModal">
+<div class="modalbox">
+<h2 id="modalTitle">Detail PC</h2>
+<p>IP sebelum DHCP: <b id="beforeIP">0.0.0.0</b></p>
+<p>IP sesudah DHCP: <b id="afterIP">Belum mendapatkan IP</b></p>
+<p>Subnet Mask: <b id="detailMask">-</b></p>
+<p>Gateway: <b id="detailGateway">-</b></p>
+<p>DNS: <b id="detailDNS">-</b></p>
+<p>Status: <b id="detailStatus">Offline</b></p>
+<button onclick="closeModal()">TUTUP</button>
+</div>
+</div>
+
+<footer>
+Simulasi DHCP Server Debian | Dibuat oleh DESTRI WANTI | XI TKJ
+</footer>
+
+<script>
+let cfg={
+ serverIP:"192.168.1.1",
+ mask:"255.255.255.0",
+ start:"192.168.1.10",
+ end:"192.168.1.100",
+ gateway:"192.168.1.1",
+ dns:"8.8.8.8",
+ lease:"3600",
+ interface:"ens33"
+};
+
+let clients=[];
+let nextID=1;
+let serverRunning=false;
+let configSaved=false;
+let serverRunId=0;
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+function ipNum(ip){
+ const p=ip.split(".");
+ if(p.length!==4)return null;
+ let n=0;
+ for(let x of p){
+  if(!/^\d+$/.test(x)||Number(x)<0||Number(x)>255)return null;
+  n=(n*256)+Number(x);
+ }
+ return n;
+}
+
+function numIP(n){
+ return [
+  (n>>>24)&255,
+  (n>>>16)&255,
+  (n>>>8)&255,
+  n&255
+ ].join(".");
+}
+
+function networkOf(ip,mask){
+ const a=ipNum(ip),b=ipNum(mask);
+ if(a===null||b===null)return null;
+ return (a&b)>>>0;
+}
+
+function getPool(){
+ const a=ipNum(cfg.start),b=ipNum(cfg.end);
+ if(a===null||b===null||b<a)return [];
+ const pool=[];
+ for(let n=a;n<=b&&pool.length<1000;n++){
+  pool.push(numIP(n));
+ }
+ return pool;
+}
+
+function saveConfig(){
+ const newCfg={
+  serverIP:document.getElementById("serverIP").value.trim(),
+  mask:document.getElementById("subnetMask").value.trim(),
+  start:document.getElementById("poolStart").value.trim(),
+  end:document.getElementById("poolEnd").value.trim(),
+  gateway:document.getElementById("gateway").value.trim(),
+  dns:document.getElementById("dns").value.trim(),
+  lease:document.getElementById("lease").value.trim(),
+  interface:document.getElementById("interface").value.trim()
+ };
+
+ const keys=["serverIP","mask","start","end","gateway","dns"];
+ for(const key of keys){
+  if(ipNum(newCfg[key])===null){
+   alert("Format IP tidak valid: "+key);
+   return;
+  }
+ }
+
+ const a=ipNum(newCfg.start);
+ const b=ipNum(newCfg.end);
+ const server=ipNum(newCfg.serverIP);
+ const mask=ipNum(newCfg.mask);
+ const gateway=ipNum(newCfg.gateway);
+
+ if(a>b){alert("IP Pool awal harus lebih kecil dari IP Pool akhir.");return;}
+ if(a===b){alert("IP Pool harus memiliki rentang lebih dari satu alamat.");return;}
+ if(networkOf(newCfg.start,newCfg.mask)!==networkOf(newCfg.end,newCfg.mask)){
+  alert("IP Pool harus berada dalam satu jaringan.");return;
+ }
+ if(networkOf(newCfg.serverIP,newCfg.mask)!==networkOf(newCfg.start,newCfg.mask)){
+  alert("IP Server dan IP Pool harus berada dalam satu jaringan.");return;
+ }
+ if(networkOf(newCfg.gateway,newCfg.mask)!==networkOf(newCfg.serverIP,newCfg.mask)){
+  alert("Gateway harus berada dalam jaringan yang sama.");return;
+ }
+ if(server>=a&&server<=b){
+  alert("IP Server tidak boleh berada di dalam rentang IP Pool.");return;
+ }
+
+ // Pastikan subnet mask valid
+ const inverse=(~mask)>>>0;
+ if(((inverse+1)&inverse)!==0){
+  alert("Subnet Mask tidak valid.");return;
+ }
+
+ cfg=newCfg;
+ configSaved=true;
+
+ // Reset alamat yang tidak lagi berada dalam pool
+ clients.forEach(c=>{
+  if(c.ip && !getPool().includes(c.ip)){
+   c.ip=null;
+   c.status="Offline";
+  }
+ });
+
+ updateStats();
+ renderClients();
+ renderSVG();
+ alert("Konfigurasi DHCP berhasil disimpan!");
+}
+
+function previewConfig(){
+ if(!configSaved){
+  alert("Simpan konfigurasi terlebih dahulu.");
+  return;
+ }
+ const network=networkOf(cfg.serverIP,cfg.mask);
+ const mask=ipNum(cfg.mask);
+ const broadcast=numIP((network|(~mask))>>>0);
+ const text=`# Konfigurasi DHCP Server Debian
+subnet ${numIP(network)} netmask ${cfg.mask} {
+ range ${cfg.start} ${cfg.end};
+ option routers ${cfg.gateway};
+ option domain-name-servers ${cfg.dns};
+ option subnet-mask ${cfg.mask};
+ default-lease-time ${cfg.lease};
+ max-lease-time ${cfg.lease};
+}`;
+ document.getElementById("configPreview").textContent=text+
+ "\n\n# Interface: "+cfg.interface+
+ "\n# Broadcast: "+broadcast;
+}
+
+function startServer(){
+ if(!configSaved){
+  alert("Simpan konfigurasi DHCP terlebih dahulu!");
+  return;
+ }
+ serverRunId++;
+ serverRunning=true;
+ document.getElementById("serverStatus").textContent="RUNNING";
+ document.getElementById("serverStatus").style.color="#8ce6a6";
+ terminalLog("DHCP Server berhasil dijalankan.");
+ updateStats();
+}
+
+function stopServer(){
+ serverRunning=false;
+ serverRunId++;
+ document.getElementById("serverStatus").textContent="STOP";
+ document.getElementById("serverStatus").style.color="#ff9999";
+ clients.forEach(c=>c.busy=false);
+ terminalLog("DHCP Server dihentikan. Lease IP yang sudah diberikan tetap tersimpan.");
+ renderClients();
+ updateStats();
+}
+
+function addClient(name){
+ if(clients.length>=20){
+  alert("Maksimal 20 komputer client.");
+  return;
+ }
+ const id=nextID++;
+ const mac="02:DE:57:"+String(id).padStart(2,"0")+":AA:"+String((id*7)%256).padStart(2,"0");
+ clients.push({
+  id,
+  name:name||"PC Client "+id,
+  mac,
+  ip:null,
+  status:"Offline",
+  busy:false,
+  mask:"",
+  gateway:"",
+  dns:""
+ });
+ renderClients();
+ renderSVG();
+ updateStats();
+}
+
+function addMultiple(){
+ for(let i=0;i<3;i++){
+  if(clients.length<20)addClient();
+ }
+}
+
+function renderClients(){
+ const body=document.getElementById("clientTable");
+ body.innerHTML="";
+ clients.forEach(c=>{
+  const tr=document.createElement("tr");
+  const name=document.createElement("td");
+  const mac=document.createElement("td");
+  const ip=document.createElement("td");
+  const status=document.createElement("td");
+  const action=document.createElement("td");
+
+  name.textContent=c.name;
+  mac.textContent=c.mac;
+  ip.textContent=c.ip||"Belum ada IP";
+  status.textContent=c.busy?"Meminta IP...":c.ip?"Online":"Offline";
+  status.className=c.ip?"status":"offline";
+
+  const detail=document.createElement("button");
+  detail.textContent="DETAIL";
+  detail.onclick=()=>showPC(c.id);
+
+  const request=document.createElement("button");
+  request.textContent=c.ip?"RELEASE":"MINTA IP";
+  request.style.margin="3px";
+  request.onclick=()=>c.ip?releaseIP(c.id):requestIP(c.id);
+
+  const remove=document.createElement("button");
+  remove.textContent="HAPUS";
+  remove.style.background="#a74c4c";
+  remove.style.margin="3px";
+  remove.onclick=()=>removeClient(c.id);
+
+  action.append(detail,request,remove);
+  tr.append(name,mac,ip,status,action);
+  body.appendChild(tr);
+ });
+ updateStats();
+}
+
+function removeClient(id){
+ const c=clients.find(x=>x.id===id);
+ if(c?.busy){
+  alert("Tunggu proses DHCP selesai terlebih dahulu.");
+  return;
+ }
+ clients=clients.filter(x=>x.id!==id);
+ renderClients();
+ renderSVG();
+}
+
+function releaseIP(id){
+ const c=clients.find(x=>x.id===id);
+ if(!c)return;
+ c.ip=null;
+ c.status="Offline";
+ c.mask="";
+ c.gateway="";
+ c.dns="";
+ terminalLog(c.name+" melepas alamat IP.");
+ renderClients();
+ renderSVG();
+ updateStats();
+}
+
+function updateStats(){
+ const online=clients.filter(c=>!!c.ip).length;
+ const totalPool=getPool().length;
+ const used=new Set(clients.filter(c=>c.ip).map(c=>c.ip));
+ document.getElementById("totalClient").textContent=clients.length;
+ document.getElementById("onlineClient").textContent=online;
+ document.getElementById("availableIP").textContent=Math.max(0,totalPool-used.size);
+ document.getElementById("dashServerIP").textContent=cfg.serverIP;
+ document.getElementById("dashMask").textContent=cfg.mask;
+ document.getElementById("dashGateway").textContent=cfg.gateway;
+ document.getElementById("dashDNS").textContent=cfg.dns;
+ document.getElementById("poolInfo").textContent=
+ cfg.start+" sampai "+cfg.end+" ("+totalPool+" alamat)";
+}
+
+function renderSVG(){
+ const group=document.getElementById("svgClients");
+ group.innerHTML="";
+ const shown=clients.slice(0,8);
+ const positions=[
+  [130,260],[340,260],[550,260],[760,260],
+  [130,365],[340,365],[550,365],[760,365]
+ ];
+ shown.forEach((c,i)=>{
+  const [x,y]=positions[i];
+  const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+  line.setAttribute("x1",x);
+  line.setAttribute("y1",185);
+  line.setAttribute("x2",x);
+  line.setAttribute("y2",y-28);
+  line.setAttribute("stroke",c.ip?"#8ce6a6":"#a6a6a6");
+  line.setAttribute("stroke-width","4");
+  group.appendChild(line);
+
+  const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+  g.setAttribute("class","pcnode");
+  g.setAttribute("onclick","showPC("+c.id+")");
+
+  const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+  rect.setAttribute("x",x-55);
+  rect.setAttribute("y",y-28);
+  rect.setAttribute("width","110");
+  rect.setAttribute("height","55");
+  rect.setAttribute("rx","8");
+  rect.setAttribute("fill",c.ip?"#477d5d":"#555e57");
+  g.appendChild(rect);
+
+  const t1=document.createElementNS("http://www.w3.org/2000/svg","text");
+  t1.setAttribute("x",x);
+  t1.setAttribute("y",y-5);
+  t1.setAttribute("text-anchor","middle");
+  t1.setAttribute("fill","white");
+  t1.setAttribute("font-size","13");
+  t1.textContent=c.name;
+  g.appendChild(t1);
+
+  const t2=document.createElementNS("http://www.w3.org/2000/svg","text");
+  t2.setAttribute("x",x);
+  t2.setAttribute("y",y+14);
+  t2.setAttribute("text-anchor","middle");
+  t2.setAttribute("fill","white");
+  t2.setAttribute("font-size","10");
+  t2.textContent=c.ip||"OFFLINE";
+  g.appendChild(t2);
+
+  group.appendChild(g);
+ });
+}
+
+function showPC(id){
+ const c=clients.find(x=>x.id===id);
+ if(!c)return;
+ document.getElementById("modalTitle").textContent=c.name+" - Detail";
+ document.getElementById("beforeIP").textContent="0.0.0.0";
+ document.getElementById("afterIP").textContent=c.ip||"Belum mendapatkan IP";
+ document.getElementById("detailMask").textContent=c.mask||"-";
+ document.getElementById("detailGateway").textContent=c.gateway||"-";
+ document.getElementById("detailDNS").textContent=c.dns||"-";
+ document.getElementById("detailStatus").textContent=c.ip?"Online":"Offline";
+ document.getElementById("pcModal").classList.add("show");
+}
+
+function closeModal(){
+ document.getElementById("pcModal").classList.remove("show");
+}
+
+function setStep(n){
+ for(let i=0;i<4;i++){
+  document.getElementById("step"+i).classList.toggle("done",i<=n);
+ }
+ document.getElementById("progressBar").style.width=((n+1)*25)+"%";
+ document.getElementById("processText").textContent=
+ ["DISCOVER: Client mencari DHCP Server",
+ "OFFER: Server menawarkan IP Address",
+ "REQUEST: Client meminta IP Address",
+ "ACK: Server menyetujui IP Address"][n];
+}
+
+function terminalLog(message){
+ const t=document.getElementById("terminal");
+ t.textContent+="\n"+message;
+ t.scrollTop=t.scrollHeight;
+}
+
+function animatePacket(step){
+ const group=document.getElementById("svgClients");
+ // Indikator proses ditampilkan di dashboard melalui tahapan DORA.
+ terminalLog("Proses DHCP "+(step+1)+"/4...");
+}
+
+async function requestIP(id){
+ const c=clients.find(client=>client.id===id);
+ if(!c)return;
+
+ if(!serverRunning){
+  alert("DHCP Server belum aktif!");
+  return;
+ }
+
+ if(!configSaved){
+  alert("Simpan konfigurasi DHCP terlebih dahulu!");
+  return;
+ }
+
+ if(c.ip){
+  alert(c.name+" sudah mendapatkan IP: "+c.ip);
+  return;
+ }
+
+ if(c.busy)return;
+
+ const pool=getPool();
+
+ // IP server dan seluruh IP client yang sudah digunakan dikecualikan.
+ const usedIPs=new Set([
+  cfg.serverIP,
+  ...clients.filter(client=>client.ip).map(client=>client.ip)
+ ]);
+
+ // Cari alamat IP pertama yang benar-benar belum digunakan.
+ const availableIP=pool.find(ip=>!usedIPs.has(ip));
+
+ if(!availableIP){
+  alert("IP Pool sudah habis! Tambahkan rentang IP.");
+  return;
+ }
+
+ c.busy=true;
+ renderClients();
+ const currentRun=serverRunId;
+
+ try{
+  const steps=[
+   ["Discover","PC mencari DHCP Server"],
+   ["Offer","Server menawarkan IP "+availableIP],
+   ["Request","PC meminta IP "+availableIP],
+   ["ACK","Server menyetujui IP "+availableIP]
+  ];
+
+  for(let i=0;i<steps.length;i++){
+   if(!serverRunning||currentRun!==serverRunId){
+    throw new Error("Server DHCP dihentikan.");
+   }
+   setStep(i);
+   animatePacket(i);
+   terminalLog("["+steps[i][0]+"] "+steps[i][1]);
+   await new Promise(resolve=>setTimeout(resolve,800));
+  }
+
+  if(!serverRunning||currentRun!==serverRunId){
+   throw new Error("Server DHCP dihentikan.");
+  }
+
+  // Cek ulang sebelum IP diberikan untuk mencegah duplikasi.
+  const stillUsed=clients.some(
+   client=>client.id!==c.id&&client.ip===availableIP
+  );
+
+  if(stillUsed){
+   throw new Error("IP sudah digunakan komputer lain.");
+  }
+
+  c.ip=availableIP;
+  c.status="Online";
+  c.mask=cfg.mask;
+  c.gateway=cfg.gateway;
+  c.dns=cfg.dns;
+
+  terminalLog("[SUCCESS] "+c.name+" mendapatkan IP "+availableIP);
+ }catch(error){
+  terminalLog("[ERROR] "+error.message);
+ }finally{
+  c.busy=false;
+  renderClients();
+  renderSVG();
+  updateStats();
+ }
+}
+
+async function requestAll(){
+ if(!serverRunning){
+  alert("Jalankan DHCP Server terlebih dahulu!");
+  return;
+ }
+ for(const c of clients){
+  if(!serverRunning)break;
+  if(!c.ip&&!c.busy){
+   await requestIP(c.id);
+  }
+ }
+}
+
+function runCommand(){
+ const input=document.getElementById("terminalInput");
+ const cmd=input.value.trim().toLowerCase();
+ if(!cmd)return;
+
+ terminalLog("\ndestri@debian:~$ "+cmd);
+
+ if(cmd==="help"){
+  terminalLog("Perintah tersedia:");
+  terminalLog("ip addr");
+  terminalLog("systemctl start isc-dhcp-server");
+  terminalLog("systemctl stop isc-dhcp-server");
+  terminalLog("systemctl status isc-dhcp-server");
+  terminalLog("nano /etc/dhcp/dhcpd.conf");
+  terminalLog("apt install isc-dhcp-server");
+  terminalLog("clear");
+ }else if(cmd==="ip addr"||cmd==="ip a"){
+  terminalLog("ens33: "+cfg.serverIP+"/"+cfg.mask);
+ }else if(cmd.includes("systemctl start")){
+  startServer();
+ }else if(cmd.includes("systemctl stop")){
+  stopServer();
+ }else if(cmd.includes("systemctl restart")){
+  stopServer();
+  startServer();
+ }else if(cmd.includes("systemctl status")){
+  terminalLog("isc-dhcp-server.service: "+(serverRunning?"active (running)":"inactive (dead)"));
+ }else if(cmd.includes("nano")){
+  terminalLog("Membuka simulasi konfigurasi dhcpd.conf...");
+  previewConfig();
+ }else if(cmd.includes("apt install")){
+  terminalLog("Simulasi instalasi isc-dhcp-server...");
+  terminalLog("Installation completed (simulasi).");
+ }else if(cmd==="clear"){
+  clearTerminal();
+ }else{
+  terminalLog("Perintah tidak dikenal. Ketik help.");
+ }
+
+ input.value="";
+}
+
+function clearTerminal(){
+ document.getElementById("terminal").textContent="destri@debian:~$ Terminal dibersihkan.";
+}
+
+// Inisialisasi awal
+addClient("PC 1");
+addClient("PC 2");
+addClient("PC 3");
+renderClients();
+renderSVG();
+updateStats();
+</script>
+
+</body>
+</html>
