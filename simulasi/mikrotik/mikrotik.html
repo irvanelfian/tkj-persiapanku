@@ -1,0 +1,1135 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi MikroTik Winbox</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#dce5eb;
+ color:#263746;
+}
+header{
+ background:#263c50;
+ color:white;
+ padding:13px 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ box-shadow:0 3px 8px #0003;
+}
+.logo{font-size:21px;font-weight:bold}
+.logo span{color:#6ed3bb}
+.status{font-size:12px;color:#a9e6d3}
+.app{
+ display:flex;
+ min-height:calc(100vh - 55px);
+}
+.sidebar{
+ width:215px;
+ flex-shrink:0;
+ background:#314b60;
+ color:white;
+ padding:12px 8px;
+}
+.sidebar h4{
+ margin:12px 10px;
+ color:#91b9c8;
+ font-size:11px;
+}
+.menu{
+ padding:11px 12px;
+ margin:3px 0;
+ border-radius:5px;
+ cursor:pointer;
+ font-size:13px;
+ display:flex;
+ gap:10px;
+ align-items:center;
+}
+.menu:hover,.menu.active{background:#54748a}
+.menu b{font-size:17px;width:20px;text-align:center}
+.main{flex:1;min-width:0;padding:15px}
+.toolbar{
+ background:white;
+ padding:10px;
+ border-radius:7px;
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ align-items:center;
+ margin-bottom:13px;
+ box-shadow:0 2px 5px #0001;
+}
+button{
+ border:0;
+ background:#397d9c;
+ color:white;
+ padding:9px 13px;
+ border-radius:4px;
+ cursor:pointer;
+ font-size:12px;
+}
+button:hover{filter:brightness(1.12)}
+button.gray{background:#647987}
+button.green{background:#279a72}
+button.red{background:#c95757}
+button.orange{background:#c58b38}
+.content{
+ background:white;
+ border-radius:7px;
+ padding:17px;
+ min-height:400px;
+ box-shadow:0 2px 5px #0001;
+}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:14px;margin:15px 0 9px}
+.subtitle{font-size:12px;color:#788994;margin-top:-9px;margin-bottom:18px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:12px;
+}
+.stat{
+ padding:16px;
+ background:#edf5f7;
+ border-radius:7px;
+ border-left:4px solid #438ca5;
+}
+.stat strong{display:block;font-size:22px;margin-top:8px}
+.stat small{color:#75838c}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{
+ padding:11px 9px;
+ border-bottom:1px solid #e5ebee;
+ text-align:left;
+}
+th{background:#edf3f5;color:#405768}
+tr:hover td{background:#f6fafb}
+input,select{
+ width:100%;
+ padding:9px;
+ border:1px solid #cbd7dc;
+ border-radius:4px;
+ font-size:13px;
+ margin-top:5px;
+ background:white;
+ color:#263746;
+}
+label{font-size:12px;color:#536977;display:block;margin-bottom:12px}
+.form{
+ max-width:540px;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.form label{margin:0}
+.form .full{grid-column:1/-1}
+.badge{
+ padding:4px 7px;
+ border-radius:4px;
+ background:#d8f3e8;
+ color:#23815c;
+ font-size:10px;
+}
+.badge.off{background:#fce4e4;color:#b54d4d}
+.topology{
+ background:#f2f7f9;
+ border:1px solid #dce7eb;
+ border-radius:7px;
+ padding:12px;
+ margin-bottom:15px;
+}
+.topology svg{width:100%;height:auto;max-height:270px}
+.node{cursor:pointer}
+.node:hover{opacity:.8}
+.log{
+ background:#17232c;
+ color:#9ce3b9;
+ border-radius:5px;
+ padding:12px;
+ height:220px;
+ overflow:auto;
+ font:12px/1.8 monospace;
+}
+.terminal-input{
+ display:flex;
+ gap:7px;
+ margin-top:10px;
+}
+.terminal-input input{
+ background:#17232c;color:#a9f0c3;
+ border-color:#40515d;font-family:monospace;
+}
+.progress{
+ background:#dce8eb;
+ height:8px;
+ border-radius:10px;
+ overflow:hidden;
+ margin-top:10px;
+}
+.progress div{
+ height:100%;
+ width:0;
+ background:#32a77d;
+ transition:width .4s;
+}
+footer{
+ text-align:center;
+ padding:15px;
+ color:#657985;
+ font-size:12px;
+}
+.modal{
+ position:fixed;
+ inset:0;
+ background:#0008;
+ display:none;
+ justify-content:center;
+ align-items:center;
+ z-index:10;
+ padding:15px;
+}
+.modal-box{
+ background:white;
+ padding:20px;
+ width:440px;
+ max-width:100%;
+ border-radius:9px;
+ max-height:90vh;
+ overflow:auto;
+}
+.modal-box h3{margin-top:0}
+.toast{
+ position:fixed;
+ bottom:20px;
+ right:20px;
+ background:#263c50;
+ color:white;
+ padding:12px 18px;
+ border-radius:6px;
+ display:none;
+ z-index:20;
+ font-size:13px;
+}
+@media(max-width:700px){
+ .app{display:block}
+ .sidebar{width:100%;display:flex;overflow-x:auto;gap:3px}
+ .sidebar h4{display:none}
+ .menu{white-space:nowrap}
+ .main{padding:9px}
+ .form{grid-template-columns:1fr}
+ .form .full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">Mikro<span>TiK</span> Winbox</div>
+ <div class="status">● SIMULATOR ONLINE | RouterOS 7.x</div>
+</header>
+
+<div class="app">
+
+<aside class="sidebar">
+ <h4>ROUTER</h4>
+ <div class="menu active" onclick="showPage('dashboard',this)"><b>⌂</b> Dashboard</div>
+ <div class="menu" onclick="showPage('interfaces',this)"><b>⇄</b> Interfaces</div>
+ <div class="menu" onclick="showPage('ip',this)"><b>🌐</b> IP Address</div>
+ <div class="menu" onclick="showPage('dhcp',this)"><b>▤</b> DHCP Server</div>
+ <div class="menu" onclick="showPage('client',this)"><b>⇩</b> DHCP Client</div>
+ <div class="menu" onclick="showPage('dns',this)"><b>⌕</b> DNS</div>
+ <div class="menu" onclick="showPage('firewall',this)"><b>▣</b> Firewall NAT</div>
+ <div class="menu" onclick="showPage('routes',this)"><b>➜</b> Routes</div>
+ <h4>TOOLS</h4>
+ <div class="menu" onclick="showPage('topology',this)"><b>▦</b> Network Map</div>
+ <div class="menu" onclick="showPage('ping',this)"><b>◉</b> Ping</div>
+ <div class="menu" onclick="showPage('terminal',this)"><b>⌘</b> Terminal</div>
+ <div class="menu" onclick="showPage('tutorial',this)"><b>📖</b> Tutorial</div>
+</aside>
+
+<main class="main">
+
+<div class="toolbar">
+ <button class="green" onclick="saveConfig()">✓ Apply Config</button>
+ <button class="gray" onclick="resetConfig()">↻ Reset</button>
+ <button class="orange" onclick="exportConfig()">↓ Export Config</button>
+ <span style="margin-left:auto;font-size:11px;color:#71818b">Router: MikroTik-RB750</span>
+</div>
+
+<div class="content" id="content"></div>
+
+<footer>
+ Simulasi Pembelajaran MikroTik Winbox<br>
+ Dibuat oleh <b>DESTRI WANTI CANTIK</b> | Kelas XI TKJ
+</footer>
+
+</main>
+</div>
+
+<div class="modal" id="modal">
+ <div class="modal-box" id="modalContent"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================================
+// DATA ROUTER
+// ==================================
+
+let router={
+ name:"MikroTik-RB750",
+ interfaces:[
+ {name:"ether1",type:"WAN",ip:"192.168.1.2",status:true},
+ {name:"ether2",type:"LAN",ip:"192.168.10.1",status:true},
+ {name:"ether3",type:"LAN",ip:"",status:true},
+ {name:"ether4",type:"LAN",ip:"",status:true},
+ {name:"ether5",type:"LAN",ip:"",status:true}
+ ],
+ addresses:[
+ {address:"192.168.10.1/24",interface:"ether2",network:"192.168.10.0"}
+ ],
+ dhcp:false,
+ poolStart:"192.168.10.10",
+ poolEnd:"192.168.10.100",
+ leaseTime:"01:00:00",
+ gateway:"192.168.10.1",
+ dns:"8.8.8.8",
+ dhcpClient:true,
+ nat:false,
+ route:false,
+ clients:[
+ {name:"PC-01",ip:"",mac:"AA:BB:CC:01",connected:true},
+ {name:"PC-02",ip:"",mac:"AA:BB:CC:02",connected:true},
+ {name:"PC-03",ip:"",mac:"AA:BB:CC:03",connected:true}
+ ]
+};
+
+let logs=[];
+let currentPage="dashboard";
+
+function log(message){
+ let time=new Date().toLocaleTimeString();
+ logs.unshift("["+time+"] "+message);
+ if(logs.length>60)logs.pop();
+}
+
+function toast(message){
+ let t=document.getElementById("toast");
+ t.innerText=message;
+ t.style.display="block";
+ setTimeout(()=>t.style.display="none",2400);
+}
+
+function statusBadge(active){
+ return active?
+ '<span class="badge">ENABLED</span>':
+ '<span class="badge off">DISABLED</span>';
+}
+
+// ==================================
+// NAVIGASI
+// ==================================
+
+function showPage(page,element){
+ currentPage=page;
+ document.querySelectorAll(".menu").forEach(m=>m.classList.remove("active"));
+ if(element)element.classList.add("active");
+ render();
+}
+
+function render(){
+ let pages={
+ dashboard:dashboardPage,
+ interfaces:interfacesPage,
+ ip:ipPage,
+ dhcp:dhcpPage,
+ client:clientPage,
+ dns:dnsPage,
+ firewall:firewallPage,
+ routes:routesPage,
+ topology:topologyPage,
+ ping:pingPage,
+ terminal:terminalPage,
+ tutorial:tutorialPage
+ };
+ document.getElementById("content").innerHTML=pages[currentPage]();
+}
+
+// ==================================
+// DASHBOARD
+// ==================================
+
+function dashboardPage(){
+ let active=router.clients.filter(c=>c.ip&&c.connected).length;
+ return `
+ <h2>Router Dashboard</h2>
+ <p class="subtitle">Ringkasan kondisi dan konfigurasi router MikroTik</p>
+
+ <div class="grid">
+ <div class="stat">Router Name<strong>${router.name}</strong><small>Identity</small></div>
+ <div class="stat">Interface Aktif<strong>${router.interfaces.filter(i=>i.status).length}/5</strong><small>Ethernet</small></div>
+ <div class="stat">DHCP Clients<strong>${active}</strong><small>Perangkat memperoleh IP</small></div>
+ <div class="stat">DHCP Server<strong>${router.dhcp?"ON":"OFF"}</strong><small>Layanan DHCP</small></div>
+ </div>
+
+ <h3>Network Topology</h3>
+ ${topologySVG()}
+
+ <h3>Status Konfigurasi</h3>
+ <table>
+ <tr><th>Fitur</th><th>Status</th></tr>
+ <tr><td>DHCP Server</td><td>${statusBadge(router.dhcp)}</td></tr>
+ <tr><td>DHCP Client WAN</td><td>${statusBadge(router.dhcpClient)}</td></tr>
+ <tr><td>Firewall NAT</td><td>${statusBadge(router.nat)}</td></tr>
+ <tr><td>Default Route</td><td>${statusBadge(router.route)}</td></tr>
+ </table>
+
+ <h3>Aktivitas Terakhir</h3>
+ <div class="log">${logs.slice(0,8).join("<br>")||"Belum ada aktivitas."}</div>
+ `;
+}
+
+// ==================================
+// SVG TOPOLOGY
+// ==================================
+
+function topologySVG(){
+ return `
+ <div class="topology">
+ <svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto">
+ <path d="M0 0 L6 3 L0 6" fill="#399c87"/>
+ </marker>
+ </defs>
+
+ <path d="M350 48 V95 H350" stroke="#399c87" stroke-width="3" fill="none"/>
+ <path d="M350 145 V175 H110 V190 M350 175 V190 M350 175 H590 V190"
+ stroke="#399c87" stroke-width="3" fill="none"/>
+
+ <g>
+ <rect x="285" y="8" width="130" height="40" rx="7" fill="#527e9d"/>
+ <text x="350" y="33" fill="white" text-anchor="middle" font-size="13">INTERNET</text>
+ </g>
+
+ <g onclick="showPage('interfaces')" class="node">
+ <rect x="265" y="95" width="170" height="50" rx="7" fill="#27485f"/>
+ <text x="350" y="116" fill="white" text-anchor="middle" font-size="13">MIKROTIK ROUTER</text>
+ <text x="350" y="132" fill="#a9e9d4" text-anchor="middle" font-size="10">RB750</text>
+ </g>
+
+ ${router.clients.map((c,i)=>{
+ let x=[110,350,590][i];
+ return `
+ <g onclick="clientDetail(${i})" class="node">
+ <rect x="${x-52}" y="190" width="104" height="45" rx="6"
+ fill="${c.ip&&c.connected?'#2b9a73':'#8b969d'}"/>
+ <text x="${x}" y="208" text-anchor="middle" fill="white" font-size="12">${c.name}</text>
+ <text x="${x}" y="224" text-anchor="middle" fill="white" font-size="9">${c.ip||"Belum mendapat IP"}</text>
+ </g>`;
+ }).join("")}
+ </svg>
+ </div>`;
+}
+
+// ==================================
+// INTERFACES
+// ==================================
+
+function interfacesPage(){
+ return `
+ <h2>Interfaces</h2>
+ <p class="subtitle">Mengatur port Ethernet pada router</p>
+ <table>
+ <tr><th>Interface</th><th>Type</th><th>IP Address</th><th>Status</th><th>Aksi</th></tr>
+ ${router.interfaces.map((i,n)=>`
+ <tr>
+ <td><b>${i.name}</b></td>
+ <td>${i.type}</td>
+ <td>${i.ip||"-"}</td>
+ <td>${statusBadge(i.status)}</td>
+ <td><button class="${i.status?'red':'green'}" onclick="toggleInterface(${n})">${i.status?'Disable':'Enable'}</button></td>
+ </tr>`).join("")}
+ </table>
+ <h3>Informasi</h3>
+ Klik tombol Enable atau Disable untuk mengaktifkan atau mematikan interface.
+ `;
+}
+
+function toggleInterface(n){
+ router.interfaces[n].status=!router.interfaces[n].status;
+ log(router.interfaces[n].name+" status berubah.");
+ updateClients();
+ render();
+}
+
+// ==================================
+// IP ADDRESS
+// ==================================
+
+function ipPage(){
+ return `
+ <h2>IP Address</h2>
+ <p class="subtitle">Pengaturan alamat IP pada interface MikroTik</p>
+ <button class="green" onclick="openIPModal()">+ Add New IP Address</button>
+ <br><br>
+ <table>
+ <tr><th>Address</th><th>Network</th><th>Interface</th><th>Aksi</th></tr>
+ ${router.addresses.map((a,i)=>`
+ <tr>
+ <td>${a.address}</td>
+ <td>${a.network}</td>
+ <td>${a.interface}</td>
+ <td><button class="red" onclick="removeIP(${i})">Remove</button></td>
+ </tr>`).join("")}
+ </table>
+ <h3>Contoh konfigurasi LAN</h3>
+ <p>Address: 192.168.10.1/24</p>
+ <p>Interface: ether2</p>
+ `;
+}
+
+function openIPModal(){
+ document.getElementById("modalContent").innerHTML=`
+ <h3>New IP Address</h3>
+ <label>Address
+ <input id="newIP" value="192.168.20.1/24">
+ </label>
+ <label>Interface
+ <select id="newInterface">
+ ${router.interfaces.filter(i=>i.name!=="ether1").map(i=>`<option>${i.name}</option>`).join("")}
+ </select>
+ </label>
+ <button class="green" onclick="addIP()">Apply</button>
+ <button class="gray" onclick="closeModal()">Cancel</button>`;
+ openModal();
+}
+
+function addIP(){
+ let address=document.getElementById("newIP").value.trim();
+ let intf=document.getElementById("newInterface").value;
+ let parsed=parseCIDR(address);
+ if(!parsed){toast("Format IP/CIDR tidak valid!");return}
+ if(router.addresses.some(a=>a.interface===intf)){
+ toast("Interface sudah memiliki IP!");
+ return;
+ }
+ router.addresses.push({
+ address:address,
+ network:parsed.network,
+ interface:intf
+ });
+ let iface=router.interfaces.find(i=>i.name===intf);
+ iface.ip=parsed.ip;
+ log("IP Address "+address+" ditambahkan pada "+intf);
+ closeModal();render();toast("IP berhasil ditambahkan!");
+}
+
+function removeIP(n){
+ let a=router.addresses[n];
+ let iface=router.interfaces.find(i=>i.name===a.interface);
+ if(iface)iface.ip="";
+ router.addresses.splice(n,1);
+ updateClients();
+ log("IP Address dihapus.");
+ render();
+}
+
+function parseCIDR(value){
+ let m=value.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+ if(!m)return null;
+ let oct=m.slice(1,5).map(Number);
+ let prefix=Number(m[5]);
+ if(oct.some(x=>x<0||x>255)||prefix<1||prefix>30)return null;
+ let num=oct.reduce((a,b)=>(a*256+b)>>>0,0);
+ let mask=(0xffffffff<<(32-prefix))>>>0;
+ let network=(num&mask)>>>0;
+ return {
+ ip:oct.join("."),
+ network:[network>>>24,(network>>>16)&255,(network>>>8)&255,network&255].join(".")
+ };
+}
+
+// ==================================
+// DHCP SERVER
+// ==================================
+
+function dhcpPage(){
+ return `
+ <h2>DHCP Server</h2>
+ <p class="subtitle">Membagikan IP Address secara otomatis kepada client LAN</p>
+ <div class="grid">
+ <div class="stat">DHCP Server<strong>${router.dhcp?"ACTIVE":"INACTIVE"}</strong></div>
+ <div class="stat">IP Pool<strong>${router.poolStart}</strong><small>sampai ${router.poolEnd}</small></div>
+ </div>
+ <h3>Konfigurasi DHCP Server</h3>
+ <div class="form">
+ <label>Interface
+ <select id="dhcpInterface">
+ ${router.interfaces.filter(i=>i.name!=="ether1").map(i=>`<option value="${i.name}" ${i.name==="ether2"?"selected":""}>${i.name}</option>`).join("")}
+ </select>
+ </label>
+ <label>Gateway
+ <input id="dhcpGateway" value="${router.gateway}">
+ </label>
+ <label>Pool Start
+ <input id="poolStart" value="${router.poolStart}">
+ </label>
+ <label>Pool End
+ <input id="poolEnd" value="${router.poolEnd}">
+ </label>
+ <label>DNS Server
+ <input id="dhcpDNS" value="${router.dns}">
+ </label>
+ <label>Lease Time
+ <input id="leaseTime" value="${router.leaseTime}">
+ </label>
+ </div>
+ <br>
+ <button class="green" onclick="configureDHCP()">Apply DHCP</button>
+ <button class="${router.dhcp?'red':'green'}" onclick="toggleDHCP()">${router.dhcp?'Stop Server':'Start Server'}</button>
+ <h3>DHCP Leases</h3>
+ <table>
+ <tr><th>Client</th><th>MAC Address</th><th>IP Address</th><th>Status</th></tr>
+ ${router.clients.map(c=>`
+ <tr>
+ <td>${c.name}</td><td>${c.mac}</td>
+ <td>${c.ip||"-"}</td>
+ <td>${statusBadge(!!c.ip&&c.connected)}</td>
+ </tr>`).join("")}
+ </table>
+ `;
+}
+
+function configureDHCP(){
+ let start=document.getElementById("poolStart").value.trim();
+ let end=document.getElementById("poolEnd").value.trim();
+ let gateway=document.getElementById("dhcpGateway").value.trim();
+ let dns=document.getElementById("dhcpDNS").value.trim();
+ let intf=document.getElementById("dhcpInterface").value;
+ let a=start.split(".").map(Number);
+ let b=end.split(".").map(Number);
+ if(a.length!==4||b.length!==4||
+ a.some(x=>!Number.isInteger(x)||x<0||x>255)||
+ b.some(x=>!Number.isInteger(x)||x<0||x>255)||
+ a.slice(0,3).join(".")!==b.slice(0,3).join(".")||
+ Number(a[3])<1||Number(b[3])>254||Number(a[3])>Number(b[3])){
+ toast("IP Pool tidak valid!");
+ return;
+ }
+ if(!validIP(gateway)||!validIP(dns)){toast("Gateway atau DNS tidak valid!");return}
+ let ipObj=router.addresses.find(x=>x.interface===intf);
+ if(!ipObj||ipObj.address.split("/")[0]!==gateway){
+ toast("Gateway harus sama dengan IP interface LAN!");
+ return;
+ }
+ router.poolStart=start;
+ router.poolEnd=end;
+ router.gateway=gateway;
+ router.dns=dns;
+ router.leaseTime=document.getElementById("leaseTime").value;
+ log("Konfigurasi DHCP berhasil diperbarui.");
+ if(router.dhcp)updateClients();
+ render();toast("Konfigurasi DHCP disimpan!");
+}
+
+function toggleDHCP(){
+ router.dhcp=!router.dhcp;
+ log("DHCP Server "+(router.dhcp?"diaktifkan":"dimatikan"));
+ updateClients();
+ render();
+ toast(router.dhcp?"DHCP Server aktif":"DHCP Server berhenti");
+}
+
+function updateClients(){
+ let intf=router.interfaces.find(i=>i.name==="ether2");
+ let lan=intf&&intf.status&&router.addresses.some(a=>a.interface==="ether2");
+ let used=new Set();
+ router.clients.forEach((c,i)=>{
+ if(!router.dhcp||!lan||!c.connected){
+ c.ip="";
+ return;
+ }
+ let start=router.poolStart.split(".").map(Number);
+ let end=router.poolEnd.split(".").map(Number);
+ let assigned="";
+ for(let host=start[3];host<=end[3];host++){
+ let candidate=start.slice(0,3).join(".")+"."+host;
+ if(candidate!==router.gateway&&!used.has(candidate)){
+ assigned=candidate;used.add(candidate);break;
+ }
+ }
+ c.ip=assigned;
+ });
+}
+
+// ==================================
+// DHCP CLIENT
+// ==================================
+
+function clientPage(){
+ return `
+ <h2>DHCP Client</h2>
+ <p class="subtitle">Menerima IP secara otomatis dari router upstream / ISP</p>
+ <table>
+ <tr><th>Interface</th><th>Status</th><th>IP Address</th><th>Action</th></tr>
+ <tr>
+ <td>ether1 (WAN)</td>
+ <td>${statusBadge(router.dhcpClient)}</td>
+ <td>${router.dhcpClient?"192.168.1.2/24":"-"}</td>
+ <td><button class="${router.dhcpClient?'red':'green'}" onclick="toggleDHCPClient()">${router.dhcpClient?'Disable':'Enable'}</button></td>
+ </tr>
+ </table>
+ <h3>Informasi WAN</h3>
+ <p>Interface: ether1</p>
+ <p>Gateway simulasi: 192.168.1.1</p>
+ <p>IP Address simulasi: 192.168.1.2</p>
+ `;
+}
+
+function toggleDHCPClient(){
+ router.dhcpClient=!router.dhcpClient;
+ router.interfaces[0].ip=router.dhcpClient?"192.168.1.2":"";
+ log("DHCP Client WAN "+(router.dhcpClient?"aktif":"nonaktif"));
+ render();
+}
+
+// ==================================
+// DNS
+// ==================================
+
+function dnsPage(){
+ return `
+ <h2>DNS Settings</h2>
+ <p class="subtitle">Pengaturan Domain Name System</p>
+ <label>Primary DNS
+ <input id="dnsValue" value="${router.dns}">
+ </label>
+ <label>Allow Remote Requests
+ <select id="remoteDNS">
+ <option>Yes</option><option>No</option>
+ </select>
+ </label>
+ <button class="green" onclick="saveDNS()">Apply DNS</button>
+ <h3>Contoh DNS</h3>
+ <table>
+ <tr><th>DNS Provider</th><th>Address</th></tr>
+ <tr><td>Google DNS</td><td>8.8.8.8</td></tr>
+ <tr><td>Cloudflare</td><td>1.1.1.1</td></tr>
+ </table>
+ `;
+}
+
+function saveDNS(){
+ let v=document.getElementById("dnsValue").value.trim();
+ if(!validIP(v)){toast("DNS tidak valid!");return}
+ router.dns=v;
+ log("DNS diubah menjadi "+v);
+ toast("DNS berhasil disimpan!");
+}
+
+// ==================================
+// FIREWALL NAT
+// ==================================
+
+function firewallPage(){
+ return `
+ <h2>Firewall NAT</h2>
+ <p class="subtitle">Mengatur Network Address Translation agar client LAN dapat mengakses internet</p>
+ <table>
+ <tr><th>Chain</th><th>Out Interface</th><th>Action</th><th>Status</th></tr>
+ <tr>
+ <td>srcnat</td>
+ <td>ether1</td>
+ <td>masquerade</td>
+ <td>${statusBadge(router.nat)}</td>
+ </tr>
+ </table>
+ <h3>Konfigurasi NAT</h3>
+ <p>Chain: srcnat</p>
+ <p>Out Interface: ether1</p>
+ <p>Action: masquerade</p>
+ <br>
+ <button class="green" onclick="setNAT(true)">+ Add Masquerade</button>
+ <button class="red" onclick="setNAT(false)">Remove / Disable NAT</button>
+ <h3>Penjelasan</h3>
+ <p>Masquerade mengubah alamat IP sumber dari jaringan LAN menjadi alamat IP interface WAN sehingga perangkat LAN dapat menggunakan koneksi internet melalui router.</p>
+ `;
+}
+
+function setNAT(v){
+ router.nat=v;
+ log("Firewall NAT "+(v?"Masquerade aktif":"Masquerade dinonaktifkan"));
+ render();
+ toast("Pengaturan NAT diperbarui!");
+}
+
+// ==================================
+// ROUTES
+// ==================================
+
+function routesPage(){
+ return `
+ <h2>IP Routes</h2>
+ <p class="subtitle">Mengatur jalur paket menuju jaringan lain</p>
+ <table>
+ <tr><th>Destination</th><th>Gateway</th><th>Interface</th><th>Status</th></tr>
+ <tr><td>0.0.0.0/0</td><td>192.168.1.1</td><td>ether1</td><td>${statusBadge(router.route)}</td></tr>
+ </table>
+ <br>
+ <button class="green" onclick="setRoute(true)">+ Add Default Route</button>
+ <button class="red" onclick="setRoute(false)">Remove Route</button>
+ <h3>Penjelasan</h3>
+ <p>Default route 0.0.0.0/0 digunakan untuk meneruskan paket ke gateway ketika tujuan tidak ditemukan pada tabel routing yang lebih spesifik.</p>
+ `;
+}
+
+function setRoute(v){
+ if(v&&!router.dhcpClient){
+ toast("Aktifkan DHCP Client WAN terlebih dahulu!");
+ return;
+ }
+ router.route=v;
+ log("Default Route "+(v?"ditambahkan":"dihapus"));
+ render();
+}
+
+// ==================================
+// NETWORK MAP
+// ==================================
+
+function topologyPage(){
+ return `
+ <h2>Network Map</h2>
+ <p class="subtitle">Visualisasi jaringan MikroTik dan perangkat client</p>
+ ${topologySVG()}
+ <h3>PC Client</h3>
+ <div class="grid">
+ ${router.clients.map((c,i)=>`
+ <div class="stat">
+ <b>${c.name}</b>
+ <strong style="font-size:15px">${c.ip||"Belum mendapat IP"}</strong>
+ <small>MAC: ${c.mac}</small><br><br>
+ <button onclick="clientDetail(${i})">Detail PC</button>
+ </div>`).join("")}
+ </div>
+ <h3>Tambah / Simulasikan Client</h3>
+ <button class="green" onclick="addClient()">+ Tambah PC Client</button>
+ `;
+}
+
+function addClient(){
+ let id=router.clients.length+1;
+ router.clients.push({
+ name:"PC-"+String(id).padStart(2,"0"),
+ ip:"",
+ mac:"AA:BB:CC:"+String(id).padStart(2,"0"),
+ connected:true
+ });
+ updateClients();
+ log("PC Client baru ditambahkan.");
+ render();toast("PC Client ditambahkan!");
+}
+
+function clientDetail(i){
+ let c=router.clients[i];
+ document.getElementById("modalContent").innerHTML=`
+ <h3>Detail ${c.name}</h3>
+ <p>MAC Address: <b>${c.mac}</b></p>
+ <p>IP Address: <b>${c.ip||"Belum mendapatkan IP"}</b></p>
+ <p>Status: ${c.connected?"Connected":"Disconnected"}</p>
+ <p>Gateway: ${router.gateway}</p>
+ <button class="green" onclick="toggleConnection(${i})">${c.connected?"Disconnect":"Connect"}</button>
+ <button class="gray" onclick="closeModal()">Close</button>`;
+ openModal();
+}
+
+function toggleConnection(i){
+ router.clients[i].connected=!router.clients[i].connected;
+ updateClients();
+ log(router.clients[i].name+" "+(router.clients[i].connected?"terhubung":"terputus"));
+ closeModal();render();
+}
+
+// ==================================
+// PING
+// ==================================
+
+function pingPage(){
+ return `
+ <h2>Ping Tool</h2>
+ <p class="subtitle">Menguji konektivitas antar perangkat</p>
+ <label>Destination IP
+ <input id="pingTarget" value="8.8.8.8" placeholder="Contoh: 192.168.10.10">
+ </label>
+ <button class="green" onclick="runPing()">▶ Start Ping</button>
+ <div style="margin-top:18px" class="log" id="pingResult">Menunggu perintah ping...</div>
+ `;
+}
+
+function runPing(){
+ let target=document.getElementById("pingTarget").value.trim();
+ let result=document.getElementById("pingResult");
+ result.innerHTML="Mengirim paket ICMP ke "+target+"...<br>";
+ let local=router.clients.some(c=>c.ip===target&&c.connected);
+ let gateway=target===router.gateway;
+ let internet=target==="8.8.8.8"||target==="1.1.1.1";
+ let success=local?router.dhcp&&router.clients.some(c=>c.ip===target):
+ gateway?router.addresses.some(a=>a.address.split("/")[0]===target):
+ internet?router.dhcpClient&&router.route&&router.nat:false;
+ let count=0;
+ let timer=setInterval(()=>{
+ count++;
+ result.innerHTML+=success?
+ `64 bytes from ${target}: icmp_seq=${count} ttl=64 time=${(Math.random()*10+1).toFixed(2)} ms<br>`:
+ `Request timeout for icmp_seq ${count}<br>`;
+ result.scrollTop=result.scrollHeight;
+ if(count===4){
+ clearInterval(timer);
+ result.innerHTML+="<br>--- "+target+" ping statistics ---<br>";
+ result.innerHTML+=success?"4 packets transmitted, 4 received, 0% packet loss":"4 packets transmitted, 0 received, 100% packet loss";
+ }
+ },450);
+}
+
+// ==================================
+// TERMINAL
+// ==================================
+
+function terminalPage(){
+ return `
+ <h2>Terminal MikroTik</h2>
+ <p class="subtitle">Simulasi perintah dasar RouterOS</p>
+ <div class="log" id="terminalOutput">
+ MikroTik RouterOS 7.x<br>
+ [admin@MikroTik] > Welcome to RouterOS!<br>
+ Ketik help untuk melihat daftar perintah.
+ </div>
+ <div class="terminal-input">
+ <input id="terminalCommand" placeholder="Masukkan perintah..." onkeydown="if(event.key==='Enter')runCommand()">
+ <button onclick="runCommand()">Run</button>
+ </div>
+ <h3>Contoh perintah</h3>
+ <button class="gray" onclick="quickCommand('/ip address print')">IP Address</button>
+ <button class="gray" onclick="quickCommand('/interface print')">Interface</button>
+ <button class="gray" onclick="quickCommand('/ip route print')">Route</button>
+ <button class="gray" onclick="quickCommand('/ip dhcp-server print')">DHCP</button>
+ `;
+}
+
+function quickCommand(c){
+ document.getElementById("terminalCommand").value=c;
+ runCommand();
+}
+
+function runCommand(){
+ let input=document.getElementById("terminalCommand");
+ let out=document.getElementById("terminalOutput");
+ let cmd=input.value.trim();
+ if(!cmd)return;
+ let response="";
+ let c=cmd.toLowerCase();
+
+ if(c==="help"){
+ response="Available commands:<br>/ip address print<br>/interface print<br>/ip route print<br>/ip dhcp-server print<br>/ip firewall nat print<br>/system identity print";
+ }
+ else if(c==="/ip address print"){
+ response=router.addresses.map(a=>a.address+" on "+a.interface).join("<br>")||"No addresses";
+ }
+ else if(c==="/interface print"){
+ response=router.interfaces.map(i=>i.name+" "+(i.status?"RUNNING":"DISABLED")).join("<br>");
+ }
+ else if(c==="/ip route print"){
+ response=router.route?"0.0.0.0/0 gateway=192.168.1.1":"No routes";
+ }
+ else if(c==="/ip dhcp-server print"){
+ response="DHCP Server: "+(router.dhcp?"enabled":"disabled");
+ }
+ else if(c==="/ip firewall nat print"){
+ response="srcnat masquerade: "+(router.nat?"enabled":"disabled");
+ }
+ else if(c==="/system identity print"){
+ response="name: "+router.name;
+ }
+ else if(c==="/ip dhcp-server enable"){
+ router.dhcp=true;updateClients();response="DHCP Server enabled";
+ }
+ else if(c==="/ip dhcp-server disable"){
+ router.dhcp=false;updateClients();response="DHCP Server disabled";
+ }
+ else if(c==="/ip firewall nat enable"){
+ router.nat=true;response="NAT enabled";
+ }
+ else if(c==="/ip firewall nat disable"){
+ router.nat=false;response="NAT disabled";
+ }
+ else if(c==="/ip route add gateway=192.168.1.1"){
+ router.route=true;response="Default route added";
+ }
+ else if(c==="/ip route remove"){
+ router.route=false;response="Default route removed";
+ }
+ else if(c==="/system reboot"){
+ response="Simulasi reboot selesai. Konfigurasi tetap tersimpan.";
+ }
+ else{
+ response="bad command name "+cmd;
+ }
+ out.innerHTML+="<br>[admin@MikroTik] > "+escapeHTML(cmd)+"<br>"+response;
+ out.scrollTop=out.scrollHeight;
+ input.value="";
+ log("Terminal: "+cmd);
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// ==================================
+// TUTORIAL
+// ==================================
+
+function tutorialPage(){
+ return `
+ <h2>📖 Tutorial Konfigurasi MikroTik</h2>
+ <p class="subtitle">Panduan praktik dasar konfigurasi menggunakan Winbox</p>
+
+ <h3>1. Konfigurasi IP Address</h3>
+ <p>Buka menu IP → Addresses → Add New.</p>
+ <p>Masukkan Address <b>192.168.10.1/24</b> dan Interface <b>ether2</b>.</p>
+
+ <h3>2. Konfigurasi DHCP Server</h3>
+ <p>Buka menu DHCP Server. Tentukan interface LAN, IP Pool, Gateway, dan DNS.</p>
+ <p>Contoh IP Pool: 192.168.10.10 - 192.168.10.100.</p>
+
+ <h3>3. Konfigurasi DHCP Client</h3>
+ <p>Aktifkan DHCP Client pada ether1 agar router mendapatkan IP dari modem atau ISP.</p>
+
+ <h3>4. Konfigurasi DNS</h3>
+ <p>Masukkan DNS Google: 8.8.8.8.</p>
+
+ <h3>5. Konfigurasi Firewall NAT</h3>
+ <p>Buka IP → Firewall → NAT. Tambahkan rule:</p>
+ <p>Chain: srcnat</p>
+ <p>Out Interface: ether1</p>
+ <p>Action: masquerade</p>
+
+ <h3>6. Konfigurasi Default Route</h3>
+ <p>Tambahkan destination 0.0.0.0/0 dengan gateway 192.168.1.1.</p>
+
+ <h3>7. Uji Koneksi</h3>
+ <p>Gunakan menu Ping untuk menguji koneksi client dan internet.</p>
+
+ <div class="stat">
+ <b>Tujuan Pembelajaran</b>
+ <p>Siswa mampu memahami konfigurasi dasar router MikroTik, DHCP, IP Address, DNS, NAT, dan Routing.</p>
+ </div>
+ `;
+}
+
+// ==================================
+// VALIDASI DAN PENYIMPANAN
+// ==================================
+
+function validIP(v){
+ let a=v.split(".");
+ return a.length===4&&a.every(x=>/^\d{1,3}$/.test(x)&&Number(x)>=0&&Number(x)<=255);
+}
+
+function saveConfig(){
+ updateClients();
+ log("Konfigurasi router diterapkan.");
+ toast("Konfigurasi berhasil diterapkan!");
+ render();
+}
+
+function resetConfig(){
+ if(!confirm("Yakin ingin mengembalikan konfigurasi awal?"))return;
+ router={
+ name:"MikroTik-RB750",
+ interfaces:[
+ {name:"ether1",type:"WAN",ip:"192.168.1.2",status:true},
+ {name:"ether2",type:"LAN",ip:"192.168.10.1",status:true},
+ {name:"ether3",type:"LAN",ip:"",status:true},
+ {name:"ether4",type:"LAN",ip:"",status:true},
+ {name:"ether5",type:"LAN",ip:"",status:true}
+ ],
+ addresses:[{address:"192.168.10.1/24",interface:"ether2",network:"192.168.10.0"}],
+ dhcp:false,
+ poolStart:"192.168.10.10",
+ poolEnd:"192.168.10.100",
+ leaseTime:"01:00:00",
+ gateway:"192.168.10.1",
+ dns:"8.8.8.8",
+ dhcpClient:true,
+ nat:false,
+ route:false,
+ clients:[
+ {name:"PC-01",ip:"",mac:"AA:BB:CC:01",connected:true},
+ {name:"PC-02",ip:"",mac:"AA:BB:CC:02",connected:true},
+ {name:"PC-03",ip:"",mac:"AA:BB:CC:03",connected:true}
+ ]
+ };
+ logs=[];
+ log("Konfigurasi awal dipulihkan.");
+ render();toast("Router berhasil di-reset!");
+}
+
+function exportConfig(){
+ let config=`# MikroTik RouterOS Configuration
+/system identity set name=${router.name}
+
+/ip address
+${router.addresses.map(a=>`add address=${a.address} interface=${a.interface}`).join("\n")}
+
+/ip pool
+add name=dhcp_pool ranges=${router.poolStart}-${router.poolEnd}
+
+/ip dhcp-server
+${router.dhcp?"add name=dhcp1 interface=ether2 address-pool=dhcp_pool disabled=no":"# DHCP Server disabled"}
+
+/ip dhcp-server network
+add address=192.168.10.0/24 gateway=${router.gateway} dns-server=${router.dns}
+
+/ip dns
+set servers=${router.dns}
+
+/ip firewall nat
+${router.nat?"add chain=srcnat out-interface=ether1 action=masquerade":"# NAT disabled"}
+
+/ip route
+${router.route?"add dst-address=0.0.0.0/0 gateway=192.168.1.1":"# Default route disabled"}
+`;
+ let blob=new Blob([config],{type:"text/plain"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;a.download="mikrotik-config.rsc";a.click();
+ URL.revokeObjectURL(url);
+ toast("File konfigurasi berhasil diekspor!");
+}
+
+function openModal(){
+ document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+
+// ==================================
+// START SIMULATOR
+// ==================================
+
+log("MikroTik RouterOS simulator dimulai.");
+render();
+
+</script>
+</body>
+</html>
