@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matcha PC Assembly Lab - Destri Wanti</title>
+<style>
+:root{
+ --bg:#e8efdf;--panel:#fbfcf6;--dark:#263c2e;
+ --green:#526f4d;--matcha:#8da978;--mint:#c8dab7;
+ --cream:#f5f6e9;--line:#cbd9bf;--text:#304332;
+ --muted:#71816d;--gold:#d3b976;--red:#b65f52;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+}
+button{font-family:inherit}
+header{
+ background:var(--dark);color:white;padding:16px 23px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:14px;flex-wrap:wrap;box-shadow:0 4px 15px #253b2d25;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:44px;height:44px;border-radius:13px;background:#91aa7d;
+ display:grid;place-items:center;font-size:23px;
+}
+.brand h1{margin:0;font-size:18px;letter-spacing:1px}
+.brand p{margin:5px 0 0;font-size:11px;color:#d0dfc7}
+.author{text-align:right;font-size:10px;line-height:1.7;color:#d8e4ce}
+.author b{font-size:13px;color:#c7e0a9;letter-spacing:1px}
+.header-btn{
+ background:#68845b;color:white;border:1px solid #a7c294;
+ border-radius:9px;padding:10px 14px;cursor:pointer;
+}
+.header-btn:hover{background:#7e9c6d}
+.layout{
+ max-width:1550px;margin:auto;padding:18px;
+ display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:17px;
+}
+.stage,.panel,.info-panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;box-shadow:0 7px 25px #415a3912;
+}
+.stage{overflow:hidden}
+.stage-head{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 17px;background:#f4f7ec;border-bottom:1px solid var(--line);
+ gap:10px;flex-wrap:wrap;
+}
+.stage-head strong{font-size:12px;letter-spacing:1px;color:#526e49}
+.pill{
+ background:#e4edd9;color:#5c774f;padding:6px 10px;
+ border-radius:20px;font-size:10px;font-weight:bold;
+}
+.scene{
+ height:590px;padding:8px;display:flex;align-items:center;
+ justify-content:center;background:
+ radial-gradient(ellipse at center,#f5f8ed,#e5ecd9);
+}
+svg{width:100%;height:100%;max-height:590px}
+.target{
+ fill:transparent;stroke:transparent;stroke-width:3;
+ pointer-events:none;cursor:pointer;
+}
+.target.active{
+ pointer-events:all;stroke:#547f43;stroke-dasharray:8 5;
+ fill:#a5c98c24;animation:pulse 1.5s infinite;
+}
+@keyframes pulse{50%{stroke-opacity:.2;fill:#a5c98c08}}
+.component{opacity:0;transition:opacity .5s,filter .5s}
+.component.on{opacity:1}
+.component.flash{filter:drop-shadow(0 0 8px #a9d98a)}
+.fan-blades{transform-box:fill-box;transform-origin:center}
+.spinning .fan-blades{animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.panel{padding:17px;height:max-content}
+.panel-head{display:flex;justify-content:space-between;align-items:center}
+.panel h2{margin:0;font-size:17px;color:var(--dark)}
+.progress-label{
+ display:flex;justify-content:space-between;font-size:11px;
+ color:var(--muted);margin-top:17px;
+}
+.progress{height:9px;background:#e4ebdc;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress-fill{
+ height:100%;width:0%;background:linear-gradient(90deg,#769b63,#b4cf91);
+ border-radius:20px;transition:width .5s;
+}
+.progress-count{font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+.step-number{font-size:10px;color:#789463;font-weight:bold;letter-spacing:1px;margin-top:22px}
+.step-title{font-size:21px;color:#2f4933;margin:7px 0 9px}
+.description{font-size:12px;line-height:1.65;color:#687967;min-height:59px}
+.function{
+ background:#f0f4e8;padding:10px;border-radius:8px;
+ font-size:11px;line-height:1.55;color:#526a4d;margin-top:10px;
+}
+.tip{
+ background:#eaf1df;border-left:4px solid #89a96f;
+ padding:10px;border-radius:6px;font-size:11px;
+ line-height:1.55;color:#506b47;margin-top:9px;
+}
+.warning{
+ background:#f7f0df;border-left:4px solid #c6a45f;
+ padding:10px;border-radius:6px;font-size:11px;
+ line-height:1.5;color:#806a40;margin-top:9px;
+}
+.parts-title{font-size:11px;font-weight:bold;color:#536e4a;margin:18px 0 9px}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part{
+ border:1px solid #d5e0ca;background:#f0f4e9;
+ border-radius:8px;padding:9px 5px;text-align:center;
+ cursor:grab;font-size:10px;color:#53664f;transition:.2s;
+ user-select:none;
+}
+.part:hover{background:#e5eedc;border-color:#8da978}
+.part.selected{border:2px solid #6f965b;background:#dce9d0;color:#355337}
+.part.installed{opacity:.38;cursor:default;text-decoration:line-through}
+.part .emoji{display:block;font-size:19px;margin-bottom:5px}
+.controls{display:flex;gap:8px;margin-top:15px}
+.controls button{
+ flex:1;border:0;border-radius:8px;padding:11px 5px;
+ cursor:pointer;font-weight:bold;font-size:11px;
+}
+.prev{background:#e7eddf;color:#506a49}
+.next{background:#587a4d;color:white}
+.next:hover{background:#42633a}
+button:disabled{opacity:.4;cursor:not-allowed}
+.message{
+ min-height:50px;background:#f0f4e9;border-radius:8px;
+ padding:10px;margin-top:11px;font-size:11px;
+ line-height:1.5;color:#5c7054;
+}
+.bottom-grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;
+}
+.info-panel{padding:15px}
+.info-panel h3{font-size:12px;color:#435d40;margin:0 0 9px}
+.info-panel p{font-size:11px;line-height:1.6;color:#778373;margin:0}
+.checklist{display:flex;flex-wrap:wrap;gap:6px}
+.check{
+ background:#edf2e7;color:#7b8975;padding:6px 8px;
+ border-radius:5px;font-size:10px;
+}
+.check.done{background:#dcebd0;color:#466c3d}
+footer{text-align:center;padding:18px;color:#71816b;font-size:11px}
+.modal{
+ position:fixed;inset:0;background:#18291dcc;z-index:10;
+ display:none;align-items:center;justify-content:center;padding:15px;
+}
+.modal.show{display:flex}
+.modal-box{
+ max-width:450px;width:100%;background:#f8faef;
+ border-radius:17px;padding:27px;text-align:center;
+ box-shadow:0 20px 60px #0004;
+}
+.modal-box .big{font-size:53px}
+.modal-box h2{color:#42633b}
+.modal-box p{font-size:13px;line-height:1.7;color:#70816c}
+.modal-box button{
+ background:#587a4d;color:white;border:0;border-radius:8px;
+ padding:11px 20px;cursor:pointer;
+}
+@media(max-width:950px){
+ .layout{grid-template-columns:1fr}
+ .scene{height:500px}
+}
+@media(max-width:560px){
+ header{padding:12px}
+ .brand h1{font-size:14px}
+ .author{font-size:9px}
+ .layout{padding:9px}
+ .scene{height:350px;padding:0}
+ .bottom-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">🍵</div>
+  <div>
+   <h1>MATCHA PC ASSEMBLY LAB</h1>
+   <p>Computer Hardware Interactive Simulator</p>
+  </div>
+ </div>
+ <div class="author">
+  WEBSITE DEVELOPER<br>
+  <b>DESTRI WANTI</b><br>
+  KELAS XI TKJ
+ </div>
+ <button class="header-btn" onclick="resetSim()">↻ Reset Simulasi</button>
+</header>
+
+<main class="layout">
+<section>
+ <div class="stage">
+  <div class="stage-head">
+   <strong>◉ INTERIOR PC CASE / INSIDE VIEW</strong>
+   <span class="pill" id="sceneStatus">MODE PERAKITAN</span>
+  </div>
+  <div class="scene">
+  <svg viewBox="0 0 760 590" aria-label="Interior casing komputer">
+   <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#526651"/><stop offset=".5" stop-color="#2e4433"/>
+     <stop offset="1" stop-color="#192b20"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#3d5340"/><stop offset="1" stop-color="#203329"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#618b67"/><stop offset="1" stop-color="#244c37"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#e1e8d5"/><stop offset=".5" stop-color="#a8b9a0"/>
+     <stop offset="1" stop-color="#5c735f"/>
+    </linearGradient>
+    <linearGradient id="gpu" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#8ca779"/><stop offset="1" stop-color="#293e30"/>
+    </linearGradient>
+   </defs>
+
+   <!-- Outer case -->
+   <path d="M70 30 L660 30 L710 75 L710 530 L660 565 L70 565Z"
+    fill="url(#case)" stroke="#879b7d" stroke-width="5"/>
+   <path d="M91 50 L645 50 L686 85 L686 512 L645 545 L91 545Z"
+    fill="url(#inner)" stroke="#a0b494" stroke-width="3"/>
+   <path d="M91 50 L645 50 L686 85 L91 85Z" fill="#a8ba9c" opacity=".13"/>
+   <text x="115" y="74" fill="#dce8d0" font-size="10" letter-spacing="1.5">MATCHA EDITION / ATX MID TOWER</text>
+
+   <!-- Rear I/O panel -->
+   <rect x="105" y="110" width="32" height="315" rx="3" fill="#1b2d22" stroke="#82977a"/>
+   <g fill="#c1d0b4">
+    <rect x="112" y="135" width="17" height="12" rx="2"/>
+    <rect x="112" y="155" width="17" height="12" rx="2"/>
+    <rect x="112" y="175" width="17" height="12" rx="2"/>
+    <rect x="112" y="195" width="17" height="12" rx="2"/>
+    <rect x="112" y="215" width="17" height="12" rx="2"/>
+    <rect x="112" y="235" width="17" height="12" rx="2"/>
+   </g>
+
+   <!-- Motherboard -->
+   <g id="v-board" class="component">
+    <rect x="150" y="105" width="430" height="365" rx="7"
+     fill="url(#board)" stroke="#bbd1a7" stroke-width="3"/>
+    <!-- PCB circuit traces -->
+    <g fill="none" stroke="#a6c89c" stroke-width="2" opacity=".65">
+     <path d="M165 125 H205 V160 H230"/>
+     <path d="M360 130 H380 V155 H390"/>
+     <path d="M190 310 H220 V330 H300"/>
+     <path d="M355 340 H375 V365 H520"/>
+     <path d="M180 430 H210 V410 H340"/>
+     <path d="M520 160 H550 V300"/>
+     <path d="M330 300 V325 H380"/>
+     <path d="M165 200 H195 V240"/>
+    </g>
+    <!-- CPU socket -->
+    <rect x="220" y="175" width="135" height="125" rx="5" fill="#1d3326" stroke="#c2d3b5" stroke-width="3"/>
+    <rect x="230" y="185" width="115" height="105" rx="3" fill="#36543a" stroke="#9db78c"/>
+    <path d="M215 170 L215 300 M360 170 L360 300" stroke="#d0d8c1" stroke-width="3"/>
+    <!-- RAM slots -->
+    <g fill="#1b2c21" stroke="#b8cba9" stroke-width="2">
+     <rect x="390" y="130" width="22" height="190" rx="3"/>
+     <rect x="423" y="130" width="22" height="190" rx="3"/>
+     <rect x="456" y="130" width="22" height="190" rx="3"/>
+     <rect x="489" y="130" width="22" height="190" rx="3"/>
+    </g>
+    <!-- PCIe -->
+    <g fill="#17291e" stroke="#c1cda9">
+     <rect x="170" y="340" width="340" height="13" rx="2"/>
+     <rect x="170" y="370" width="300" height="9" rx="2"/>
+     <rect x="170" y="397" width="260" height="9" rx="2"/>
+    </g>
+    <!-- M.2 connector -->
+    <rect x="355" y="420" width="165" height="25" fill="#1d3a2a" stroke="#afc99f"/>
+    <text x="435" y="438" text-anchor="middle" fill="#dcebd0" font-size="10">M.2 NVMe</text>
+    <!-- Power connector -->
+    <rect x="540" y="145" width="22" height="100" fill="#203728" stroke="#b2c7a4"/>
+    <!-- Chipsets -->
+    <rect x="190" y="245" width="20" height="35" fill="#a6bd95"/>
+    <rect x="525" y="350" width="32" height="40" fill="#203728"/>
+    <rect x="525" y="405" width="32" height="25" fill="#203728"/>
+    <!-- Screws -->
+    <g fill="#d8dfc9">
+     <circle cx="165" cy="120" r="4"/><circle cx="565" cy="120" r="4"/>
+     <circle cx="165" cy="450" r="4"/><circle cx="565" cy="450" r="4"/>
+    </g>
+    <text x="175" y="463" font-size="9" fill="#e1ecd7">ATX MOTHERBOARD</text>
+   </g>
+
+   <!-- CPU -->
+   <g id="v-cpu" class="component">
+    <rect x="241" y="194" width="94" height="86" rx="4" fill="url(#metal)" stroke="#edf0df" stroke-width="3"/>
+    <rect x="249" y="202" width="78" height="70" rx="3" fill="#cbd7c0" stroke="#f0f0df"/>
+    <text x="288" y="243" text-anchor="middle" font-size="15" font-weight="bold" fill="#344b39">CPU</text>
+    <path d="M247 200 L255 200 L247 208Z" fill="#708d5c"/>
+   </g>
+
+   <!-- Thermal paste -->
+   <g id="v-paste" class="component">
+    <ellipse cx="288" cy="236" rx="17" ry="13" fill="#e7e7d7"/>
+    <ellipse cx="288" cy="236" rx="9" ry="7" fill="#fffef0"/>
+   </g>
+
+   <!-- Cooler -->
+   <g id="v-cooler" class="component">
+    <rect x="222" y="172" width="132" height="125" rx="9" fill="url(#metal)" stroke="#dce8d2" stroke-width="3"/>
+    <circle cx="288" cy="235" r="48" fill="#263b2c" stroke="#d3ddc8" stroke-width="4"/>
+    <g fill="#91aa7c">
+     <path d="M288 226 Q305 185 321 204 Q319 226 288 235Z"/>
+     <path d="M297 235 Q337 252 316 271 Q295 266 288 235Z"/>
+     <path d="M288 244 Q270 284 253 265 Q256 244 288 235Z"/>
+     <path d="M279 235 Q239 218 259 198 Q280 203 288 235Z"/>
+    </g>
+    <circle cx="288" cy="235" r="10" fill="#e0e7d3"/>
+   </g>
+
+   <!-- RAM -->
+   <g id="v-ram" class="component">
+    <g fill="#263c2b" stroke="#c5d5b7" stroke-width="2">
+     <rect x="391" y="133" width="21" height="183" rx="3"/>
+     <rect x="424" y="133" width="21" height="183" rx="3"/>
+    </g>
+    <rect x="396" y="143" width="11" height="160" fill="#88a574"/>
+    <rect x="429" y="143" width="11" height="160" fill="#88a574"/>
+    <g fill="#e0d2a5">
+     <rect x="395" y="303" width="14" height="7"/>
+     <rect x="428" y="303" width="14" height="7"/>
+    </g>
+   </g>
+
+   <!-- M2 SSD -->
+   <g id="v-ssd" class="component">
+    <rect x="365" y="418" width="147" height="25" rx="3" fill="#263d30" stroke="#c6d8b4" stroke-width="2"/>
+    <rect x="378" y="422" width="42" height="16" fill="#829c70"/>
+    <rect x="428" y="422" width="42" height="16" fill="#536e53"/>
+    <circle cx="502" cy="430" r="4" fill="#d9ce9e"/>
+    <text x="448" y="433" text-anchor="middle" font-size="8" fill="white">NVMe SSD</text>
+   </g>
+
+   <!-- SATA SSD -->
+   <g id="v-sata" class="component">
+    <rect x="495" y="465" width="68" height="45" rx="4" fill="#71886a" stroke="#d2dfc4" stroke-width="2"/>
+    <rect x="502" y="472" width="54" height="30" rx="3" fill="#2c4031"/>
+    <text x="529" y="490" text-anchor="middle" font-size="8" fill="#e6efdb">SATA</text>
+   </g>
+
+   <!-- GPU -->
+   <g id="v-gpu" class="component">
+    <rect x="165" y="340" width="395" height="80" rx="8" fill="url(#gpu)" stroke="#c4d7b0" stroke-width="3"/>
+    <rect x="170" y="347" width="385" height="65" rx="5" fill="#293f30"/>
+    <g fill="#17271f" stroke="#b1c6a0" stroke-width="2">
+     <circle cx="255" cy="379" r="25"/><circle cx="345" cy="379" r="25"/>
+    </g>
+    <g fill="#92aa7c">
+     <path d="M255 370 Q270 345 276 370 Q270 384 255 379Z"/>
+     <path d="M255 388 Q230 400 237 378 Q246 369 255 379Z"/>
+     <path d="M345 370 Q360 345 366 370 Q360 384 345 379Z"/>
+     <path d="M345 388 Q320 400 327 378 Q336 369 345 379Z"/>
+    </g>
+    <g fill="#c4d2b4"><circle cx="255" cy="379" r="5"/><circle cx="345" cy="379" r="5"/></g>
+    <text x="450" y="375" fill="#e4edd8" font-size="12" text-anchor="middle">GRAPHICS CARD</text>
+    <text x="450" y="393" fill="#b5c9a5" font-size="8" text-anchor="middle">PCI EXPRESS x16</text>
+   </g>
+
+   <!-- PSU -->
+   <g id="v-psu" class="component">
+    <rect x="560" y="410" width="100" height="115" rx="5" fill="#536b50" stroke="#b7caa8" stroke-width="3"/>
+    <circle cx="610" cy="465" r="35" fill="#1d3025" stroke="#b8c9a9" stroke-width="3"/>
+    <circle cx="610" cy="465" r="7" fill="#c3d2b4"/>
+    <g fill="#7f9870">
+     <path d="M610 458 Q622 430 632 447 Q628 460 610 465Z"/>
+     <path d="M617 465 Q642 478 624 488 Q614 482 610 465Z"/>
+     <path d="M610 472 Q597 500 587 482 Q592 469 610 465Z"/>
+     <path d="M603 465 Q578 452 596 442 Q606 448 610 465Z"/>
+    </g>
+    <text x="610" y="515" text-anchor="middle" fill="#e0ead6" font-size="9">POWER SUPPLY</text>
+   </g>
+
+   <!-- Rear fan -->
+   <g id="v-fan" class="component spinning">
+    <circle cx="615" cy="180" r="53" fill="#1c3025" stroke="#a8c493" stroke-width="4"/>
+    <g class="fan-blades" fill="#86a875">
+     <path d="M615 170 Q646 131 653 160 Q650 178 615 180Z"/>
+     <path d="M625 180 Q664 211 635 223 Q619 220 615 180Z"/>
+     <path d="M615 190 Q579 228 576 198 Q581 182 615 180Z"/>
+     <path d="M605 180 Q565 149 594 137 Q610 144 615 180Z"/>
+    </g>
+    <circle cx="615" cy="180" r="10" fill="#d5e1c9"/>
+   </g>
+
+   <!-- Front fan -->
+   <g id="v-fan2" class="component spinning">
+    <circle cx="615" cy="300" r="42" fill="#1c3025" stroke="#a8c493" stroke-width="3"/>
+    <g class="fan-blades" fill="#86a875">
+     <path d="M615 293 Q640 262 645 285 Q641 298 615 300Z"/>
+     <path d="M622 300 Q652 324 630 337 Q618 327 615 300Z"/>
+     <path d="M615 307 Q589 340 584 315 Q589 301 615 300Z"/>
+     <path d="M608 300 Q578 276 600 264 Q612 276 615 300Z"/>
+    </g>
+    <circle cx="615" cy="300" r="7" fill="#d5e1c9"/>
+   </g>
+
+   <!-- Power cables -->
+   <g id="v-cables" class="component" fill="none" stroke-linecap="round">
+    <path d="M580 430 Q550 385 545 330 Q535 270 550 235" stroke="#e5c978" stroke-width="7"/>
+    <path d="M590 430 Q555 390 530 350 Q510 315 515 245" stroke="#e8e6d7" stroke-width="6"/>
+    <path d="M575 420 Q550 385 500 380 Q450 370 430 350" stroke="#c3d8a9" stroke-width="5"/>
+    <path d="M565 415 Q535 380 485 375 Q445 370 420 350" stroke="#e2a78c" stroke-width="5"/>
+   </g>
+
+   <!-- Front panel connectors -->
+   <g id="v-front" class="component">
+    <rect x="155" y="475" width="155" height="35" rx="4" fill="#263d30" stroke="#a8bd97"/>
+    <g fill="#e1d6a7">
+     <rect x="166" y="484" width="10" height="15"/>
+     <rect x="182" y="484" width="10" height="15"/>
+     <rect x="198" y="484" width="10" height="15"/>
+     <rect x="214" y="484" width="10" height="15"/>
+     <rect x="230" y="484" width="10" height="15"/>
+    </g>
+    <text x="270" y="495" fill="#e2ecd8" font-size="8">F_PANEL</text>
+   </g>
+
+   <!-- Target zones -->
+   <rect id="t-board" class="target" x="145" y="100" width="440" height="375" rx="7"/>
+   <rect id="t-cpu" class="target" x="220" y="175" width="140" height="125"/>
+   <rect id="t-paste" class="target" x="230" y="190" width="115" height="100"/>
+   <rect id="t-cooler" class="target" x="215" y="165" width="145" height="140"/>
+   <rect id="t-ram" class="target" x="380" y="125" width="115" height="200"/>
+   <rect id="t-ssd" class="target" x="355" y="410" width="170" height="40"/>
+   <rect id="t-sata" class="target" x="485" y="455" width="85" height="60"/>
+   <rect id="t-gpu" class="target" x="160" y="335" width="405" height="90"/>
+   <rect id="t-psu" class="target" x="550" y="400" width="115" height="130"/>
+   <rect id="t-fan" class="target" x="555" y="120" width="115" height="115"/>
+   <rect id="t-fan2" class="target" x="565" y="255" width="100" height="95"/>
+   <rect id="t-cables" class="target" x="405" y="220" width="170" height="220"/>
+   <rect id="t-front" class="target" x="145" y="465" width="175" height="55"/>
+  </svg>
+  </div>
+ </div>
+
+ <div class="bottom-grid">
+  <div class="info-panel">
+   <h3>📋 STATUS KOMPONEN</h3>
+   <div class="checklist" id="checklist"></div>
+  </div>
+  <div class="info-panel">
+   <h3>🛠 INFORMASI SIMULASI</h3>
+   <p>Pasang komponen sesuai urutan. Pilih komponen di panel kanan, lalu klik area pemasangan yang berkedip. Kamu juga dapat menarik komponen ke area target.</p>
+  </div>
+ </div>
+</section>
+
+<aside class="panel">
+ <div class="panel-head">
+  <h2>Panel Perakitan</h2>
+  <span class="pill">MATCHA MODE</span>
+ </div>
+
+ <div class="progress-label">
+  <span>PROGRESS PERAKITAN</span><b id="percent">0%</b>
+ </div>
+ <div class="progress"><div class="progress-fill" id="bar"></div></div>
+ <div class="progress-count">
+  <span id="count">0 / 15 tahap</span>
+  <span id="score">Skor: 100</span>
+ </div>
+
+ <div class="step-number" id="stepNo">LANGKAH 01 / 15</div>
+ <div class="step-title" id="stepTitle">Pasang Motherboard</div>
+ <p class="description" id="description"></p>
+ <div class="function" id="functionBox"></div>
+ <div class="tip" id="tip"></div>
+ <div class="warning" id="warning"></div>
+
+ <div class="parts-title">📦 PILIH KOMPONEN</div>
+ <div class="parts" id="parts"></div>
+
+ <div class="controls">
+  <button class="prev" id="prev" onclick="previous()">← Kembali</button>
+  <button class="next" id="next" onclick="next()" disabled>Berikutnya →</button>
+ </div>
+ <div class="message" id="message">
+  Pilih komponen yang sesuai, lalu klik area yang berkedip di dalam casing.
+ </div>
+</aside>
+</main>
+
+<footer>
+ MATCHA PC ASSEMBLY LAB · WEBSITE PEMBUAT: <b>DESTRI WANTI</b> · XI TKJ
+</footer>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <div class="big">🏆</div>
+  <h2>Perakitan Berhasil!</h2>
+  <p id="resultText"></p>
+  <p><b>DESTRI WANTI · XI TKJ</b></p>
+  <button onclick="closeModal()">Lihat Hasil</button>
+ </div>
+</div>
+
+<script>
+const tasks=[
+ {
+  id:"board",name:"Motherboard",emoji:"🟩",target:"t-board",
+  title:"Pasang Motherboard",
+  desc:"Motherboard merupakan papan sirkuit utama yang menghubungkan processor, RAM, storage, GPU, dan komponen lainnya.",
+  func:"Fungsi: menjadi pusat komunikasi antarperangkat keras komputer.",
+  tip:"Cocokkan lubang baut motherboard dengan standoff pada casing. Pasang I/O shield jika model motherboard memerlukannya.",
+  warn:"Jangan memasang motherboard langsung menyentuh logam casing."
+ },
+ {
+  id:"cpu",name:"Processor",emoji:"🧠",target:"t-cpu",
+  title:"Pasang Processor (CPU)",
+  desc:"CPU atau Central Processing Unit bertugas menjalankan instruksi dan melakukan proses pengolahan data.",
+  func:"Fungsi: menjalankan perintah program dan mengatur operasi komputer.",
+  tip:"Cocokkan tanda segitiga pada CPU dengan tanda pada socket. Pastikan socket sesuai jenis processor.",
+  warn:"Jangan menyentuh pin socket dan jangan menekan processor secara paksa."
+ },
+ {
+  id:"paste",name:"Thermal Paste",emoji:"🧴",target:"t-paste",
+  title:"Oleskan Thermal Paste",
+  desc:"Thermal paste mengisi celah mikroskopis antara permukaan processor dan dasar cooler.",
+  func:"Fungsi: membantu perpindahan panas dari CPU ke heatsink.",
+  tip:"Gunakan thermal paste secukupnya di tengah permukaan CPU, sesuai panduan produsen.",
+  warn:"Jangan mengoleskan terlalu banyak atau membiarkannya mengenai socket."
+ },
+ {
+  id:"cooler",name:"CPU Cooler",emoji:"❄️",target:"t-cooler",
+  title:"Pasang CPU Cooler",
+  desc:"CPU cooler terdiri dari heatsink dan kipas untuk membuang panas yang dihasilkan processor.",
+  func:"Fungsi: menjaga temperatur CPU agar tetap dalam batas aman.",
+  tip:"Kencangkan cooler secara merata dan sambungkan kipas ke konektor CPU_FAN.",
+  warn:"Jangan menyalakan komputer tanpa pendingin CPU yang terpasang dengan benar."
+ },
+ {
+  id:"ram",name:"RAM",emoji:"🧩",target:"t-ram",
+  title:"Pasang RAM",
+  desc:"RAM merupakan memori sementara untuk menyimpan data dan instruksi yang sedang digunakan.",
+  func:"Fungsi: menyediakan ruang kerja cepat bagi processor.",
+  tip:"Cocokkan lekukan RAM dengan slot. Gunakan slot yang direkomendasikan manual motherboard untuk konfigurasi dual-channel.",
+  warn:"Jangan memaksa RAM jika posisi notch tidak cocok."
+ },
+ {
+  id:"ssd",name:"M.2 NVMe",emoji:"💾",target:"t-ssd",
+  title:"Pasang SSD M.2 NVMe",
+  desc:"SSD M.2 NVMe menggunakan jalur PCIe untuk akses penyimpanan berkecepatan tinggi.",
+  func:"Fungsi: menyimpan sistem operasi, aplikasi, dan file.",
+  tip:"Masukkan SSD dengan sudut sesuai panduan, turunkan ke dudukan, lalu kencangkan sekrup.",
+  warn:"Pastikan motherboard mendukung jenis dan panjang M.2 SSD yang digunakan."
+ },
+ {
+  id:"sata",name:"SATA SSD",emoji:"📀",target:"t-sata",
+  title:"Pasang SSD SATA",
+  desc:"SSD SATA merupakan media penyimpanan yang memakai antarmuka SATA.",
+  func:"Fungsi: menyimpan sistem operasi dan data dengan media solid-state.",
+  tip:"Pasang SSD pada tray atau dudukan drive. Sambungkan kabel SATA data ke motherboard dan kabel SATA power dari PSU pada tahap kabel.",
+  warn:"SSD SATA berbeda dari SSD M.2 NVMe. Keduanya memiliki bentuk dan konektor berbeda."
+ },
+ {
+  id:"gpu",name:"VGA / GPU",emoji:"🎮",target:"t-gpu",
+  title:"Pasang Kartu Grafis",
+  desc:"GPU atau Graphics Processing Unit memproses grafis dan membantu pekerjaan komputasi tertentu.",
+  func:"Fungsi: mengolah gambar, video, animasi, dan tampilan ke monitor.",
+  tip:"Pasang pada slot PCIe x16 yang sesuai. Pastikan bracket casing sudah disiapkan.",
+  warn:"Periksa panjang kartu grafis dan ruang casing sebelum pemasangan."
+ },
+ {
+  id:"psu",name:"Power Supply",emoji:"🔋",target:"t-psu",
+  title:"Pasang Power Supply",
+  desc:"PSU mengubah listrik AC dari sumber listrik menjadi tegangan DC yang dibutuhkan komponen komputer.",
+  func:"Fungsi: menyuplai daya ke motherboard, CPU, GPU, storage, dan kipas.",
+  tip:"Gunakan PSU dengan kapasitas dan kualitas yang sesuai kebutuhan seluruh komponen.",
+  warn:"Jangan pernah membongkar PSU. Kapasitor di dalamnya dapat menyimpan tegangan berbahaya."
+ },
+ {
+  id:"fan",name:"Rear Case Fan",emoji:"🌀",target:"t-fan",
+  title:"Pasang Kipas Belakang",
+  desc:"Kipas belakang umumnya digunakan untuk mengeluarkan udara panas dari dalam casing.",
+  func:"Fungsi: membantu aliran udara dan menjaga suhu sistem.",
+  tip:"Perhatikan tanda arah airflow pada kipas. Pastikan kipas terhubung ke konektor fan yang sesuai.",
+  warn:"Jangan sampai kabel menyentuh bilah kipas."
+ },
+ {
+  id:"fan2",name:"Front Case Fan",emoji:"🌬️",target:"t-fan2",
+  title:"Pasang Kipas Depan",
+  desc:"Kipas depan umumnya memasukkan udara segar ke dalam casing.",
+  func:"Fungsi: membantu menyediakan udara dingin bagi komponen.",
+  tip:"Atur airflow agar udara masuk dari depan dan keluar melalui belakang atau atas.",
+  warn:"Pastikan kipas tidak terhalang kabel atau komponen."
+ },
+ {
+  id:"cables",name:"Kabel Power",emoji:"🔌",target:"t-cables",
+  title:"Hubungkan Kabel Power",
+  desc:"Hubungkan kabel daya utama motherboard, daya processor, GPU, dan storage sesuai kebutuhan.",
+  func:"Fungsi: menyalurkan daya dari PSU ke perangkat keras.",
+  tip:"Kenali konektor ATX 24-pin, EPS CPU 4+4/8-pin, PCIe GPU, serta SATA power.",
+  warn:"Gunakan kabel modular bawaan PSU yang kompatibel. Jangan mencampur kabel modular dari PSU berbeda."
+ },
+ {
+  id:"front",name:"Front Panel",emoji:"🔘",target:"t-front",
+  title:"Hubungkan Front Panel",
+  desc:"Front panel berisi kabel tombol power, reset, lampu indikator, dan konektor panel depan.",
+  func:"Fungsi: menghubungkan tombol dan indikator casing dengan motherboard.",
+  tip:"Ikuti diagram F_PANEL pada manual motherboard untuk menentukan posisi Power SW, Reset SW, HDD LED, dan Power LED.",
+  warn:"Perhatikan polaritas kabel LED. Posisi pin tiap motherboard bisa berbeda."
+ },
+ {
+  id:"final",name:"Pemeriksaan",emoji:"🔍",target:null,
+  title:"Pemeriksaan Akhir",
+  desc:"Periksa kembali semua komponen dan sambungan sebelum melakukan pengujian awal komputer.",
+  func:"Fungsi: memastikan semua perangkat terpasang dan tersambung dengan benar.",
+  tip:"Periksa baut, kabel, konektor, kipas, dan pastikan tidak ada benda asing di dalam casing.",
+  warn:"Matikan dan cabut sumber listrik sebelum mengubah sambungan komponen."
+ },
+ {
+  id:"boot",name:"Boot Test",emoji:"⚡",target:null,
+  title:"Uji Nyalakan Komputer",
+  desc:"Tahap terakhir adalah simulasi pemeriksaan awal atau POST (Power-On Self-Test).",
+  func:"Fungsi: memeriksa apakah sistem dapat memulai proses booting.",
+  tip:"Jika semua pemeriksaan benar, sistem dapat melanjutkan ke proses BIOS/UEFI.",
+  warn:"Dalam praktik nyata, pastikan perakitan telah diperiksa sebelum menghubungkan listrik."
+ }
+];
+
+let current=0;
+let installed=[];
+let selected=null;
+let mistakes=0;
+
+const $=id=>document.getElementById(id);
+const visual=id=>$("v-"+id);
+
+function drawParts(){
+ $("parts").innerHTML="";
+ tasks.forEach((t,i)=>{
+  if(i>=13)return;
+  const el=document.createElement("div");
+  el.className="part"+(installed.includes(t.id)?" installed":"")+
+   (selected===t.id?" selected":"");
+  el.innerHTML='<span class="emoji">'+t.emoji+'</span>'+t.name+
+   (installed.includes(t.id)?" ✓":"");
+  el.draggable=!installed.includes(t.id);
+  el.onclick=()=>selectPart(t.id);
+  el.ondragstart=()=>{selected=t.id;drawParts()};
+  $("parts").appendChild(el);
+ });
+}
+
+function drawChecklist(){
+ $("checklist").innerHTML="";
+ tasks.forEach(t=>{
+  if(t.id==="final"||t.id==="boot")return;
+  const el=document.createElement("span");
+  el.className="check"+(installed.includes(t.id)?" done":"");
+  el.textContent=(installed.includes(t.id)?"✓ ":"○ ")+t.name;
+  $("checklist").appendChild(el);
+ });
+}
+
+function selectPart(id){
+ if(installed.includes(id))return;
+ selected=id;
+ drawParts();
+ $("message").textContent="Komponen dipilih: "+tasks.find(t=>t.id===id).name+
+ ". Sekarang klik area yang berkedip di casing.";
+}
+
+function showStep(){
+ const t=tasks[current];
+ $("stepNo").textContent="LANGKAH "+String(current+1).padStart(2,"0")+" / "+tasks.length;
+ $("stepTitle").textContent=t.title;
+ $("description").textContent=t.desc;
+ $("functionBox").textContent=t.func;
+ $("tip").textContent="💡 "+t.tip;
+ $("warning").textContent="⚠ "+t.warn;
+ $("prev").disabled=current===0;
+ $("next").disabled=!canAdvance();
+ $("next").textContent=current===tasks.length-1?"Selesai ✓":"Berikutnya →";
+ $("sceneStatus").textContent=current===tasks.length-1?"FINAL TEST":"LANGKAH "+(current+1);
+ document.querySelectorAll(".target").forEach(el=>el.classList.remove("active"));
+ if(t.target&&!installed.includes(t.id))$(t.target).classList.add("active");
+ drawParts();
+ drawChecklist();
+ updateProgress();
+}
+
+function canAdvance(){
+ if(current<13)return installed.includes(tasks[current].id);
+ if(current===13)return installed.length===13;
+ if(current===14)return installed.length===13;
+ return false;
+}
+
+function updateProgress(){
+ const pct=Math.round(Math.min(installed.length,13)/13*100);
+ $("bar").style.width=pct+"%";
+ $("percent").textContent=pct+"%";
+ $("count").textContent=installed.length+" / 13 komponen";
+ $("score").textContent="Skor: "+Math.max(0,100-mistakes*5);
+}
+
+function install(id){
+ const t=tasks[current];
+ if(current>=13){
+  $("message").textContent="Tahap ini menggunakan tombol Berikutnya untuk pemeriksaan akhir.";
+  return;
+ }
+ if(id!==t.id){
+  mistakes++;
+  updateProgress();
+  $("message").textContent="❌ Komponen belum tepat. Tahap ini membutuhkan "+t.name+
+   ". Baca kembali petunjuk pemasangan.";
+  return;
+ }
+ if(installed.includes(id))return;
+ if(selected!==id){
+  $("message").textContent="Pilih "+t.name+" dari daftar komponen terlebih dahulu.";
+  return;
+ }
+ installed.push(id);
+ const v=visual(id);
+ if(v){
+  v.classList.add("on","flash");
+  setTimeout(()=>v.classList.remove("flash"),900);
+ }
+ selected=null;
+ $("message").textContent="✅ "+t.name+" berhasil dipasang. Baca penjelasan lalu tekan Berikutnya.";
+ showStep();
+ if(installed.length===13){
+  $("message").textContent="🎉 Semua komponen berhasil dipasang. Lanjutkan ke pemeriksaan akhir dan boot test.";
+ }
+}
+
+tasks.forEach(t=>{
+ if(!t.target)return;
+ const target=$(t.target);
+ target.addEventListener("click",()=>install(t.id));
+ target.addEventListener("dragover",e=>e.preventDefault());
+ target.addEventListener("drop",e=>{
+  e.preventDefault();
+  if(selected)install(selected);
+ });
+});
+
+function next(){
+ if(!canAdvance())return;
+ if(current===13){
+  current=14;
+  $("message").textContent="Periksa kembali seluruh sambungan. Jika siap, tekan Selesai untuk menyelesaikan simulasi.";
+  showStep();
+  return;
+ }
+ if(current===14){
+  showResult();
+  return;
+ }
+ current++;
+ selected=null;
+ showStep();
+}
+
+function previous(){
+ if(current>0){
+  current--;
+  selected=null;
+  showStep();
+ }
+}
+
+function showResult(){
+ $("modal").classList.add("show");
+ $("resultText").innerHTML=
+  "Selamat! Kamu berhasil menyelesaikan 13 pemasangan komponen dan 2 tahap pemeriksaan.<br><br>"+
+  "Komponen terpasang: <b>"+installed.length+"</b><br>"+
+  "Kesalahan: <b>"+mistakes+"</b><br>"+
+  "Nilai simulasi: <b>"+Math.max(0,100-mistakes*5)+"/100</b><br><br>"+
+  "Kamu telah menyelesaikan simulasi perakitan komputer Matcha PC Assembly Lab.";
+ $("sceneStatus").textContent="BUILD COMPLETE ✓";
+}
+function closeModal(){
+ $("modal").classList.remove("show");
+}
+function resetSim(){
+ current=0;installed=[];selected=null;mistakes=0;
+ document.querySelectorAll(".component").forEach(el=>el.classList.remove("on","flash"));
+ $("message").textContent="Simulasi diulang. Mulailah dengan memasang motherboard.";
+ $("modal").classList.remove("show");
+ showStep();
+}
+showStep();
+</script>
+</body>
+</html>
