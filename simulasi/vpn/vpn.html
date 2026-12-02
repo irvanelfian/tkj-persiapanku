@@ -1,0 +1,1072 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPN Network Lab - TKJ PERSIAPAN</title>
+
+<style>
+:root{
+  --navy:#14233f;
+  --blue:#2878e8;
+  --cyan:#22c6d8;
+  --purple:#7652d5;
+  --green:#18a875;
+  --orange:#f2a43a;
+  --red:#e45d69;
+  --bg:#f2f5fa;
+  --card:#ffffff;
+  --ink:#26354c;
+  --muted:#728097;
+  --line:#e1e8f1;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.6;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1200px;margin:auto;padding:18px}
+header{
+  background:linear-gradient(120deg,#14233f,#244e88,#2878e8);
+  color:white;
+  padding:30px;
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 12px 35px #183b7025;
+}
+header:before,header:after{
+  content:"";
+  position:absolute;
+  border:1px solid #ffffff25;
+  border-radius:50%;
+  width:260px;height:260px;
+  right:-70px;top:-130px;
+}
+header:after{
+  width:180px;height:180px;
+  right:100px;top:100px;
+}
+.header-content{position:relative;z-index:1}
+.eyebrow{
+  display:inline-block;
+  background:#ffffff20;
+  border:1px solid #ffffff40;
+  border-radius:30px;
+  padding:5px 12px;
+  font-size:12px;
+  letter-spacing:1px;
+}
+header h1{font-size:clamp(27px,5vw,42px);margin:12px 0 5px}
+header p{max-width:650px;color:#e1ecff;margin:0}
+.student{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  background:white;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  margin:18px 0;
+}
+.field label{display:block;font-size:12px;font-weight:bold;color:var(--muted);margin-bottom:5px}
+.field input,.field select{
+  width:100%;padding:11px;border:1px solid var(--line);
+  border-radius:9px;background:#fbfcff;color:var(--ink);
+}
+.tabs{
+  display:flex;gap:8px;overflow-x:auto;
+  padding:5px 0 14px;scrollbar-width:thin;
+}
+.tab{
+  border:1px solid var(--line);background:white;
+  color:#53627a;padding:11px 16px;border-radius:10px;
+  white-space:nowrap;font-weight:bold;font-size:13px;
+}
+.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none;animation:appear .35s ease}
+.panel.active{display:block}
+@keyframes appear{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.section-title{margin:24px 0 14px}
+.section-title h2{margin:0;color:var(--navy);font-size:23px}
+.section-title p{margin:4px 0;color:var(--muted);font-size:14px}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:15px;padding:19px;margin-bottom:15px;
+  box-shadow:0 4px 14px #26354c08;
+}
+.card h3{margin:0 0 9px;color:var(--navy);font-size:17px}
+.card p{margin:7px 0}
+.grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.info-icon{
+  width:42px;height:42px;border-radius:12px;
+  display:grid;place-items:center;font-size:21px;
+  background:#eaf2ff;margin-bottom:10px;
+}
+.pill{
+  display:inline-block;background:#edf3ff;color:#2867bd;
+  padding:4px 9px;border-radius:30px;font-size:11px;font-weight:bold;
+}
+.muted{color:var(--muted);font-size:13px}
+.btn{
+  border:0;border-radius:9px;padding:11px 17px;
+  background:var(--blue);color:white;font-weight:bold;
+  transition:.2s;
+}
+.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.btn.secondary{background:#eaf1fb;color:#26518b}
+.btn.dark{background:var(--navy)}
+.btn.green{background:var(--green)}
+.btn.orange{background:var(--orange);color:#35250c}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.diagram{
+  width:100%;height:auto;display:block;
+  border-radius:13px;background:#f8fbff;
+  border:1px solid var(--line);
+}
+.diagram text{font-family:Arial,sans-serif}
+.packet{animation:packetMove 2.5s linear infinite}
+.packet2{animation:packetMove 2.5s linear infinite;animation-delay:1.2s}
+@keyframes packetMove{
+  0%{transform:translateX(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateX(300px);opacity:0}
+}
+.pulse{animation:pulse 1.8s infinite}
+@keyframes pulse{
+  0%,100%{opacity:1}
+  50%{opacity:.45}
+}
+.tunnel-line{
+  stroke-dasharray:10 8;
+  animation:dash 1.1s linear infinite;
+}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.lock{animation:lockGlow 2s infinite}
+@keyframes lockGlow{
+  0%,100%{filter:drop-shadow(0 0 0 #22c6d8)}
+  50%{filter:drop-shadow(0 0 9px #22c6d8)}
+}
+.steps{
+  display:flex;gap:8px;flex-wrap:wrap;margin:15px 0;
+}
+.step{
+  flex:1;min-width:100px;text-align:center;
+  border:1px solid var(--line);padding:12px 7px;
+  border-radius:10px;background:#fafcff;font-size:12px;
+}
+.step b{display:block;color:var(--blue);font-size:20px}
+.progress{
+  height:9px;background:#e8edf5;border-radius:20px;overflow:hidden;
+}
+.progress span{
+  display:block;width:0;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));
+  transition:width .5s;
+}
+.status{
+  background:#edf8f4;border-left:4px solid var(--green);
+  border-radius:8px;padding:12px;margin-top:12px;font-size:13px;
+}
+.status.warning{background:#fff7e9;border-color:var(--orange)}
+.status.error{background:#fff0f1;border-color:var(--red)}
+.choice{
+  display:block;width:100%;text-align:left;
+  padding:12px;margin:7px 0;border:1px solid var(--line);
+  border-radius:9px;background:#fbfcff;color:var(--ink);
+}
+.choice:hover{border-color:var(--blue);background:#f0f6ff}
+.choice.selected{border-color:var(--blue);background:#eaf2ff}
+.choice.correct{border-color:var(--green);background:#eaf8f1}
+.choice.wrong{border-color:var(--red);background:#fff0f1}
+.protocol{
+  border:1px solid var(--line);border-radius:12px;
+  padding:15px;background:#fff;cursor:pointer;
+  transition:.2s;
+}
+.protocol:hover{border-color:var(--blue);transform:translateY(-3px)}
+.protocol.active{border:2px solid var(--blue);background:#f1f6ff}
+.protocol h3{margin:0 0 5px}
+.protocol-detail{
+  background:#f3f7ff;border:1px solid #dce8fa;
+  padding:15px;border-radius:12px;margin-top:12px;
+}
+.config-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.config-grid label{
+  font-size:12px;color:var(--muted);font-weight:bold;
+}
+.config-grid input,.config-grid select{
+  width:100%;padding:11px;border:1px solid var(--line);
+  border-radius:8px;margin:5px 0 12px;background:white;color:var(--ink);
+}
+.terminal{
+  background:#101a2c;color:#b9f5d4;padding:16px;
+  border-radius:11px;font-family:Consolas,monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;
+  min-height:120px;
+}
+.quiz-question{padding:15px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.quiz-question h3{font-size:15px}
+footer{text-align:center;color:var(--muted);padding:24px 10px;font-size:12px}
+@media(max-width:700px){
+  .app{padding:11px}
+  header{padding:23px 19px}
+  .grid,.grid3,.student,.config-grid{grid-template-columns:1fr}
+  .card{padding:15px}
+  .section-title h2{font-size:20px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="header-content">
+    <span class="eyebrow">TKJ PERSIAPAN • NETWORK LAB</span>
+    <h1>VPN Network Lab</h1>
+    <p>Jelajahi teknologi Virtual Private Network melalui laboratorium jaringan interaktif. Pelajari bagaimana data dilindungi saat melintasi jaringan publik.</p>
+  </div>
+</header>
+
+<div class="student">
+  <div class="field">
+    <label>NAMA SISWA</label>
+    <input id="studentName" placeholder="Masukkan nama lengkap">
+  </div>
+  <div class="field">
+    <label>KELAS</label>
+    <select id="studentClass">
+      <option value="">Pilih kelas</option>
+      <option>X TKJ</option>
+      <option>XI TKJ</option>
+      <option>XII TKJ</option>
+    </select>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="intro">01 • Pengenalan</button>
+  <button class="tab" data-tab="tunnel">02 • Tunnel & Enkripsi</button>
+  <button class="tab" data-tab="type">03 • Jenis VPN</button>
+  <button class="tab" data-tab="protocol">04 • Protokol</button>
+  <button class="tab" data-tab="config">05 • Konfigurasi</button>
+  <button class="tab" data-tab="case">06 • Studi Kasus</button>
+  <button class="tab" data-tab="quiz">07 • Evaluasi</button>
+</nav>
+
+<!-- 01 PENGENALAN -->
+<section class="panel active" id="intro">
+  <div class="section-title">
+    <h2>01. Mengenal VPN</h2>
+    <p>Memahami pengertian, fungsi, dan manfaat VPN dalam jaringan WAN.</p>
+  </div>
+
+  <div class="card">
+    <span class="pill">KONSEP DASAR</span>
+    <h3>Apa itu VPN?</h3>
+    <p><b>VPN (Virtual Private Network)</b> adalah teknologi yang membangun koneksi jaringan privat melalui jaringan lain, seperti internet. VPN memungkinkan perangkat atau jaringan yang berjauhan berkomunikasi melalui jalur virtual yang dilindungi.</p>
+    <p>VPN umumnya menggunakan tunneling dan mekanisme keamanan seperti enkripsi serta autentikasi untuk menjaga komunikasi.</p>
+  </div>
+
+  <div class="grid grid3">
+    <div class="card">
+      <div class="info-icon">🔐</div>
+      <h3>Privasi Data</h3>
+      <p class="muted">Melindungi isi komunikasi agar tidak mudah dibaca pihak yang tidak berwenang.</p>
+    </div>
+    <div class="card">
+      <div class="info-icon">🌐</div>
+      <h3>Koneksi Jarak Jauh</h3>
+      <p class="muted">Menghubungkan pengguna atau kantor yang berada di lokasi berbeda.</p>
+    </div>
+    <div class="card">
+      <div class="info-icon">🛡️</div>
+      <h3>Kontrol Akses</h3>
+      <p class="muted">Membatasi akses berdasarkan identitas dan hak pengguna.</p>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Bagaimana VPN bekerja?</h2></div>
+  <div class="card">
+    <svg class="diagram" viewBox="0 0 760 310">
+      <defs>
+        <linearGradient id="cloudGrad" x1="0" x2="1">
+          <stop stop-color="#dceaff"/>
+          <stop offset="1" stop-color="#e9e1ff"/>
+        </linearGradient>
+      </defs>
+      <rect x="20" y="90" width="140" height="120" rx="14" fill="#eaf2ff" stroke="#2878e8" stroke-width="2"/>
+      <text x="90" y="125" text-anchor="middle" font-size="17" font-weight="bold" fill="#14233f">LAPTOP</text>
+      <text x="90" y="150" text-anchor="middle" font-size="12" fill="#52647e">Pengguna</text>
+      <text x="90" y="175" text-anchor="middle" font-size="12" fill="#52647e">Remote</text>
+      <rect x="285" y="70" width="190" height="160" rx="25" fill="url(#cloudGrad)" stroke="#7652d5" stroke-width="2"/>
+      <text x="380" y="125" text-anchor="middle" font-size="19" font-weight="bold" fill="#5940a7">INTERNET</text>
+      <text x="380" y="150" text-anchor="middle" font-size="12" fill="#5940a7">Jaringan Publik</text>
+      <path d="M170 150 H275 M485 150 H585" stroke="#2878e8" stroke-width="5" stroke-dasharray="9 7" class="tunnel-line"/>
+      <rect x="590" y="90" width="145" height="120" rx="14" fill="#eaf8f1" stroke="#18a875" stroke-width="2"/>
+      <text x="662" y="125" text-anchor="middle" font-size="17" font-weight="bold" fill="#08744f">SERVER</text>
+      <text x="662" y="150" text-anchor="middle" font-size="12" fill="#08744f">Jaringan Privat</text>
+      <text x="662" y="175" text-anchor="middle" font-size="12" fill="#08744f">Kantor</text>
+      <g class="lock">
+        <rect x="337" y="175" width="86" height="40" rx="9" fill="#7652d5"/>
+        <path d="M360 175 v-12 a20 20 0 0 1 40 0 v12" fill="none" stroke="#7652d5" stroke-width="7"/>
+        <text x="380" y="201" text-anchor="middle" fill="white" font-size="12" font-weight="bold">VPN</text>
+      </g>
+      <circle cx="195" cy="150" r="7" fill="#22c6d8" class="pulse"/>
+      <circle cx="550" cy="150" r="7" fill="#22c6d8" class="pulse"/>
+      <text x="380" y="275" text-anchor="middle" font-size="13" fill="#52647e">Jalur komunikasi virtual yang dilindungi</text>
+    </svg>
+    <p class="muted">Ilustrasi konsep VPN: perangkat pengguna membangun koneksi terlindungi menuju jaringan privat melalui internet.</p>
+  </div>
+
+  <div class="card">
+    <h3>Fungsi VPN dalam WAN</h3>
+    <ul>
+      <li>Menghubungkan kantor pusat dengan kantor cabang.</li>
+      <li>Memberikan akses jarak jauh kepada pengguna yang berwenang.</li>
+      <li>Melindungi komunikasi melalui jaringan publik.</li>
+      <li>Membantu membangun jaringan virtual antar lokasi.</li>
+      <li>Mendukung pengelolaan akses jaringan secara terpusat.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 02 TUNNELING -->
+<section class="panel" id="tunnel">
+  <div class="section-title">
+    <h2>02. Simulasi Tunneling & Enkripsi</h2>
+    <p>Lihat bagaimana data melewati tunnel VPN dan bagaimana enkripsi melindungi isinya.</p>
+  </div>
+
+  <div class="card">
+    <h3>Laboratorium perjalanan data</h3>
+    <p>Tekan tombol untuk menjalankan animasi perjalanan paket data.</p>
+    <svg class="diagram" id="tunnelDiagram" viewBox="0 0 760 330">
+      <rect x="15" y="105" width="130" height="100" rx="13" fill="#eaf2ff" stroke="#2878e8" stroke-width="2"/>
+      <text x="80" y="143" text-anchor="middle" font-size="16" font-weight="bold" fill="#14233f">CLIENT</text>
+      <text x="80" y="166" text-anchor="middle" font-size="12" fill="#52647e">Laptop</text>
+      <text x="80" y="185" text-anchor="middle" font-size="11" fill="#52647e">192.168.1.10</text>
+
+      <rect x="250" y="65" width="270" height="180" rx="28" fill="#f1edff" stroke="#7652d5" stroke-width="2" stroke-dasharray="8 5"/>
+      <text x="385" y="96" text-anchor="middle" font-size="17" font-weight="bold" fill="#5940a7">VPN TUNNEL</text>
+      <text x="385" y="116" text-anchor="middle" font-size="11" fill="#5940a7">Internet / Jaringan Publik</text>
+      <path d="M145 155 H615" stroke="#7652d5" stroke-width="4" stroke-dasharray="10 8" class="tunnel-line"/>
+      <rect x="315" y="137" width="140" height="45" rx="9" fill="#7652d5"/>
+      <text x="385" y="165" text-anchor="middle" fill="white" font-size="13" font-weight="bold">ENCRYPTED DATA</text>
+
+      <rect x="615" y="105" width="130" height="100" rx="13" fill="#eaf8f1" stroke="#18a875" stroke-width="2"/>
+      <text x="680" y="143" text-anchor="middle" font-size="16" font-weight="bold" fill="#08744f">VPN SERVER</text>
+      <text x="680" y="166" text-anchor="middle" font-size="12" fill="#08744f">Gateway</text>
+      <text x="680" y="185" text-anchor="middle" font-size="11" fill="#08744f">10.10.10.1</text>
+
+      <g id="movingPacket">
+        <circle cx="145" cy="155" r="12" fill="#22c6d8" stroke="white" stroke-width="3"/>
+        <text x="145" y="159" text-anchor="middle" fill="#14233f" font-size="10">●</text>
+      </g>
+      <text x="380" y="290" text-anchor="middle" font-size="13" fill="#52647e" id="tunnelStatus">Menunggu simulasi...</text>
+    </svg>
+    <div class="progress"><span id="tunnelProgress"></span></div>
+    <div class="actions">
+      <button class="btn" id="startTunnel">▶ Mulai Simulasi</button>
+      <button class="btn secondary" id="resetTunnel">↻ Ulangi</button>
+    </div>
+    <div class="status" id="tunnelInfo">Paket data siap dikirim. Tekan Mulai Simulasi.</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="info-icon">📦</div>
+      <h3>1. Tunneling</h3>
+      <p>Tunneling adalah proses membungkus paket data agar dapat melewati jaringan perantara melalui jalur virtual.</p>
+      <p class="muted">Analogi: data seperti surat yang dimasukkan ke dalam amplop khusus untuk dikirim melalui jalur tertentu.</p>
+    </div>
+    <div class="card">
+      <div class="info-icon">🔐</div>
+      <h3>2. Enkripsi</h3>
+      <p>Enkripsi mengubah data asli menjadi bentuk tersandi sehingga tidak mudah dipahami tanpa kunci yang sesuai.</p>
+      <p class="muted">Analogi: isi surat diubah menjadi tulisan rahasia yang hanya dapat dibaca pihak yang memiliki kunci.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Simulasi Enkripsi Sederhana</h3>
+    <p>Masukkan pesan, kemudian lihat contoh perubahan bentuk pesan ketika dienkripsi.</p>
+    <div class="field">
+      <label>PESAN ASLI</label>
+      <input id="plainText" value="DATA JARINGAN SEKOLAH" maxlength="50">
+    </div>
+    <div class="actions">
+      <button class="btn" id="encryptBtn">🔒 Enkripsi</button>
+      <button class="btn green" id="decryptBtn">🔓 Dekripsi</button>
+    </div>
+    <div class="grid">
+      <div class="soft">
+        <b>Pesan asli</b>
+        <p id="plainOutput">DATA JARINGAN SEKOLAH</p>
+      </div>
+      <div class="soft">
+        <b>Contoh pesan tersandi</b>
+        <p id="cipherOutput">Belum dienkripsi</p>
+      </div>
+    </div>
+    <div class="status warning">Catatan: ini hanya demonstrasi visual menggunakan Base64, bukan enkripsi keamanan VPN yang sesungguhnya. Base64 dapat dibalik tanpa kunci rahasia.</div>
+  </div>
+
+  <div class="card">
+    <h3>3. Autentikasi</h3>
+    <p>Autentikasi merupakan proses memeriksa identitas pengguna atau perangkat sebelum akses diberikan.</p>
+    <div class="steps">
+      <div class="step"><b>01</b>Identitas</div>
+      <div class="step"><b>02</b>Pemeriksaan</div>
+      <div class="step"><b>03</b>Persetujuan</div>
+      <div class="step"><b>04</b>Koneksi</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 JENIS VPN -->
+<section class="panel" id="type">
+  <div class="section-title">
+    <h2>03. Jenis-Jenis VPN</h2>
+    <p>Bandingkan Remote Access VPN dan Site-to-Site VPN.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <span class="pill">JENIS 01</span>
+      <h3>Remote Access VPN</h3>
+      <p>Menghubungkan satu perangkat pengguna ke jaringan privat dari lokasi yang berbeda.</p>
+      <svg class="diagram" viewBox="0 0 340 205">
+        <rect x="12" y="65" width="80" height="65" rx="9" fill="#eaf2ff" stroke="#2878e8" stroke-width="2"/>
+        <text x="52" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#14233f">Laptop</text>
+        <text x="52" y="109" text-anchor="middle" font-size="10" fill="#52647e">Pengguna</text>
+        <path d="M92 97 H245" stroke="#7652d5" stroke-width="4" stroke-dasharray="7 5" class="tunnel-line"/>
+        <ellipse cx="166" cy="97" rx="42" ry="30" fill="#eee9ff" stroke="#7652d5"/>
+        <text x="166" y="101" text-anchor="middle" font-size="11" font-weight="bold" fill="#5940a7">VPN</text>
+        <rect x="245" y="65" width="83" height="65" rx="9" fill="#eaf8f1" stroke="#18a875" stroke-width="2"/>
+        <text x="286" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#08744f">Server</text>
+        <text x="286" y="109" text-anchor="middle" font-size="10" fill="#08744f">Kantor</text>
+        <text x="170" y="175" text-anchor="middle" font-size="11" fill="#52647e">Satu perangkat menuju jaringan privat</text>
+      </svg>
+      <ul>
+        <li>Digunakan oleh karyawan atau administrator.</li>
+        <li>Mengakses jaringan kantor dari luar.</li>
+        <li>Memerlukan autentikasi pengguna/perangkat.</li>
+      </ul>
+      <button class="btn secondary" onclick="showType('remote')">Pelajari lebih lanjut</button>
+    </div>
+
+    <div class="card">
+      <span class="pill">JENIS 02</span>
+      <h3>Site-to-Site VPN</h3>
+      <p>Menghubungkan dua atau lebih jaringan lokal yang berada di lokasi berbeda.</p>
+      <svg class="diagram" viewBox="0 0 340 205">
+        <rect x="10" y="65" width="90" height="65" rx="9" fill="#eaf2ff" stroke="#2878e8" stroke-width="2"/>
+        <text x="55" y="91" text-anchor="middle" font-size="12" font-weight="bold" fill="#14233f">LAN Pusat</text>
+        <text x="55" y="108" text-anchor="middle" font-size="10" fill="#52647e">Router A</text>
+        <path d="M100 97 H240" stroke="#7652d5" stroke-width="4" stroke-dasharray="7 5" class="tunnel-line"/>
+        <ellipse cx="170" cy="97" rx="43" ry="30" fill="#eee9ff" stroke="#7652d5"/>
+        <text x="170" y="101" text-anchor="middle" font-size="11" font-weight="bold" fill="#5940a7">VPN</text>
+        <rect x="240" y="65" width="90" height="65" rx="9" fill="#eaf8f1" stroke="#18a875" stroke-width="2"/>
+        <text x="285" y="91" text-anchor="middle" font-size="12" font-weight="bold" fill="#08744f">LAN Cabang</text>
+        <text x="285" y="108" text-anchor="middle" font-size="10" fill="#08744f">Router B</text>
+        <text x="170" y="175" text-anchor="middle" font-size="11" fill="#52647e">Jaringan ke jaringan</text>
+      </svg>
+      <ul>
+        <li>Menghubungkan kantor pusat dan cabang.</li>
+        <li>Gateway VPN berada di sisi jaringan.</li>
+        <li>Pengguna LAN dapat berkomunikasi sesuai aturan akses.</li>
+      </ul>
+      <button class="btn secondary" onclick="showType('site')">Pelajari lebih lanjut</button>
+    </div>
+  </div>
+
+  <div class="protocol-detail" id="typeDetail">
+    <b>Pilih salah satu jenis VPN untuk melihat penjelasannya.</b>
+  </div>
+
+  <div class="card">
+    <h3>Perbedaan utama</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <tr style="background:#edf3ff"><th style="padding:10px;text-align:left">Aspek</th><th style="padding:10px;text-align:left">Remote Access</th><th style="padding:10px;text-align:left">Site-to-Site</th></tr>
+      <tr><td style="padding:10px;border-bottom:1px solid #e1e8f1">Penghubung</td><td style="padding:10px;border-bottom:1px solid #e1e8f1">Perangkat ke jaringan</td><td style="padding:10px;border-bottom:1px solid #e1e8f1">Jaringan ke jaringan</td></tr>
+      <tr><td style="padding:10px;border-bottom:1px solid #e1e8f1">Contoh</td><td style="padding:10px;border-bottom:1px solid #e1e8f1">Laptop karyawan</td><td style="padding:10px;border-bottom:1px solid #e1e8f1">Kantor pusat dan cabang</td></tr>
+      <tr><td style="padding:10px">Titik VPN</td><td style="padding:10px">Client dan gateway</td><td style="padding:10px">Gateway antar jaringan</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 04 PROTOKOL -->
+<section class="panel" id="protocol">
+  <div class="section-title">
+    <h2>04. Mengenal Protokol VPN</h2>
+    <p>Setiap protokol memiliki karakteristik, cara kerja, dan kebutuhan penggunaan yang berbeda.</p>
+  </div>
+
+  <div class="grid grid3" id="protocolCards">
+    <div class="protocol active" data-protocol="ipsec">
+      <div class="info-icon">🔐</div>
+      <h3>IPsec</h3>
+      <p class="muted">Keamanan komunikasi pada lapisan IP.</p>
+    </div>
+    <div class="protocol" data-protocol="openvpn">
+      <div class="info-icon">🌐</div>
+      <h3>OpenVPN</h3>
+      <p class="muted">VPN fleksibel berbasis TLS.</p>
+    </div>
+    <div class="protocol" data-protocol="wireguard">
+      <div class="info-icon">⚡</div>
+      <h3>WireGuard</h3>
+      <p class="muted">Protokol modern dengan desain ringkas.</p>
+    </div>
+    <div class="protocol" data-protocol="sstp">
+      <div class="info-icon">🖥️</div>
+      <h3>SSTP</h3>
+      <p class="muted">VPN berbasis TLS melalui HTTPS.</p>
+    </div>
+    <div class="protocol" data-protocol="l2tp">
+      <div class="info-icon">🔗</div>
+      <h3>L2TP</h3>
+      <p class="muted">Protokol tunneling, umumnya dipasangkan dengan IPsec.</p>
+    </div>
+    <div class="protocol" data-protocol="pptp">
+      <div class="info-icon">⚠️</div>
+      <h3>PPTP</h3>
+      <p class="muted">Protokol lama dengan keamanan lemah.</p>
+    </div>
+  </div>
+
+  <div class="protocol-detail" id="protocolDetail">
+    <h3>IPsec</h3>
+    <p>IPsec adalah kumpulan protokol yang memberikan perlindungan komunikasi pada lapisan IP. Banyak digunakan untuk membangun Site-to-Site VPN.</p>
+    <p><b>Penggunaan:</b> Menghubungkan jaringan kantor pusat dengan kantor cabang.</p>
+  </div>
+
+  <div class="status warning">
+    Catatan keamanan: PPTP merupakan teknologi lama dan tidak direkomendasikan untuk penerapan baru. L2TP sendiri tidak menyediakan enkripsi; biasanya dipadukan dengan IPsec.
+  </div>
+</section>
+
+<!-- 05 KONFIGURASI -->
+<section class="panel" id="config">
+  <div class="section-title">
+    <h2>05. Laboratorium Konfigurasi VPN</h2>
+    <p>Simulasikan rancangan sederhana koneksi Site-to-Site VPN antara dua kantor.</p>
+  </div>
+
+  <div class="card">
+    <span class="pill">SIMULATOR EDUKASI</span>
+    <h3>Topologi jaringan</h3>
+    <svg class="diagram" viewBox="0 0 720 275">
+      <rect x="25" y="70" width="190" height="145" rx="13" fill="#eaf2ff" stroke="#2878e8" stroke-width="2"/>
+      <text x="120" y="100" text-anchor="middle" fill="#14233f" font-size="16" font-weight="bold">KANTOR PUSAT</text>
+      <rect x="60" y="120" width="120" height="60" rx="9" fill="#fff" stroke="#2878e8"/>
+      <text x="120" y="145" text-anchor="middle" fill="#14233f" font-size="13">Router A</text>
+      <text x="120" y="163" text-anchor="middle" fill="#52647e" font-size="11">192.168.10.1</text>
+
+      <rect x="505" y="70" width="190" height="145" rx="13" fill="#eaf8f1" stroke="#18a875" stroke-width="2"/>
+      <text x="600" y="100" text-anchor="middle" fill="#08744f" font-size="16" font-weight="bold">KANTOR CABANG</text>
+      <rect x="540" y="120" width="120" height="60" rx="9" fill="#fff" stroke="#18a875"/>
+      <text x="600" y="145" text-anchor="middle" fill="#08744f" font-size="13">Router B</text>
+      <text x="600" y="163" text-anchor="middle" fill="#52647e" font-size="11">192.168.20.1</text>
+
+      <path d="M215 150 H505" stroke="#7652d5" stroke-width="5" stroke-dasharray="10 7" class="tunnel-line"/>
+      <rect x="300" y="120" width="120" height="60" rx="12" fill="#7652d5"/>
+      <text x="360" y="145" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">VPN TUNNEL</text>
+      <text x="360" y="162" text-anchor="middle" fill="#fff" font-size="11">IPsec</text>
+      <text x="360" y="240" text-anchor="middle" fill="#52647e" font-size="12">Internet sebagai jaringan perantara</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>Masukkan parameter simulasi</h3>
+    <div class="config-grid">
+      <div>
+        <label>LAN KANTOR PUSAT</label>
+        <input id="lanA" value="192.168.10.0/24">
+      </div>
+      <div>
+        <label>LAN KANTOR CABANG</label>
+        <input id="lanB" value="192.168.20.0/24">
+      </div>
+      <div>
+        <label>IP WAN ROUTER A</label>
+        <input id="wanA" value="203.0.113.10">
+      </div>
+      <div>
+        <label>IP WAN ROUTER B</label>
+        <input id="wanB" value="198.51.100.20">
+      </div>
+      <div>
+        <label>PROTOKOL VPN</label>
+        <select id="vpnProtocol">
+          <option value="IPsec">IPsec</option>
+          <option value="OpenVPN">OpenVPN</option>
+          <option value="WireGuard">WireGuard</option>
+        </select>
+      </div>
+      <div>
+        <label>STATUS AUTENTIKASI</label>
+        <select id="authStatus">
+          <option value="yes">Sudah dikonfigurasi</option>
+          <option value="no">Belum dikonfigurasi</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="checkConfig">⚙ Periksa Konfigurasi</button>
+    <button class="btn secondary" id="resetConfig">↻ Reset</button>
+    <div class="terminal" id="configOutput">VPN LAB v1.0
+Menunggu pemeriksaan konfigurasi...
+Tekan tombol Periksa Konfigurasi.</div>
+    <div class="status" id="configStatus">Lengkapi parameter untuk menjalankan simulasi.</div>
+  </div>
+
+  <div class="card">
+    <h3>Urutan proses membangun VPN</h3>
+    <div class="steps">
+      <div class="step"><b>01</b>Identifikasi peer</div>
+      <div class="step"><b>02</b>Negosiasi keamanan</div>
+      <div class="step"><b>03</b>Autentikasi</div>
+      <div class="step"><b>04</b>Bangun tunnel</div>
+      <div class="step"><b>05</b>Uji komunikasi</div>
+    </div>
+    <p class="muted">Ini merupakan gambaran konseptual. Detail konfigurasi dan urutan negosiasi bergantung pada protokol serta perangkat yang digunakan.</p>
+  </div>
+</section>
+
+<!-- 06 STUDI KASUS -->
+<section class="panel" id="case">
+  <div class="section-title">
+    <h2>06. Analisis Manfaat VPN dalam WAN</h2>
+    <p>Gunakan konsep yang sudah dipelajari untuk menyelesaikan masalah jaringan.</p>
+  </div>
+
+  <div class="card">
+    <span class="pill">STUDI KASUS</span>
+    <h3>Sekolah dengan dua lokasi</h3>
+    <p>SMK Persiapan memiliki kantor pusat dan laboratorium praktik di lokasi berbeda. Kedua lokasi perlu mengakses server administrasi yang sama.</p>
+    <div class="grid">
+      <div class="soft">
+        <b>Kantor Pusat</b>
+        <p>Jaringan: 192.168.10.0/24</p>
+        <p>Memiliki server administrasi.</p>
+      </div>
+      <div class="soft">
+        <b>Laboratorium Cabang</b>
+        <p>Jaringan: 192.168.20.0/24</p>
+        <p>Memiliki komputer siswa dan guru.</p>
+      </div>
+    </div>
+    <p><b>Masalah:</b> Kedua jaringan harus berkomunikasi dengan aman melalui internet.</p>
+    <p><b>Pertanyaan:</b> Jenis VPN apa yang paling sesuai?</p>
+    <button class="btn" onclick="document.getElementById('caseAnswer').style.display='block'">Lihat Analisis</button>
+    <div class="status" id="caseAnswer" style="display:none">
+      <b>Jawaban: Site-to-Site VPN.</b>
+      <p>Karena yang dihubungkan adalah dua jaringan lokal di lokasi berbeda. Router atau gateway pada kedua lokasi dapat membangun tunnel VPN melalui internet.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Manfaat VPN dalam jaringan WAN</h3>
+    <div class="grid">
+      <div class="soft"><b>Efisiensi biaya</b><p class="muted">Dapat memanfaatkan internet publik sebagai media penghubung, tanpa harus selalu menyewa jalur privat khusus.</p></div>
+      <div class="soft"><b>Keamanan komunikasi</b><p class="muted">Membantu melindungi data melalui enkripsi dan autentikasi.</p></div>
+      <div class="soft"><b>Fleksibilitas lokasi</b><p class="muted">Memungkinkan komunikasi antar kantor yang berjauhan.</p></div>
+      <div class="soft"><b>Akses terkontrol</b><p class="muted">Akses dapat dibatasi berdasarkan pengguna, perangkat, dan kebijakan jaringan.</p></div>
+    </div>
+    <div class="status warning">VPN bukan jaminan keamanan mutlak. Perangkat harus diperbarui, autentikasi harus kuat, dan hak akses perlu dibatasi. VPN juga tidak otomatis membuat koneksi internet lebih cepat.</div>
+  </div>
+</section>
+
+<!-- 07 EVALUASI -->
+<section class="panel" id="quiz">
+  <div class="section-title">
+    <h2>07. Evaluasi Pemahaman</h2>
+    <p>Jawab 10 pertanyaan berikut untuk mengukur pemahamanmu tentang VPN.</p>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div class="soft"><b>Peserta</b><p id="quizStudent">Belum diisi</p></div>
+      <div class="soft"><b>Jumlah Soal</b><p>10 Pertanyaan</p></div>
+    </div>
+    <div id="quizQuestions"></div>
+    <button class="btn green" id="submitQuiz">Periksa Jawaban</button>
+    <button class="btn secondary" id="resetQuiz">Ulangi Kuis</button>
+    <div id="quizResult" class="status" style="display:none"></div>
+  </div>
+</section>
+
+<footer>
+  <b>TKJ PERSIAPAN</b><br>
+  Media Pembelajaran Interaktif • VPN Network Lab<br>
+  Belajar Jaringan, Membangun Masa Depan Digital.
+</footer>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+/* NAVIGASI */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='quiz'){
+      $('quizStudent').textContent=$('studentName').value||'Belum diisi';
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* TUNNEL ANIMATION */
+let tunnelTimer=null;
+let tunnelStep=0;
+const tunnelMessages=[
+  'Tahap 1: Client menyiapkan paket data untuk dikirim.',
+  'Tahap 2: Client melakukan proses autentikasi ke VPN gateway.',
+  'Tahap 3: Data dilindungi melalui proses enkripsi.',
+  'Tahap 4: Paket berjalan melalui VPN tunnel.',
+  'Tahap 5: VPN server menerima dan memproses paket.',
+  'Tahap 6: Data didekripsi pada sisi penerima yang berwenang.',
+  'Selesai! Simulasi komunikasi melalui VPN berhasil.'
+];
+
+function resetTunnel(){
+  clearInterval(tunnelTimer);
+  tunnelTimer=null;
+  tunnelStep=0;
+  $('tunnelProgress').style.width='0%';
+  $('tunnelStatus').textContent='Menunggu simulasi...';
+  $('tunnelInfo').textContent='Paket data siap dikirim. Tekan Mulai Simulasi.';
+  $('movingPacket').setAttribute('transform','translate(0 0)');
+  $('startTunnel').disabled=false;
+}
+$('resetTunnel').addEventListener('click',resetTunnel);
+
+$('startTunnel').addEventListener('click',()=>{
+  if(tunnelTimer)return;
+  tunnelStep=0;
+  $('startTunnel').disabled=true;
+  $('tunnelInfo').textContent=tunnelMessages[0];
+
+  tunnelTimer=setInterval(()=>{
+    tunnelStep++;
+    $('tunnelProgress').style.width=(tunnelStep/6*100)+'%';
+    $('tunnelStatus').textContent=tunnelMessages[Math.min(tunnelStep,6)];
+    $('tunnelInfo').textContent=tunnelMessages[Math.min(tunnelStep,6)];
+    $('movingPacket').setAttribute('transform','translate('+(tunnelStep*75)+' 0)');
+
+    if(tunnelStep>=6){
+      clearInterval(tunnelTimer);
+      tunnelTimer=null;
+      $('startTunnel').disabled=false;
+    }
+  },1100);
+});
+
+/* ENKRIPSI DEMO */
+let encrypted='';
+$('encryptBtn').addEventListener('click',()=>{
+  const msg=$('plainText').value;
+  $('plainOutput').textContent=msg;
+  encrypted=btoa(unescape(encodeURIComponent(msg)));
+  $('cipherOutput').textContent=encrypted;
+});
+$('decryptBtn').addEventListener('click',()=>{
+  if(!encrypted){
+    $('cipherOutput').textContent='Enkripsi pesan terlebih dahulu.';
+    return;
+  }
+  $('plainOutput').textContent=decodeURIComponent(escape(atob(encrypted)));
+});
+
+/* JENIS VPN */
+window.showType=function(type){
+  const box=$('typeDetail');
+  if(type==='remote'){
+    box.innerHTML='<h3>Remote Access VPN</h3><p>Digunakan ketika satu pengguna mengakses jaringan privat dari luar lokasi. Contohnya administrator mengakses jaringan kantor melalui laptop dari rumah. Sistem dapat menggunakan aplikasi VPN client dan gateway VPN.</p>';
+  }else{
+    box.innerHTML='<h3>Site-to-Site VPN</h3><p>Digunakan untuk menghubungkan dua jaringan atau lebih. Contohnya jaringan kantor pusat dan kantor cabang saling terhubung melalui tunnel VPN yang dibuat antar gateway.</p>';
+  }
+};
+
+/* PROTOKOL VPN */
+const protocols={
+  ipsec:{
+    title:'IPsec',
+    body:'IPsec adalah kumpulan protokol untuk mengamankan komunikasi IP. Menyediakan autentikasi, integritas, dan enkripsi sesuai konfigurasi. Umum digunakan pada Site-to-Site VPN.',
+    use:'Menghubungkan jaringan kantor pusat dan cabang.'
+  },
+  openvpn:{
+    title:'OpenVPN',
+    body:'OpenVPN merupakan solusi VPN berbasis teknologi TLS. Dikenal fleksibel dan dapat berjalan pada berbagai sistem operasi.',
+    use:'Remote Access VPN maupun Site-to-Site VPN.'
+  },
+  wireguard:{
+    title:'WireGuard',
+    body:'WireGuard merupakan protokol VPN modern dengan basis kode relatif ringkas dan penggunaan kriptografi modern.',
+    use:'Koneksi VPN modern untuk perangkat dan jaringan.'
+  },
+  sstp:{
+    title:'SSTP',
+    body:'Secure Socket Tunneling Protocol menggunakan TLS untuk membangun tunnel VPN melalui koneksi HTTPS.',
+    use:'Lingkungan yang mendukung layanan SSTP.'
+  },
+  l2tp:{
+    title:'L2TP',
+    body:'Layer 2 Tunneling Protocol menyediakan mekanisme tunneling, tetapi tidak menyediakan enkripsi sendiri. Biasanya dipadukan dengan IPsec.',
+    use:'Koneksi L2TP/IPsec pada perangkat yang mendukungnya.'
+  },
+  pptp:{
+    title:'PPTP',
+    body:'Point-to-Point Tunneling Protocol merupakan protokol VPN lama. Mekanisme keamanannya sudah tidak memadai untuk penggunaan modern.',
+    use:'Materi sejarah dan pengenalan teknologi lama; tidak direkomendasikan untuk penerapan baru.'
+  }
+};
+
+document.querySelectorAll('.protocol').forEach(card=>{
+  card.addEventListener('click',()=>{
+    document.querySelectorAll('.protocol').forEach(x=>x.classList.remove('active'));
+    card.classList.add('active');
+    const p=protocols[card.dataset.protocol];
+    $('protocolDetail').innerHTML=
+      '<h3>'+p.title+'</h3><p>'+p.body+'</p><p><b>Contoh penggunaan:</b> '+p.use+'</p>';
+  });
+});
+
+/* VALIDASI KONFIGURASI */
+function validIPv4(ip){
+  const parts=ip.split('.');
+  return parts.length===4 && parts.every(p=>{
+    return /^\d{1,3}$/.test(p)&&Number(p)>=0&&Number(p)<=255;
+  });
+}
+function validNetwork(value){
+  const parts=value.split('/');
+  if(parts.length!==2||!validIPv4(parts[0]))return false;
+  const prefix=Number(parts[1]);
+  return Number.isInteger(prefix)&&prefix>=0&&prefix<=32;
+}
+$('checkConfig').addEventListener('click',()=>{
+  const lanA=$('lanA').value.trim();
+  const lanB=$('lanB').value.trim();
+  const wanA=$('wanA').value.trim();
+  const wanB=$('wanB').value.trim();
+  const protocol=$('vpnProtocol').value;
+  const auth=$('authStatus').value;
+
+  let log='VPN NETWORK LAB - HASIL PEMERIKSAAN\n';
+  log+='-----------------------------------\n';
+  log+='LAN PUSAT : '+lanA+'\n';
+  log+='LAN CABANG: '+lanB+'\n';
+  log+='WAN ROUTER A: '+wanA+'\n';
+  log+='WAN ROUTER B: '+wanB+'\n';
+  log+='PROTOKOL: '+protocol+'\n\n';
+
+  const errors=[];
+  if(!validNetwork(lanA))errors.push('Format jaringan LAN pusat tidak valid.');
+  if(!validNetwork(lanB))errors.push('Format jaringan LAN cabang tidak valid.');
+  if(!validIPv4(wanA))errors.push('Alamat WAN router A tidak valid.');
+  if(!validIPv4(wanB))errors.push('Alamat WAN router B tidak valid.');
+  if(lanA===lanB)errors.push('Jaringan LAN pusat dan cabang tidak boleh sama.');
+
+  if(auth!=='yes')errors.push('Autentikasi belum disiapkan.');
+
+  if(errors.length){
+    log+='STATUS: PEMERIKSAAN BELUM LULUS\n';
+    errors.forEach((e,i)=>log+=(i+1)+'. '+e+'\n');
+    $('configStatus').className='status error';
+    $('configStatus').textContent='Masih terdapat parameter yang perlu diperbaiki.';
+  }else{
+    log+='STATUS: PARAMETER DASAR VALID\n';
+    log+='Pemeriksaan format alamat berhasil.\n';
+    log+='Autentikasi: disiapkan.\n';
+    log+='Protokol: '+protocol+'.\n';
+    log+='Langkah berikutnya: konfigurasi peer, kebijakan keamanan, routing, dan pengujian koneksi pada perangkat sebenarnya.\n';
+    $('configStatus').className='status';
+    $('configStatus').textContent='Parameter dasar valid. Simulasi ini belum membangun tunnel VPN nyata.';
+  }
+
+  $('configOutput').textContent=log;
+});
+
+$('resetConfig').addEventListener('click',()=>{
+  $('lanA').value='192.168.10.0/24';
+  $('lanB').value='192.168.20.0/24';
+  $('wanA').value='203.0.113.10';
+  $('wanB').value='198.51.100.20';
+  $('vpnProtocol').value='IPsec';
+  $('authStatus').value='yes';
+  $('configOutput').textContent='VPN LAB v1.0\nMenunggu pemeriksaan konfigurasi...';
+  $('configStatus').textContent='Lengkapi parameter untuk menjalankan simulasi.';
+  $('configStatus').className='status';
+});
+
+/* KUIS */
+const questions=[
+  {
+    q:'Apa kepanjangan VPN?',
+    a:['Virtual Private Network','Visual Protocol Network','Variable Public Network','Virtual Personal Node'],
+    c:0
+  },
+  {
+    q:'Apa fungsi utama VPN?',
+    a:['Memperbesar ukuran file','Membangun koneksi virtual yang dilindungi','Menghapus alamat IP','Mengganti fungsi router'],
+    c:1
+  },
+  {
+    q:'Apa yang dimaksud tunneling?',
+    a:['Menghapus paket data','Membungkus paket agar melewati jaringan perantara','Mematikan koneksi internet','Mengganti perangkat jaringan'],
+    c:1
+  },
+  {
+    q:'Proses mengubah data asli menjadi bentuk tersandi disebut...',
+    a:['Routing','Switching','Enkripsi','Addressing'],
+    c:2
+  },
+  {
+    q:'Jenis VPN yang menghubungkan perangkat pengguna ke jaringan kantor disebut...',
+    a:['Site-to-Site VPN','Remote Access VPN','LAN VPN','Public VPN'],
+    c:1
+  },
+  {
+    q:'VPN yang menghubungkan kantor pusat dan kantor cabang disebut...',
+    a:['Remote Access VPN','Site-to-Site VPN','Personal VPN','Local VPN'],
+    c:1
+  },
+  {
+    q:'Protokol yang banyak digunakan untuk Site-to-Site VPN adalah...',
+    a:['IPsec','HTTP','FTP','SMTP'],
+    c:0
+  },
+  {
+    q:'Protokol VPN lama yang tidak direkomendasikan untuk penerapan baru adalah...',
+    a:['WireGuard','OpenVPN','PPTP','IPsec'],
+    c:2
+  },
+  {
+    q:'Apa fungsi autentikasi dalam VPN?',
+    a:['Memeriksa identitas pengguna atau perangkat','Menghapus data','Mengganti bandwidth','Mengatur ukuran monitor'],
+    c:0
+  },
+  {
+    q:'Mengapa VPN bermanfaat dalam jaringan WAN?',
+    a:['Menghubungkan jaringan berjauhan dengan komunikasi terlindungi','Membuat internet selalu lebih cepat','Menghilangkan kebutuhan router','Menghapus seluruh ancaman jaringan'],
+    c:0
+  }
+];
+
+let selectedAnswers={};
+let graded=false;
+
+function renderQuiz(){
+  selectedAnswers={};
+  graded=false;
+  $('quizResult').style.display='none';
+  $('quizQuestions').innerHTML='';
+
+  questions.forEach((q,i)=>{
+    const box=document.createElement('div');
+    box.className='quiz-question';
+
+    const title=document.createElement('h3');
+    title.textContent=(i+1)+'. '+q.q;
+    box.appendChild(title);
+
+    q.a.forEach((answer,j)=>{
+      const btn=document.createElement('button');
+      btn.className='choice';
+      btn.textContent=String.fromCharCode(65+j)+'. '+answer;
+      btn.type='button';
+      btn.addEventListener('click',()=>{
+        if(graded)return;
+        selectedAnswers[i]=j;
+        box.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+      box.appendChild(btn);
+    });
+
+    $('quizQuestions').appendChild(box);
+  });
+}
+
+$('submitQuiz').addEventListener('click',()=>{
+  if(graded)return;
+  if(Object.keys(selectedAnswers).length!==questions.length){
+    alert('Jawab seluruh pertanyaan terlebih dahulu.');
+    return;
+  }
+
+  graded=true;
+  let score=0;
+
+  questions.forEach((q,i)=>{
+    const box=$('quizQuestions').children[i];
+    const choices=box.querySelectorAll('.choice');
+    choices.forEach((btn,j)=>{
+      if(j===q.c)btn.classList.add('correct');
+      else if(j===selectedAnswers[i])btn.classList.add('wrong');
+    });
+    if(selectedAnswers[i]===q.c)score++;
+  });
+
+  const nilai=score*10;
+  const nama=$('studentName').value.trim()||'Siswa';
+  const kelas=$('studentClass').value||'Belum dipilih';
+  const result=$('quizResult');
+
+  result.style.display='block';
+  result.innerHTML=
+    '<h3>Hasil Evaluasi</h3>'+
+    '<p>Nama: <b>'+escapeHTML(nama)+'</b></p>'+
+    '<p>Kelas: '+escapeHTML(kelas)+'</p>'+
+    '<p>Jawaban benar: '+score+' dari 10 soal</p>'+
+    '<h2 style="font-size:35px;color:#2878e8;margin:5px 0">Nilai '+nilai+'</h2>'+
+    '<p>'+(
+      nilai>=80?'Sangat baik! Pemahamanmu tentang VPN sudah bagus.':
+      nilai>=70?'Bagus! Pelajari kembali bagian yang belum dikuasai.':
+      'Tetap semangat. Pelajari kembali materi dan coba lagi.'
+    )+'</p>'+
+    '<button class="btn" onclick="window.print()">Cetak Hasil</button>';
+  result.scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+$('resetQuiz').addEventListener('click',renderQuiz);
+
+function escapeHTML(str){
+  return String(str).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;',
+    '"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+renderQuiz();
+})();
+</script>
+</body>
+</html>
