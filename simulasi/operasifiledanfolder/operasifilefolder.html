@@ -1,0 +1,999 @@
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My File Explorer Simulator</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:"Segoe UI",Arial,sans-serif;
+  background:#11151d;
+  color:#e8edf5;
+  height:100vh;
+  overflow:hidden;
+}
+
+:root{
+  --panel:#1b2330;
+  --panel2:#242f40;
+  --border:#354257;
+  --blue:#3998f7;
+  --text:#e8edf5;
+  --muted:#9eacc0;
+}
+
+button,input{font:inherit}
+
+button{
+  cursor:pointer;
+  color:inherit;
+}
+
+.app{
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+}
+
+/* TITLE BAR */
+.titlebar{
+  height:43px;
+  background:#171e29;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 16px;
+  border-bottom:1px solid var(--border);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+  font-weight:600;
+}
+
+.window-buttons{
+  display:flex;
+  gap:18px;
+  color:#b9c6d9;
+}
+
+/* TOOLBAR */
+.toolbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 15px;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+
+.tool{
+  border:1px solid transparent;
+  background:transparent;
+  padding:9px 12px;
+  border-radius:7px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:13px;
+}
+
+.tool:hover{
+  background:var(--panel2);
+  border-color:var(--border);
+}
+
+.tool.primary{
+  background:#1766b6;
+}
+
+.search{
+  margin-left:auto;
+  background:#111a27;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 13px;
+  color:white;
+  width:230px;
+  outline:none;
+}
+
+.search:focus{
+  border-color:var(--blue);
+}
+
+/* ADDRESS */
+.addressbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 15px;
+  background:#19212e;
+  border-bottom:1px solid var(--border);
+}
+
+.address{
+  flex:1;
+  background:#111a27;
+  border:1px solid var(--border);
+  padding:9px;
+  border-radius:7px;
+  color:#aebdd0;
+  font-size:13px;
+  overflow:hidden;
+  white-space:nowrap;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  display:flex;
+  min-height:0;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:225px;
+  flex-shrink:0;
+  background:#19212d;
+  border-right:1px solid var(--border);
+  padding:15px 10px;
+  overflow:auto;
+}
+
+.side-heading{
+  color:#8090a6;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
+  padding:12px 10px 7px;
+}
+
+.side-item{
+  width:100%;
+  border:0;
+  background:transparent;
+  padding:11px;
+  border-radius:7px;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:13px;
+}
+
+.side-item:hover,.side-item.active{
+  background:#29394e;
+}
+
+.side-item svg{
+  width:19px;
+  height:19px;
+}
+
+/* CONTENT */
+.content{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  padding:17px 22px;
+  overflow:auto;
+}
+
+.content-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+  gap:10px;
+}
+
+.content-top h2{
+  font-size:22px;
+}
+
+.view-buttons button{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:7px 12px;
+}
+
+.view-buttons button.active{
+  background:#1766b6;
+}
+
+/* FILE GRID */
+.files{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:12px;
+  align-content:start;
+}
+
+.files.list{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.file{
+  position:relative;
+  border:1px solid transparent;
+  background:#1c2635;
+  border-radius:9px;
+  min-height:125px;
+  padding:15px 8px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  cursor:pointer;
+  transition:.15s;
+  user-select:none;
+}
+
+.file:hover{
+  background:#28384e;
+  border-color:#536d91;
+}
+
+.file.selected{
+  background:#21446b;
+  border-color:#439ef9;
+}
+
+.file-icon{
+  width:54px;
+  height:54px;
+}
+
+.file-name{
+  font-size:13px;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.file-info{
+  font-size:10px;
+  color:#91a0b5;
+}
+
+.files.list .file{
+  min-height:55px;
+  height:55px;
+  flex-direction:row;
+  justify-content:flex-start;
+  padding:5px 14px;
+}
+
+.files.list .file-icon{
+  width:35px;
+  height:35px;
+}
+
+.files.list .file-name{
+  width:200px;
+  text-align:left;
+}
+
+.files.list .file-info{
+  margin-left:auto;
+}
+
+/* STATUS */
+.statusbar{
+  background:#19212e;
+  border-top:1px solid var(--border);
+  padding:10px 17px;
+  color:#9baac0;
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+}
+
+/* CREATOR CREDIT */
+.status-right{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.creator-credit{
+  color:#72bdff;
+  font-weight:600;
+  letter-spacing:.2px;
+  padding-left:13px;
+  border-left:1px solid var(--border);
+}
+@media(max-width:650px){
+  .status-right{gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .creator-credit{padding-left:0;border-left:0}
+}
+
+/* CONTEXT MENU */
+.context{
+  position:fixed;
+  z-index:30;
+  background:#222d3e;
+  border:1px solid #4a5d78;
+  border-radius:9px;
+  width:185px;
+  padding:5px;
+  box-shadow:0 12px 35px #0008;
+}
+
+.context button{
+  display:block;
+  width:100%;
+  border:0;
+  background:transparent;
+  text-align:left;
+  padding:10px;
+  border-radius:5px;
+  font-size:13px;
+}
+
+.context button:hover{
+  background:#365477;
+}
+
+/* MODAL */
+.modal-bg{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:#0009;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal{
+  width:min(400px,90%);
+  background:#202c3d;
+  border:1px solid #4a5b73;
+  border-radius:13px;
+  padding:23px;
+  box-shadow:0 15px 50px #0009;
+}
+
+.modal h3{
+  margin-bottom:15px;
+}
+
+.modal input,.modal textarea{
+  width:100%;
+  background:#101a29;
+  color:white;
+  border:1px solid #485d78;
+  border-radius:7px;
+  padding:12px;
+  outline:none;
+  margin-bottom:15px;
+}
+
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+}
+
+.modal-actions button{
+  padding:9px 16px;
+  border-radius:7px;
+  border:0;
+  background:#34455d;
+}
+
+.modal-actions .ok{
+  background:#1875ce;
+}
+
+.toast{
+  position:fixed;
+  bottom:55px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#263d59;
+  border:1px solid #52759b;
+  padding:12px 20px;
+  border-radius:9px;
+  z-index:80;
+  display:none;
+  font-size:13px;
+}
+
+.empty{
+  color:#8695aa;
+  text-align:center;
+  padding:70px 10px;
+  grid-column:1/-1;
+}
+
+@media(max-width:650px){
+  .sidebar{width:60px;padding:10px 5px}
+  .side-heading{display:none}
+  .side-item{justify-content:center;font-size:0}
+  .side-item svg{width:23px;height:23px}
+  .search{width:130px}
+  .tool{padding:8px}
+  .tool span{display:none}
+  .content{padding:13px}
+  .files{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="titlebar">
+    <div class="brand">
+      <span style="font-size:21px">📁</span>
+      My File Explorer
+    </div>
+    <div class="window-buttons">
+      <span>—</span><span>□</span><span>✕</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="tool" onclick="back()">←</button>
+    <button class="tool" onclick="forward()">→</button>
+    <button class="tool" onclick="goHome()">⌂ Home</button>
+    <button class="tool primary" onclick="newFolder()">＋ <span>New Folder</span></button>
+    <button class="tool" onclick="newFile()">📄 <span>New File</span></button>
+    <button class="tool" onclick="copyItem()">📋 <span>Copy</span></button>
+    <button class="tool" onclick="pasteItem()">📥 <span>Paste</span></button>
+    <button class="tool" onclick="uploadFile()">⬆ <span>Upload</span></button>
+    <input class="search" id="search" placeholder="🔍 Search files..." oninput="render()">
+  </div>
+
+  <div class="addressbar">
+    <span>📍</span>
+    <div class="address" id="address">Home</div>
+  </div>
+
+  <div class="main">
+
+    <aside class="sidebar">
+      <div class="side-heading">QUICK ACCESS</div>
+      <button class="side-item active" onclick="goHome()">🏠 Home</button>
+      <button class="side-item" onclick="goRoot('Desktop')">🖥️ Desktop</button>
+      <button class="side-item" onclick="goRoot('Documents')">📄 Documents</button>
+      <button class="side-item" onclick="goRoot('Downloads')">⬇️ Downloads</button>
+      <button class="side-item" onclick="goRoot('Pictures')">🖼️ Pictures</button>
+
+      <div class="side-heading">THIS COMPUTER</div>
+      <button class="side-item" onclick="goRoot('Disk C')">💽 Local Disk (C:)</button>
+      <button class="side-item" onclick="goRoot('Disk D')">💾 Local Disk (D:)</button>
+      <button class="side-item" onclick="goRoot('Recycle Bin')">🗑️ Recycle Bin</button>
+    </aside>
+
+    <main class="content">
+      <div class="content-top">
+        <h2 id="folderTitle">Home</h2>
+        <div class="view-buttons">
+          <button id="gridBtn" class="active" onclick="setView('grid')">▦</button>
+          <button id="listBtn" onclick="setView('list')">☷</button>
+        </div>
+      </div>
+
+      <div class="files" id="files"></div>
+    </main>
+
+  </div>
+
+  <div class="statusbar">
+    <span id="itemCount">0 items</span>
+    <span class="status-right">
+      My Explorer Simulator • Ready
+      <span class="creator-credit" id="creatorCredit">Dibuat oleh: Melati &amp; Dinda</span>
+    </span>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="context" id="context" style="display:none"></div>
+
+<div class="modal-bg" id="modalBg" style="display:none">
+  <div class="modal">
+    <h3 id="modalTitle">New Folder</h3>
+    <input id="modalInput" placeholder="Enter name...">
+    <div class="modal-actions">
+      <button onclick="closeModal()">Cancel</button>
+      <button class="ok" onclick="confirmModal()">OK</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="uploadInput" multiple hidden>
+
+<script>
+
+// SVG ICONS
+const icons = {
+  folder:`<svg viewBox="0 0 64 64">
+    <path d="M5 15 Q5 10 11 10 H27 L34 18 H54 Q60 18 60 24 V51 Q60 57 54 57 H10 Q5 57 5 51Z" fill="#f5c34f"/>
+    <path d="M5 25 H60 L55 52 H10Z" fill="#ffdb70"/>
+  </svg>`,
+
+  file:`<svg viewBox="0 0 64 64">
+    <path d="M15 5 H38 L53 20 V57 H15Z" fill="#dce8f8"/>
+    <path d="M38 5 V20 H53" fill="#9eb8d9"/>
+    <path d="M23 31 H44 M23 39 H44 M23 47 H39" stroke="#6491c7" stroke-width="3"/>
+  </svg>`,
+
+  image:`<svg viewBox="0 0 64 64">
+    <rect x="7" y="8" width="50" height="48" rx="5" fill="#53c8b1"/>
+    <circle cx="22" cy="22" r="6" fill="#fff"/>
+    <path d="M8 48 L25 30 L35 40 L43 32 L56 47 V54 H8Z" fill="#e7fff4"/>
+  </svg>`,
+
+  pdf:`<svg viewBox="0 0 64 64">
+    <path d="M15 5 H38 L53 20 V57 H15Z" fill="#f2eeee"/>
+    <path d="M38 5 V20 H53" fill="#c8c8c8"/>
+    <rect x="10" y="32" width="45" height="16" rx="3" fill="#ed4747"/>
+    <text x="32" y="44" text-anchor="middle" font-size="11" font-weight="bold" fill="white">PDF</text>
+  </svg>`,
+
+  music:`<svg viewBox="0 0 64 64">
+    <rect x="9" y="7" width="46" height="50" rx="7" fill="#a779e9"/>
+    <path d="M38 17 V40 A7 7 0 1 1 32 33 V20Z" fill="white"/>
+  </svg>`
+};
+
+let database = JSON.parse(localStorage.getItem("explorerDB")) || {};
+let current = "Home";
+let history = ["Home"];
+let historyIndex = 0;
+let selected = null;
+let clipboard = null;
+let clipboardMode = "copy";
+let view = "grid";
+let modalCallback = null;
+let contextTarget = null;
+let trash = [];
+
+// Identitas pembuat simulator ditampilkan melalui JavaScript.
+const SIMULATOR_CREATORS = ["Melati", "Dinda"];
+
+function showCreatorCredit() {
+  const credit = document.getElementById("creatorCredit");
+  if (credit) {
+    credit.textContent = "Dibuat oleh: " + SIMULATOR_CREATORS.join(" & ");
+    credit.title = "Kreator My File Explorer Simulator";
+  }
+}
+
+function init() {
+  showCreatorCredit();
+  if (!database.Home) {
+    const roots = [
+      "Home","Desktop","Documents","Downloads",
+      "Pictures","Disk C","Disk D","Recycle Bin"
+    ];
+
+    roots.forEach(name => database[name] = []);
+
+    database.Home = [
+      {id:1,name:"Desktop",type:"folder",parent:"Home"},
+      {id:2,name:"Documents",type:"folder",parent:"Home"},
+      {id:3,name:"Downloads",type:"folder",parent:"Home"},
+      {id:4,name:"Pictures",type:"folder",parent:"Home"},
+      {id:5,name:"Disk C",type:"folder",parent:"Home"},
+      {id:6,name:"Disk D",type:"folder",parent:"Home"}
+    ];
+
+    database.Documents.push(
+      {id:7,name:"Project.txt",type:"file",parent:"Documents",content:"My first project"},
+      {id:8,name:"Notes.txt",type:"file",parent:"Documents",content:"My notes"}
+    );
+
+    database.Pictures.push(
+      {id:9,name:"Landscape.png",type:"image",parent:"Pictures"}
+    );
+
+    database.Downloads.push(
+      {id:10,name:"Manual.pdf",type:"pdf",parent:"Downloads"}
+    );
+
+    database["Disk C"].push(
+      {id:11,name:"Program Files",type:"folder",parent:"Disk C"},
+      {id:12,name:"Users",type:"folder",parent:"Disk C"},
+      {id:13,name:"Windows",type:"folder",parent:"Disk C"}
+    );
+  }
+
+  if (!database["Recycle Bin"]) database["Recycle Bin"] = [];
+
+  render();
+}
+
+function save() {
+  localStorage.setItem("explorerDB",JSON.stringify(database));
+}
+
+function getItems() {
+  return database[current] || [];
+}
+
+function getIcon(item) {
+  if (item.type === "folder") return icons.folder;
+  if (item.type === "image") return icons.image;
+  if (item.type === "pdf") return icons.pdf;
+  if (item.type === "music") return icons.music;
+  return icons.file;
+}
+
+function render() {
+  const container = document.getElementById("files");
+  const query = document.getElementById("search").value.toLowerCase();
+
+  container.className = "files " + (view === "list" ? "list" : "");
+
+  const items = getItems().filter(item =>
+    item.name.toLowerCase().includes(query)
+  );
+
+  container.innerHTML = "";
+
+  if (!items.length) {
+    container.innerHTML = `<div class="empty">📂<br><br>This folder is empty</div>`;
+  }
+
+  items.forEach(item => {
+    const el = document.createElement("div");
+    el.className = "file" + (selected === item.id ? " selected" : "");
+
+    el.innerHTML = `
+      <div class="file-icon">${getIcon(item)}</div>
+      <div class="file-name"></div>
+      <div class="file-info">${item.type === "folder" ? "File folder" : "File"}</div>
+    `;
+
+    el.querySelector(".file-name").textContent = item.name;
+
+    el.addEventListener("click", () => {
+      selected = item.id;
+      render();
+    });
+
+    el.addEventListener("dblclick", () => {
+      if (item.type === "folder") {
+        openFolder(item.name);
+      } else {
+        openFile(item);
+      }
+    });
+
+    el.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      selected = item.id;
+      render();
+      showContext(e.clientX,e.clientY,item);
+    });
+
+    container.appendChild(el);
+  });
+
+  document.getElementById("folderTitle").textContent = current;
+  document.getElementById("address").textContent =
+    "Home > " + current;
+
+  document.getElementById("itemCount").textContent =
+    items.length + " items";
+
+  save();
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none",2200);
+}
+
+function openFolder(name) {
+  if (!database[name]) {
+    toast("Folder tidak ditemukan");
+    return;
+  }
+
+  current = name;
+  history = history.slice(0,historyIndex+1);
+  history.push(name);
+  historyIndex++;
+  selected = null;
+  render();
+}
+
+function goHome() {
+  openFolder("Home");
+}
+
+function goRoot(name) {
+  openFolder(name);
+}
+
+function back() {
+  if (historyIndex > 0) {
+    historyIndex--;
+    current = history[historyIndex];
+    selected = null;
+    render();
+  }
+}
+
+function forward() {
+  if (historyIndex < history.length-1) {
+    historyIndex++;
+    current = history[historyIndex];
+    selected = null;
+    render();
+  }
+}
+
+function setView(v) {
+  view = v;
+  document.getElementById("gridBtn").classList.toggle("active",v==="grid");
+  document.getElementById("listBtn").classList.toggle("active",v==="list");
+  render();
+}
+
+function newFolder() {
+  showModal("Create New Folder","Folder name",name => {
+    if (!name.trim()) return;
+    if (database[name]) {
+      toast("Nama folder sudah digunakan");
+      return;
+    }
+
+    const item = {
+      id:Date.now(),name,type:"folder",parent:current
+    };
+
+    database[current].push(item);
+    database[name] = [];
+    selected = item.id;
+    render();
+    toast("Folder berhasil dibuat");
+  });
+}
+
+function newFile() {
+  showModal("Create New File","File name (contoh: catatan.txt)",name => {
+    if (!name.trim()) return;
+
+    const ext = name.split(".").pop().toLowerCase();
+    const type = ext === "pdf" ? "pdf" :
+      ["png","jpg","jpeg","gif","svg"].includes(ext) ? "image" :
+      ["mp3","wav"].includes(ext) ? "music" : "file";
+
+    database[current].push({
+      id:Date.now(),
+      name,
+      type,
+      parent:current,
+      content:""
+    });
+
+    render();
+    toast("File berhasil dibuat");
+  });
+}
+
+function showModal(title,placeholder,callback) {
+  document.getElementById("modalTitle").textContent = title;
+  const input = document.getElementById("modalInput");
+  input.value = "";
+  input.placeholder = placeholder;
+  document.getElementById("modalBg").style.display = "flex";
+  modalCallback = callback;
+  input.focus();
+}
+
+function closeModal() {
+  document.getElementById("modalBg").style.display = "none";
+}
+
+function confirmModal() {
+  const val = document.getElementById("modalInput").value;
+  if (modalCallback) modalCallback(val);
+  closeModal();
+}
+
+function getSelected() {
+  return getItems().find(i => i.id === selected);
+}
+
+function renameItem() {
+  const item = getSelected();
+  if (!item) return toast("Pilih file dahulu");
+
+  showModal("Rename File / Folder",item.name,name => {
+    if (!name.trim()) return;
+
+    const old = item.name;
+
+    if (item.type === "folder") {
+      database[name] = database[old];
+      delete database[old];
+      database[name].forEach(child => child.parent = name);
+    }
+
+    item.name = name;
+    render();
+    toast("Berhasil mengganti nama");
+  });
+}
+
+function deleteItem() {
+  const item = getSelected();
+  if (!item) return toast("Pilih file dahulu");
+
+  const index = database[current].findIndex(i => i.id === item.id);
+  if (index < 0) return;
+
+  const removed = database[current].splice(index,1)[0];
+  trash.push(removed);
+
+  if (removed.type === "folder") {
+    delete database[removed.name];
+  }
+
+  selected = null;
+  render();
+  toast("File dipindahkan ke Recycle Bin");
+}
+
+function copyItem() {
+  const item = getSelected();
+  if (!item) return toast("Pilih file dahulu");
+
+  clipboard = JSON.parse(JSON.stringify(item));
+  clipboardMode = "copy";
+  toast("File berhasil disalin");
+}
+
+function cutItem() {
+  const item = getSelected();
+  if (!item) return toast("Pilih file dahulu");
+
+  clipboard = item;
+  clipboardMode = "cut";
+  toast("File siap dipindahkan");
+}
+
+function pasteItem() {
+  if (!clipboard) return toast("Clipboard kosong");
+
+  if (clipboard.type === "folder" && clipboard.name === current) {
+    return toast("Tidak dapat menempelkan folder ke dirinya sendiri");
+  }
+
+  if (database[current].some(i => i.name === clipboard.name)) {
+    return toast("Nama file sudah ada");
+  }
+
+  if (clipboardMode === "cut") {
+    const source = clipboard.parent;
+    database[source] = database[source].filter(i => i.id !== clipboard.id);
+    clipboard.parent = current;
+    database[current].push(clipboard);
+  } else {
+    const copied = JSON.parse(JSON.stringify(clipboard));
+    copied.id = Date.now();
+    copied.parent = current;
+
+    if (copied.type === "folder") {
+      database[copied.name + " - Copy"] = [];
+      copied.name += " - Copy";
+    }
+
+    database[current].push(copied);
+  }
+
+  clipboard = null;
+  render();
+  toast("Paste berhasil");
+}
+
+function openFile(item) {
+  if (item.content !== undefined && item.type === "file") {
+    showModal("Open: " + item.name,"",() => {});
+    document.getElementById("modalInput").value = item.content;
+    return;
+  }
+
+  toast("Membuka file: " + item.name);
+}
+
+function showContext(x,y,item) {
+  const menu = document.getElementById("context");
+
+  menu.innerHTML = `
+    <button onclick="openFolder('${escapeArg(item.name)}')">📂 Open</button>
+    <button onclick="renameItem()">✏️ Rename</button>
+    <button onclick="copyItem()">📋 Copy</button>
+    <button onclick="cutItem()">✂️ Cut</button>
+    <button onclick="deleteItem()">🗑️ Delete</button>
+    <button onclick="hideContext()">✖ Close menu</button>
+  `;
+
+  menu.style.display = "block";
+  menu.style.left = Math.min(x,innerWidth-195)+"px";
+  menu.style.top = Math.min(y,innerHeight-240)+"px";
+}
+
+function escapeArg(s) {
+  return s.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+}
+
+function hideContext() {
+  document.getElementById("context").style.display = "none";
+}
+
+document.addEventListener("click",e => {
+  if (!e.target.closest(".context")) hideContext();
+});
+
+function uploadFile() {
+  document.getElementById("uploadInput").click();
+}
+
+document.getElementById("uploadInput").addEventListener("change",e => {
+  [...e.target.files].forEach(file => {
+    const ext = file.name.split(".").pop().toLowerCase();
+
+    const type = ext === "pdf" ? "pdf" :
+      ["png","jpg","jpeg","gif","svg","webp"].includes(ext) ? "image" :
+      ["mp3","wav"].includes(ext) ? "music" : "file";
+
+    database[current].push({
+      id:Date.now()+Math.random(),
+      name:file.name,
+      type,
+      parent:current,
+      size:file.size,
+      content:""
+    });
+  });
+
+  render();
+  toast("Upload selesai");
+  e.target.value = "";
+});
+
+document.addEventListener("keydown",e => {
+  if (e.ctrlKey && e.key.toLowerCase() === "c") copyItem();
+  if (e.ctrlKey && e.key.toLowerCase() === "x") cutItem();
+  if (e.ctrlKey && e.key.toLowerCase() === "v") pasteItem();
+  if (e.key === "Delete") deleteItem();
+  if (e.key === "F2") renameItem();
+  if (e.key === "Escape") {
+    closeModal();
+    hideContext();
+  }
+});
+
+init();
+
+</script>
+</body>
+</html>
