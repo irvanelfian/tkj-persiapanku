@@ -1,1 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NOVA UEFI Simulator PRO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Share+Tech+Mono&family=Inter:wght@400;600&display=swap');
+:root{
+ --bg:#050b14;--panel:#0c1928;--panel2:#102338;--line:#24435d;
+ --cyan:#5fe5ff;--blue:#408fff;--green:#74f4a6;
+ --red:#ff728c;--amber:#ffd277;--text:#e5f3ff;--muted:#829db5
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#153654,transparent 45%),var(--bg);color:var(--text);font-family:Inter,sans-serif}
+button,select{font:inherit;cursor:pointer;color:inherit}
+.boot{position:fixed;inset:0;z-index:99;background:#02060b;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.6s}
+.boot.hide{opacity:0;pointer-events:none}
+.logo{width:90px;color:var(--cyan);filter:drop-shadow(0 0 15px #5fe5ff66)}
+.boot h1{font:700 27px Orbitron;letter-spacing:5px}
+.boot p{font:12px 'Share Tech Mono';color:#81b9d8}
+.progress{width:min(350px,80vw);height:5px;background:#142437;border-radius:10px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--cyan);animation:load 2.5s forwards}
+@keyframes load{to{width:100%}}
+.app{max-width:1450px;margin:auto;padding:20px;opacity:0;transition:.5s}
+.app.show{opacity:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{width:45px;color:var(--cyan)}
+.brand strong{font:600 17px Orbitron;letter-spacing:1px}
+.brand small{display:block;color:var(--muted);font:10px 'Share Tech Mono';margin-top:5px}
+button{border:1px solid var(--line);background:#10273b;border-radius:6px;padding:9px 12px;font:11px 'Share Tech Mono';transition:.15s}
+button:hover{border-color:var(--cyan);background:#17405d}
+.primary{background:#12639a;border-color:#4acaff}
+.frame{border:1px solid #31536e;border-radius:12px;overflow:hidden;background:#081421;box-shadow:0 20px 60px #0008}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px;background:linear-gradient(110deg,#0e2d4b,#0b1a2b);border-bottom:1px solid var(--line)}
+.firmware{font:11px 'Share Tech Mono';line-height:1.8;color:#8dc3e2}
+.firmware b{font:600 15px Orbitron;color:white}
+.header-right{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.status{color:var(--green);border:1px solid #27654b;background:#0c271e;border-radius:30px;padding:8px 11px;font:11px 'Share Tech Mono'}
+nav{display:flex;overflow:auto;background:#071523;border-bottom:1px solid var(--line)}
+nav button{flex:1;min-width:85px;border:0;border-bottom:2px solid transparent;border-radius:0;color:#91a8bd;background:transparent;padding:12px 8px}
+nav button.active{color:var(--cyan);background:#10283d;border-bottom-color:var(--cyan)}
+main{padding:18px;min-height:520px}
+.page{display:none}.page.active{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+h2{font:600 16px Orbitron;margin:0}
+.desc{font:11px 'Share Tech Mono';color:var(--muted);margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:linear-gradient(145deg,#0b1c2c,#081421);border:1px solid #203b53;border-radius:9px;padding:15px;min-width:0}
+.card h3{font:12px Orbitron;color:var(--cyan);margin:0 0 13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#0c2032;border:1px solid #21415c;border-radius:8px;padding:12px}
+.stat strong{font:17px Orbitron;color:var(--cyan)}
+.stat small{display:block;font:10px 'Share Tech Mono';color:var(--muted);margin-top:5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #172c40;padding:11px 0}
+.row:last-child{border:0}
+.rowname{font:11px 'Share Tech Mono'}
+.note{font-size:10px;color:#7795af;margin-top:4px}
+.toggle{width:43px;height:22px;border-radius:30px;background:#263b4d;position:relative;border:1px solid #40576c;padding:0}
+.toggle:after{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;background:#9db0c0;transition:.2s}
+.toggle.on{background:#12618e;border-color:var(--cyan)}
+.toggle.on:after{left:23px;background:#b6f7ff}
+select{background:#071522;border:1px solid #2a4b65;border-radius:5px;padding:8px;font:11px 'Share Tech Mono'}
+.hwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.hw{border:1px solid #23435c;border-radius:8px;background:#0b1d2c;padding:12px}
+.hw svg{width:30px;color:var(--cyan);margin-bottom:8px}
+.hw strong{display:block;font:11px 'Share Tech Mono'}
+.hw small{font:10px 'Share Tech Mono';color:#7897b0}
+.bootlist{display:grid;gap:8px}
+.bootitem{display:flex;align-items:center;gap:10px;padding:12px;background:#0b1e2f;border:1px solid #26455f;border-radius:7px}
+.bootitem strong{color:var(--cyan);font:12px Orbitron}
+.bootitem span{flex:1;font:11px 'Share Tech Mono'}
+.bootitem button{padding:5px 9px}
+.log{height:200px;overflow:auto;background:#030b12;border:1px solid #1c3548;border-radius:6px;padding:10px;font:10px 'Share Tech Mono';color:#87c8e6;white-space:pre-wrap;line-height:1.7}
+.graph{height:100px;display:flex;align-items:end;gap:3px;padding:7px;background:#07131e;border:1px solid #1c354a;border-radius:6px}
+.graph span{flex:1;background:linear-gradient(#61e5ff,#2779e8);border-radius:2px 2px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{display:flex;justify-content:space-between;gap:12px;padding:11px 15px;background:#06121d;border-top:1px solid #1e394f;font:10px 'Share Tech Mono';color:#718fa8}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#102a40;border:1px solid var(--cyan);padding:12px;border-radius:8px;font:11px 'Share Tech Mono';transition:.2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:750px){.app{padding:8px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hwgrid{grid-template-columns:repeat(2,1fr)}.header{flex-direction:column;align-items:flex-start}.header-right{justify-content:flex-start}main{padding:10px}footer{flex-direction:column}}
+</style>
+</head>
+<body>
 
+<div class="boot" id="boot">
+<svg class="logo" viewBox="0 0 100 100" fill="none">
+<path d="M50 5 90 27v46L50 95 10 73V27Z" stroke="currentColor" stroke-width="3"/>
+<path d="M30 68V32h8l24 27V32h8v36h-8L38 41v27Z" fill="currentColor"/>
+</svg>
+<h1>NOVA UEFI</h1>
+<p>FIRMWARE INITIALIZATION</p>
+<div class="progress"><i></i></div>
+<p id="bootlog">Initializing virtual hardware...</p>
+</div>
+
+<div class="app" id="app">
+<div class="top">
+<div class="brand">
+<svg viewBox="0 0 100 100" fill="none"><path d="M50 5 90 27v46L50 95 10 73V27Z" stroke="currentColor" stroke-width="4"/><path d="M30 68V32h8l24 27V32h8v36h-8L38 41v27Z" fill="currentColor"/></svg>
+<div><strong>NOVA UEFI SIMULATOR</strong><small>PRO EDITION • NAURA ANINDYA</small></div>
+</div>
+<div><button id="help">F1 HELP</button> <button class="primary" id="save">SAVE SETTINGS</button></div>
+</div>
+
+<div class="frame">
+<div class="header">
+<div class="firmware"><b id="fwtitle">UEFI BIOS Utility — EZ Mode</b><br>Version 3.8.12 • NOVA-X670E<br>Build: 2026.11.27</div>
+<div class="header-right"><span class="status">● SYSTEM ONLINE</span><button id="mode">UEFI / LEGACY</button></div>
+</div>
+<nav id="nav"></nav>
+<main>
+
+<section class="page active" id="main">
+<h2>EZ MODE — SYSTEM OVERVIEW</h2>
+<p class="desc">Live virtual hardware information & system status</p>
+<div class="stats">
+<div class="stat"><strong id="cpu">4.25 GHz</strong><small>CPU FREQUENCY</small></div>
+<div class="stat"><strong id="temp">38°C</strong><small>CPU TEMPERATURE</small></div>
+<div class="stat"><strong id="ram">32 GB</strong><small>MEMORY</small></div>
+<div class="stat"><strong id="clock">00:00:00</strong><small>SYSTEM CLOCK</small></div>
+</div>
+<div class="grid">
+<div class="card"><h3>HARDWARE INFORMATION</h3><div class="hwgrid" id="hardware"></div></div>
+<div class="card"><h3>CPU LOAD MONITOR</h3><div class="graph" id="graph"></div><div class="row"><span class="rowname">CPU Load</span><strong id="load">12%</strong></div><div class="row"><span class="rowname">Fan Speed</span><strong id="fan">1120 RPM</strong></div><div class="row"><span class="rowname">Core Voltage</span><strong id="volt">1.20 V</strong></div></div>
+</div>
+<div class="actions"><button onclick="go('advanced')">ADVANCED SETTINGS →</button><button onclick="go('boot')">BOOT OPTIONS →</button></div>
+</section>
+
+<section class="page" id="advanced">
+<h2>ADVANCED CONFIGURATION</h2><p class="desc">Configure virtual CPU and system devices</p>
+<div class="grid">
+<div class="card"><h3>CPU CONFIGURATION</h3><div id="cpuToggles"></div><div class="row"><span class="rowname">CPU Ratio Multiplier</span><select id="ratio"><option>Auto</option><option>36x</option><option>40x</option><option>42x</option><option>45x</option><option>48x</option></select></div><div class="row"><span class="rowname">CPU Core Voltage</span><select id="voltage"><option>Auto</option><option>1.10 V</option><option>1.20 V</option><option>1.25 V</option></select></div></div>
+<div class="card"><h3>ONBOARD DEVICES</h3><div id="deviceToggles"></div></div>
+</div>
+</section>
+
+<section class="page" id="boot">
+<h2>BOOT CONFIGURATION</h2><p class="desc">Set boot priority and startup options</p>
+<div class="grid">
+<div class="card"><h3>BOOT PRIORITY</h3><div class="bootlist" id="bootlist"></div><div class="actions"><button id="resetBoot">RESTORE ORDER</button></div></div>
+<div class="card"><h3>BOOT OPTIONS</h3><div id="bootToggles"></div><div class="row"><span class="rowname">Boot Mode</span><select id="bootMode"><option>UEFI</option><option>Legacy</option><option>UEFI + Legacy</option></select></div></div>
+</div>
+</section>
+
+<section class="page" id="security">
+<h2>SECURITY SETTINGS</h2><p class="desc">Virtual firmware protection configuration</p>
+<div class="grid">
+<div class="card"><h3>SECURITY FEATURES</h3><div id="securityToggles"></div></div>
+<div class="card"><h3>SECURITY STATUS</h3><div class="row"><span class="rowname">Secure Boot</span><strong id="secureStatus" class="status">ENABLED</strong></div><div class="row"><span class="rowname">TPM 2.0</span><strong id="tpmStatus" class="status">READY</strong></div><div class="actions"><button onclick="alert('Password feature is simulation only.')">SET ADMIN PASSWORD</button></div></div>
+</div>
+</section>
+
+<section class="page" id="storage">
+<h2>STORAGE INFORMATION</h2><p class="desc">Detected virtual storage controllers and devices</p>
+<div class="grid">
+<div class="card"><h3>STORAGE DEVICES</h3><div id="disks"></div></div>
+<div class="card"><h3>CONTROLLER CONFIGURATION</h3><div id="storageToggles"></div><div class="row"><span class="rowname">SATA Mode</span><select><option>AHCI</option><option>RAID</option></select></div><button id="scan">SCAN DEVICES</button></div>
+</div>
+</section>
+
+<section class="page" id="monitor">
+<h2>HARDWARE MONITOR</h2><p class="desc">Real-time simulated hardware telemetry</p>
+<div class="stats"><div class="stat"><strong id="mt">38°C</strong><small>CPU TEMP</small></div><div class="stat"><strong id="mf">1120</strong><small>FAN RPM</small></div><div class="stat"><strong id="ml">12%</strong><small>CPU LOAD</small></div><div class="stat"><strong id="mv">1.2 V</strong><small>VCORE</small></div></div>
+<div class="grid"><div class="card"><h3>TEMPERATURE GRAPH</h3><div class="graph" id="tempGraph"></div></div><div class="card"><h3>CPU LOAD GRAPH</h3><div class="graph" id="loadGraph"></div></div></div>
+<div class="card" style="margin-top:14px"><h3>FAN CONTROL</h3><div class="row"><span class="rowname">Fan Profile</span><select id="fanProfile"><option>Silent</option><option selected>Standard</option><option>Performance</option><option>Full Speed</option></select></div></div>
+</section>
+
+<section class="page" id="power">
+<h2>POWER MANAGEMENT</h2><p class="desc">Virtual system power behavior</p>
+<div class="card" id="powerToggles"></div>
+</section>
+
+<section class="page" id="tools">
+<h2>FIRMWARE TOOLS</h2><p class="desc">Diagnostics and configuration utilities</p>
+<div class="grid">
+<div class="card"><h3>DIAGNOSTICS</h3><button id="memtest">MEMORY TEST</button> <button id="scanHW">HARDWARE SCAN</button><button id="post">VIEW POST LOG</button><div class="log" id="console">NOVA Diagnostic Console Ready.</div></div>
+<div class="card"><h3>CONFIGURATION</h3><button id="export">EXPORT SETTINGS</button><button id="import">IMPORT SETTINGS</button><input type="file" id="file" accept=".json" hidden><button id="defaults">LOAD DEFAULTS</button><button id="warning">TEST WARNING</button></div>
+</div>
+</section>
+
+<section class="page" id="exit">
+<h2>SAVE & EXIT</h2><p class="desc">Save virtual settings or restore default configuration</p>
+<div class="grid">
+<div class="card"><h3>EXIT OPTIONS</h3><button class="primary" id="saveExit">SAVE & RESTART</button><button id="discard">DISCARD CHANGES</button><button id="bootExit">EXIT TO BOOT</button></div>
+<div class="card"><h3>KEYBOARD SHORTCUTS</h3><p class="desc">← → Navigate tabs • F1 Help • F2 mode • F8 Boot • F10 Save • ESC Main</p><p class="desc">This simulator does not control or modify your real computer hardware.</p></div>
+</div>
+</section>
+
+</main>
+<footer><span>© 2026 NAURA ANINDYA • UEFI SIMULATION</span><span>F1 HELP | F2 MODE | F8 BOOT | F10 SAVE | ESC</span></footer>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+```html
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const tabs=['main','advanced','boot','security','storage','monitor','power','tools','exit'];
+const labels=['Main','Advanced','Boot','Security','Storage','Monitor','Power','Tools','Exit'];
+let current='main',legacy=false,bootOrder=['Windows Boot Manager (NVMe)','UEFI USB Storage','SATA SSD','Network / PXE'];
+const defaultBoot=[...bootOrder];
+
+tabs.forEach((id,i)=>{
+ const b=document.createElement('button');
+ b.textContent=labels[i];b.dataset.id=id;
+ b.onclick=()=>go(id);$('#nav').append(b);
+});
+function go(id){
+ current=id;
+ $$('nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+ $$('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+}
+function toast(s){
+ const t=$('#toast');t.textContent=s;t.classList.add('show');
+ setTimeout(()=>t.classList.remove('show'),2300);
+}
+setTimeout(()=>{$('#boot').classList.add('hide');$('#app').classList.add('show')},2600);
+
+function makeToggles(id,items){
+ $(id).innerHTML=items.map(([name,desc,on=true])=>`
+ <div class="row">
+  <div><div class="rowname">${name}</div><div class="note">${desc}</div></div>
+  <button class="toggle ${on?'on':''}" data-name="${name}"></button>
+ </div>`).join('');
+ $(id).querySelectorAll('.toggle').forEach(t=>t.onclick=()=>{
+  t.classList.toggle('on');
+  toast(t.dataset.name+' '+(t.classList.contains('on')?'Enabled':'Disabled'));
+  securityStatus();
+ });
+}
+makeToggles('#cpuToggles',[
+ ['SMT / Hyper-Threading','Logical processors'],
+ ['CPU Turbo Boost','Dynamic frequency boost'],
+ ['CPU C-States','Power saving idle states'],
+ ['NX Bit','Execute protection']
+]);
+makeToggles('#deviceToggles',[
+ ['Onboard Audio','HD audio controller'],
+ ['USB Controller','USB device support'],
+ ['Wi-Fi / Bluetooth','Wireless adapter'],
+ ['Integrated Graphics','iGPU',false],
+ ['PCIe ASPM','Power management']
+]);
+makeToggles('#bootToggles',[
+ ['Fast Boot','Skip initialization'],
+ ['NumLock on Boot','Enable number pad'],
+ ['Network Boot','PXE startup',false]
+]);
+makeToggles('#securityToggles',[
+ ['Secure Boot','Boot chain verification'],
+ ['TPM 2.0','Trusted platform module'],
+ ['SMART Monitoring','Drive health check'],
+ ['Firmware Protection','Write protection']
+]);
+makeToggles('#storageToggles',[
+ ['SATA Controller','SATA device support'],
+ ['NVMe Controller','PCIe SSD support'],
+ ['Hot Plug','Removable storage support']
+]);
+makeToggles('#powerToggles',[
+ ['ACPI Support','Advanced power management'],
+ ['Wake on LAN','Wake via network',false],
+ ['ErP Ready','Low power shutdown',false],
+ ['USB Wake','Wake using USB']
+]);
+
+const hardware=[
+ ['CPU','8 Core / 16 Threads'],
+ ['RAM','32 GB DDR5'],
+ ['GPU','Virtual Graphics'],
+ ['Motherboard','NOVA X670E'],
+ ['SSD','1 TB NVMe'],
+ ['USB','USB 3.2 Controller']
+];
+$('#hardware').innerHTML=hardware.map(([n,d])=>`
+ <div class="hw">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+ <rect x="4" y="4" width="16" height="16" rx="2"/>
+ <path d="M8 8h8v8H8zM12 1v3M12 20v3M1 12h3M20 12h3"/>
+ </svg><strong>${n}</strong><small>${d}</small></div>`).join('');
+
+const disks=[
+ ['NVMe M.2 SSD','PCIe Gen4 • Boot Drive','1 TB'],
+ ['SATA SSD','SATA III Secondary','512 GB'],
+ ['USB Flash Drive','Removable USB 3.2','32 GB']
+];
+$('#disks').innerHTML=disks.map(d=>`
+ <div class="row"><div><div class="rowname">${d[0]}</div><div class="note">${d[1]}</div></div><strong>${d[2]}</strong></div>`).join('');
+
+function renderBoot(){
+ $('#bootlist').innerHTML=bootOrder.map((d,i)=>`
+ <div class="bootitem"><strong>${i+1}</strong><span>${d}</span>
+ <button onclick="moveBoot(${i},-1)">↑</button>
+ <button onclick="moveBoot(${i},1)">↓</button></div>`).join('');
+}
+function moveBoot(i,dir){
+ let j=i+dir;if(j<0||j>=bootOrder.length)return;
+ [bootOrder[i],bootOrder[j]]=[bootOrder[j],bootOrder[i]];
+ renderBoot();toast('Boot priority changed');
+}
+renderBoot();
+$('#resetBoot').onclick=()=>{bootOrder=[...defaultBoot];renderBoot();toast('Boot order restored')};
+
+function securityStatus(){
+ let toggles=$$('#securityToggles .toggle');
+ $('#secureStatus').textContent=toggles[0].classList.contains('on')?'ENABLED':'DISABLED';
+ $('#tpmStatus').textContent=toggles[1].classList.contains('on')?'READY':'OFF';
+}
+securityStatus();
+
+$('#mode').onclick=()=>{
+ legacy=!legacy;
+ document.body.style.fontFamily=legacy?"'Share Tech Mono',monospace":"Inter,sans-serif";
+ $('#fwtitle').textContent=legacy?'CMOS Setup Utility — Legacy BIOS':'UEFI BIOS Utility — EZ Mode';
+ toast(legacy?'Legacy BIOS theme enabled':'UEFI theme enabled');
+};
+$('#help').onclick=()=>alert(
+'KEYBOARD SHORTCUTS\\n\\n← / → : Navigate tabs\\nF1 : Help\\nF2 : UEFI / Legacy mode\\nF8 : Boot options\\nF10 : Save settings\\nESC : Main menu\\n\\nAll features are virtual simulations.'
+);
+
+function log(msg){
+ let c=$('#console');
+ c.textContent+='\\n['+new Date().toLocaleTimeString()+'] '+msg;
+ c.scrollTop=c.scrollHeight;
+}
+function diagnostic(title,steps){
+ $('#console').textContent='Starting '+title+'...';
+ let i=0;
+ let timer=setInterval(()=>{
+  if(i>=steps.length){clearInterval(timer);log('RESULT: COMPLETE');toast(title+' completed');return}
+  log(steps[i++]);
+ },450);
+}
+$('#memtest').onclick=()=>diagnostic('Memory Test',[
+ 'Initializing virtual RAM test...',
+ 'Testing 32768 MB memory...',
+ 'Address range verification: PASS',
+ 'Memory pattern test: PASS',
+ 'Memory integrity: PASS'
+]);
+$('#scanHW').onclick=()=>diagnostic('Hardware Scan',[
+ 'Scanning CPU: PASS',
+ 'Scanning memory controller: PASS',
+ 'Scanning NVMe controller: PASS',
+ 'Scanning SATA devices: PASS',
+ 'Scanning USB controller: PASS',
+ 'Virtual GPU: PASS',
+ 'All virtual hardware detected'
+]);
+$('#post').onclick=()=>{
+ $('#console').textContent=
+ 'NOVA POST LOG\\n'+
+ 'CPU: PASS\\n'+
+ 'RAM: PASS — 32768 MB\\n'+
+ 'NVMe: DETECTED\\n'+
+ 'SATA: DETECTED\\n'+
+ 'USB: INITIALIZED\\n'+
+ 'TPM: READY\\n'+
+ 'SECURE BOOT: ACTIVE\\n'+
+ 'POST STATUS: SUCCESS';
+};
+$('#scan').onclick=()=>diagnostic('Storage Scan',[
+ 'Searching storage controllers...',
+ 'NVMe controller detected',
+ 'SATA controller detected',
+ '3 virtual storage devices found'
+]);
+$('#warning').onclick=()=>alert('SIMULATED POST WARNING\\n\\nBoot configuration changed. This is a virtual alert. No real hardware is affected.');
+function getSettings(){
+ return {
+  app:'NOVA UEFI Simulator PRO',
+  creator:'NAURA ANINDYA',
+  bootOrder,
+  bootMode:$('#bootMode').value,
+  ratio:$('#ratio').value,
+  voltage:$('#voltage').value,
+  fanProfile:$('#fanProfile').value,
+  toggles:$$('.toggle').map(t=>({name:t.dataset.name,on:t.classList.contains('on')}))
+ };
+}
+$('#export').onclick=()=>{
+ const blob=new Blob([JSON.stringify(getSettings(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='nova-settings.json';a.click();
+ toast('Configuration exported');
+};
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ try{
+  const data=JSON.parse(await e.target.files[0].text());
+  if(data.bootOrder){bootOrder=data.bootOrder;renderBoot()}
+  if(data.bootMode)$('#bootMode').value=data.bootMode;
+  if(data.ratio)$('#ratio').value=data.ratio;
+  if(data.voltage)$('#voltage').value=data.voltage;
+  if(data.fanProfile)$('#fanProfile').value=data.fanProfile;
+  (data.toggles||[]).forEach(x=>{
+   let t=$$('.toggle').find(t=>t.dataset.name===x.name);
+   if(t)t.classList.toggle('on',!!x.on);
+  });
+  securityStatus();toast('Settings imported');
+ }catch(e){toast('File JSON tidak valid')}
+ e.target.value='';
+};
+function defaults(){
+ $$('.toggle').forEach(t=>t.classList.remove('on'));
+ ['SMT / Hyper-Threading','CPU Turbo Boost','CPU C-States','NX Bit',
+ 'Onboard Audio','USB Controller','Wi-Fi / Bluetooth','PCIe ASPM',
+ 'Fast Boot','NumLock on Boot','Secure Boot','TPM 2.0',
+ 'SMART Monitoring','Firmware Protection','SATA Controller',
+ 'NVMe Controller','Hot Plug','ACPI Support','USB Wake'].forEach(n=>{
+  let t=$$('.toggle').find(t=>t.dataset.name===n);if(t)t.classList.add('on');
+ });
+ $('#ratio').value='Auto';$('#voltage').value='Auto';
+ $('#bootMode').value='UEFI';$('#fanProfile').value='Standard';
+ bootOrder=[...defaultBoot];renderBoot();securityStatus();
+ toast('Default settings restored');
+}
+$('#defaults').onclick=()=>{if(confirm('Restore all default settings?'))defaults()};
+$('#save').onclick=()=>{toast('Virtual settings saved!');log('Settings saved to simulator state')};
+$('#saveExit').onclick=()=>{toast('Settings saved — virtual restart');restart()};
+$('#discard').onclick=()=>{if(confirm('Discard and restore defaults?')){defaults();restart()}};
+$('#bootExit').onclick=()=>{toast('Starting virtual boot sequence...');restart()};
+function restart(){
+ $('#boot').classList.remove('hide');$('#app').classList.remove('show');
+ $('#bootlog').textContent='Restarting virtual firmware...';
+ setTimeout(()=>{$('#boot').classList.add('hide');$('#app').classList.add('show');go('main')},1800);
+}
+let tempHistory=[],loadHistory=[];
+function chart(id,arr){
+ $(id).innerHTML=arr.map(v=>`<span style="height:${Math.max(5,v)}%"></span>`).join('');
+}
+function update(){
+ let temp=30+Math.random()*18;
+ let load=Math.round(5+Math.random()*80);
+ let fan=Math.round(800+Math.random()*1400);
+ let voltage=(1.10+Math.random()*.15).toFixed(2);
+ let speed=(3.4+Math.random()*1.4).toFixed(2);
+ $('#temp').textContent=Math.round(temp)+'°C';
+ $('#mt').textContent=Math.round(temp)+'°C';
+ $('#cpu').textContent=speed+' GHz';
+ $('#load').textContent=load+'%';
+ $('#ml').textContent=load+'%';
+ $('#fan').textContent=fan+' RPM';
+ $('#mf').textContent=fan;
+ $('#volt').textContent=voltage+' V';
+ $('#mv').textContent=voltage+' V';
+ tempHistory.push(temp*2);loadHistory.push(load);
+ if(tempHistory.length>30){tempHistory.shift();loadHistory.shift()}
+ chart('#graph',loadHistory);
+ chart('#tempGraph',tempHistory);
+ chart('#loadGraph',loadHistory);
+}
+function tickClock(){
+ $('#clock').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false});
+}
+tickClock();update();
+setInterval(tickClock,1000);setInterval(update,2200);
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')go('main');
+ if(e.key==='F1'){e.preventDefault();$('#help').click()}
+ if(e.key==='F2'){e.preventDefault();$('#mode').click()}
+ if(e.key==='F8'){e.preventDefault();go('boot')}
+ if(e.key==='F10'){e.preventDefault();$('#saveExit').click()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  let i=tabs.indexOf(current);
+  i=(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  go(tabs[i]);
+ }
+});
+</script>
+</body>
+</html>
