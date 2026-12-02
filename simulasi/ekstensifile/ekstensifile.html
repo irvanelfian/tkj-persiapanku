@@ -1,1 +1,663 @@
 
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Extension Challenge - Melati & Destri</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#e5f0df,#c5ddbd);
+    color: #294332;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    background: #426b50;
+    color: white;
+    padding: 28px;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px #456b5040;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #e1efdf;
+    margin-top: 5px;
+}
+
+.info {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.info-box {
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 3px 8px #00000010;
+}
+
+.info-box span {
+    display: block;
+    font-size: 25px;
+    font-weight: bold;
+    color: #426b50;
+}
+
+.info-box small {
+    color: #718574;
+}
+
+.progress {
+    height: 12px;
+    background: #d0dfca;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #54865e;
+    transition: .3s;
+}
+
+.game {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 5px 15px #00000010;
+}
+
+.game h2 {
+    margin-bottom: 8px;
+}
+
+.instruction {
+    color: #718574;
+    margin-bottom: 20px;
+}
+
+.files {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.file {
+    background: #edf5e9;
+    border: 2px solid #c9ddc2;
+    padding: 15px 8px;
+    border-radius: 13px;
+    text-align: center;
+    cursor: grab;
+    transition: .2s;
+    user-select: none;
+}
+
+.file:hover {
+    transform: translateY(-4px);
+    border-color: #54865e;
+}
+
+.file.selected {
+    background: #cde4c4;
+    border-color: #426b50;
+}
+
+.file .emoji {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 7px;
+}
+
+.file strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 12px;
+}
+
+.category {
+    min-height: 130px;
+    padding: 15px 8px;
+    background: #f5f8f2;
+    border: 2px dashed #9bb794;
+    border-radius: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.category:hover, .category.over {
+    background: #e1f0db;
+    border-color: #426b50;
+    transform: scale(1.03);
+}
+
+.category .emoji {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.category h3 {
+    font-size: 14px;
+}
+
+.category small {
+    color: #7a8e77;
+}
+
+.feedback {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    display: none;
+    font-weight: 600;
+}
+
+.feedback.good {
+    display: block;
+    background: #e0f3df;
+    color: #28663b;
+}
+
+.feedback.bad {
+    display: block;
+    background: #ffebdf;
+    color: #a24b30;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+button {
+    border: none;
+    background: #426b50;
+    color: white;
+    padding: 13px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #31543c;
+}
+
+button.secondary {
+    background: #8da989;
+}
+
+.result {
+    display: none;
+    text-align: center;
+    padding: 30px;
+    background: white;
+    border-radius: 20px;
+    margin-top: 20px;
+}
+
+.result h2 {
+    font-size: 30px;
+    color: #426b50;
+    margin-bottom: 15px;
+}
+
+.result .big {
+    font-size: 60px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #55705a;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+@media(max-width:700px) {
+    .info { grid-template-columns: repeat(2,1fr); }
+    .files { grid-template-columns: repeat(2,1fr); }
+    .categories { grid-template-columns: repeat(2,1fr); }
+    header h1 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>🗂️ FILE EXTENSION CHALLENGE</h1>
+    <p>Game Edukasi Mengenal Ekstensi File Komputer</p>
+    <p>Belajar sambil bermain bersama TKJ!</p>
+</header>
+
+<div class="info">
+    <div class="info-box">
+        <span id="score">0</span>
+        <small>Skor</small>
+    </div>
+
+    <div class="info-box">
+        <span id="correct">0</span>
+        <small>Benar</small>
+    </div>
+
+    <div class="info-box">
+        <span id="remaining">20</span>
+        <small>Sisa Soal</small>
+    </div>
+
+    <div class="info-box">
+        <span id="timer">00:00</span>
+        <small>Waktu</small>
+    </div>
+</div>
+
+<div class="progress">
+    <div class="progress-bar" id="progress"></div>
+</div>
+
+<div class="game" id="game">
+
+<h2>🎯 Cocokkan File dengan Kategorinya!</h2>
+
+<p class="instruction">
+    Klik salah satu file, kemudian klik kategori yang sesuai.
+    Kamu juga bisa menggunakan drag and drop.
+</p>
+
+<h3 style="margin-bottom:12px">📁 Daftar File</h3>
+<div class="files" id="files"></div>
+
+<h3 style="margin-bottom:12px">📂 Pilih Kategori</h3>
+<div class="categories" id="categories"></div>
+
+<div class="feedback" id="feedback"></div>
+
+<div class="actions">
+    <button onclick="skipQuestion()" class="secondary">
+        ⏭️ Lewati Soal
+    </button>
+
+    <button onclick="restartGame()">
+        🔄 Ulangi Game
+    </button>
+</div>
+
+</div>
+
+<div class="result" id="result">
+    <div class="big">🏆</div>
+    <h2>Permainan Selesai!</h2>
+    <p id="finalScore"></p>
+    <p id="message" style="margin:15px"></p>
+    <button onclick="restartGame()">Main Lagi</button>
+</div>
+
+<footer>
+    <p>SIMULASI PEMBELAJARAN TKJ</p>
+    <p>Materi: Pengenalan Ekstensi File Komputer</p>
+    <p>👩‍💻 Dibuat oleh: <b>Melati & Destri</b></p>
+    <p>© 2026 - Media Pembelajaran Interaktif</p>
+</footer>
+
+</div>
+
+<script>
+
+// DATA FILE
+const data = [
+ {name:"laporan.docx",type:"Dokumen",icon:"📄"},
+ {name:"presentasi.pptx",type:"Dokumen",icon:"📄"},
+ {name:"data.xlsx",type:"Dokumen",icon:"📄"},
+ {name:"catatan.txt",type:"Dokumen",icon:"📄"},
+ {name:"foto.jpg",type:"Gambar",icon:"🖼️"},
+ {name:"logo.png",type:"Gambar",icon:"🖼️"},
+ {name:"animasi.gif",type:"Gambar",icon:"🖼️"},
+ {name:"desain.svg",type:"Gambar",icon:"🖼️"},
+ {name:"lagu.mp3",type:"Audio",icon:"🎵"},
+ {name:"rekaman.wav",type:"Audio",icon:"🎵"},
+ {name:"suara.ogg",type:"Audio",icon:"🎵"},
+ {name:"musik.flac",type:"Audio",icon:"🎵"},
+ {name:"film.mp4",type:"Video",icon:"🎬"},
+ {name:"video.avi",type:"Video",icon:"🎬"},
+ {name:"rekaman.mkv",type:"Video",icon:"🎬"},
+ {name:"klip.mov",type:"Video",icon:"🎬"},
+ {name:"aplikasi.exe",type:"Aplikasi",icon:"⚙️"},
+ {name:"program.apk",type:"Aplikasi",icon:"⚙️"},
+ {name:"setup.msi",type:"Aplikasi",icon:"⚙️"},
+ {name:"script.bat",type:"Aplikasi",icon:"⚙️"}
+];
+
+const categoryData = [
+ {name:"Dokumen",icon:"📄",desc:"File teks dan dokumen"},
+ {name:"Gambar",icon:"🖼️",desc:"File gambar dan desain"},
+ {name:"Audio",icon:"🎵",desc:"File suara dan musik"},
+ {name:"Video",icon:"🎬",desc:"File video"},
+ {name:"Aplikasi",icon:"⚙️",desc:"Program komputer"}
+];
+
+let questions = [];
+let selected = null;
+let score = 0;
+let correct = 0;
+let seconds = 0;
+let timerInterval;
+let gameEnded = false;
+
+// ELEMEN HTML
+const filesEl = document.getElementById("files");
+const categoriesEl = document.getElementById("categories");
+
+// ACAK DATA
+function shuffle(arr) {
+    return [...arr].sort(() => Math.random() - .5);
+}
+
+// TAMPILKAN KATEGORI
+function renderCategories() {
+    categoriesEl.innerHTML = "";
+
+    categoryData.forEach(cat => {
+        const el = document.createElement("div");
+        el.className = "category";
+        el.dataset.type = cat.name;
+
+        el.innerHTML = `
+            <span class="emoji">${cat.icon}</span>
+            <h3>${cat.name}</h3>
+            <small>${cat.desc}</small>
+        `;
+
+        el.onclick = () => {
+            if(selected !== null) {
+                checkAnswer(selected,cat.name);
+            }
+        };
+
+        el.ondragover = e => {
+            e.preventDefault();
+            el.classList.add("over");
+        };
+
+        el.ondragleave = () => {
+            el.classList.remove("over");
+        };
+
+        el.ondrop = e => {
+            e.preventDefault();
+            el.classList.remove("over");
+            const index = Number(e.dataTransfer.getData("text"));
+            if(Number.isInteger(index)) {
+                checkAnswer(index,cat.name);
+            }
+        };
+
+        categoriesEl.appendChild(el);
+    });
+}
+
+// TAMPILKAN FILE
+function renderFiles() {
+    filesEl.innerHTML = "";
+
+    questions.forEach((file,index) => {
+        if(file.done) return;
+
+        const el = document.createElement("div");
+        el.className = "file";
+        el.draggable = true;
+
+        el.innerHTML = `
+            <span class="emoji">${file.icon}</span>
+            <strong>${file.name}</strong>
+        `;
+
+        if(selected === index) {
+            el.classList.add("selected");
+        }
+
+        el.onclick = () => {
+            selected = index;
+            renderFiles();
+
+            showFeedback(
+                "Pilih kategori yang cocok untuk "+file.name,
+                "good"
+            );
+        };
+
+        el.ondragstart = e => {
+            e.dataTransfer.setData("text",index);
+        };
+
+        filesEl.appendChild(el);
+    });
+
+    document.getElementById("remaining").textContent =
+        questions.filter(f=>!f.done).length;
+}
+
+// CEK JAWABAN
+function checkAnswer(index,type) {
+    if(gameEnded || !questions[index] || questions[index].done) return;
+
+    const file = questions[index];
+
+    if(file.type === type) {
+        score += 10;
+        correct++;
+        file.done = true;
+
+        showFeedback(
+            "✅ BENAR! "+file.name+
+            " termasuk kategori "+type+". +10 poin",
+            "good"
+        );
+
+        playSound(true);
+
+    } else {
+        score = Math.max(0,score-5);
+
+        showFeedback(
+            "❌ Kurang tepat! "+file.name+
+            " bukan kategori "+type+". Coba kategori lain! -5 poin",
+            "bad"
+        );
+
+        playSound(false);
+    }
+
+    selected = null;
+
+    updateStats();
+    renderFiles();
+
+    if(questions.every(f=>f.done)) {
+        setTimeout(endGame,1000);
+    }
+}
+
+// PESAN FEEDBACK
+function showFeedback(message,type) {
+    const el = document.getElementById("feedback");
+    el.textContent = message;
+    el.className = "feedback "+type;
+}
+
+// UPDATE SKOR
+function updateStats() {
+    document.getElementById("score").textContent = score;
+    document.getElementById("correct").textContent = correct;
+
+    document.getElementById("progress").style.width =
+        (correct/20*100)+"%";
+}
+
+// LEWATI SOAL
+function skipQuestion() {
+    if(gameEnded) return;
+
+    const index = questions.findIndex(f=>!f.done);
+
+    if(index < 0) return;
+
+    const file = questions[index];
+
+    showFeedback(
+        "⏭️ Jawabannya: "+file.name+
+        " termasuk kategori "+file.type+".",
+        "bad"
+    );
+
+    file.done = true;
+    selected = null;
+
+    renderFiles();
+
+    if(questions.every(f=>f.done)) {
+        setTimeout(endGame,1000);
+    }
+}
+
+// EFEK SUARA
+function playSound(success) {
+    try {
+        const ctx = new (
+            window.AudioContext || window.webkitAudioContext
+        )();
+
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+
+        oscillator.frequency.value = success ? 700 : 180;
+        gain.gain.value = .08;
+
+        oscillator.start();
+        oscillator.stop(ctx.currentTime + .15);
+
+    } catch(e) {}
+}
+
+// TIMER
+function startTimer() {
+    clearInterval(timerInterval);
+    seconds = 0;
+
+    timerInterval = setInterval(()=>{
+        seconds++;
+
+        let min = String(Math.floor(seconds/60)).padStart(2,"0");
+        let sec = String(seconds%60).padStart(2,"0");
+
+        document.getElementById("timer").textContent =
+            min+":"+sec;
+
+    },1000);
+}
+
+// SELESAI GAME
+function endGame() {
+    if(gameEnded) return;
+
+    gameEnded = true;
+    clearInterval(timerInterval);
+
+    document.getElementById("game").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    const percentage = Math.round(correct/20*100);
+
+    document.getElementById("finalScore").innerHTML =
+        "Skor akhir: <b>"+score+"</b><br>"+
+        "Jawaban benar: "+correct+" dari 20 soal<br>"+
+        "Ketepatan: "+percentage+"%";
+
+    let msg =
+        percentage===100
+        ? "Luar biasa! Kamu ahli ekstensi file! 🌟"
+        : percentage>=75
+        ? "Hebat! Pengetahuan ekstensi file kamu bagus! 👏"
+        : percentage>=50
+        ? "Bagus! Terus tingkatkan kemampuanmu! 💪"
+        : "Jangan menyerah! Pelajari kembali jenis ekstensi file ya! 📚";
+
+    document.getElementById("message").textContent = msg;
+}
+
+// MULAI ULANG GAME
+function restartGame() {
+    score = 0;
+    correct = 0;
+    selected = null;
+    gameEnded = false;
+
+    questions = shuffle(data).map(f=>({
+        ...f,
+        done:false
+    }));
+
+    document.getElementById("game").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    document.getElementById("feedback").className = "feedback";
+    document.getElementById("timer").textContent = "00:00";
+
+    updateStats();
+    renderCategories();
+    renderFiles();
+    startTimer();
+}
+
+// JALANKAN GAME
+restartGame();
+
+</script>
+
+</body>
+</html>
