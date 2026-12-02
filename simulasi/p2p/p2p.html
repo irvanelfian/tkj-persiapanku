@@ -1,1 +1,1405 @@
 
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Jaringan Peer-to-Peer</title>
+
+<style>
+:root {
+  --dark: #244b35;
+  --green: #39794c;
+  --light: #eaf4e9;
+  --mint: #d3e8d1;
+  --text: #263b2c;
+  --red: #d9534f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f7f0;
+  color: var(--text);
+}
+
+header {
+  background: linear-gradient(120deg, #244b35, #579766);
+  color: white;
+  padding: 27px 15px;
+  text-align: center;
+}
+
+header h1 { margin: 0 0 10px; }
+header p { margin: 5px; }
+
+.author {
+  color: #e0f4df;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.container {
+  width: min(1150px, 94%);
+  margin: 22px auto;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: white;
+  padding: 17px;
+  border-radius: 13px;
+  text-align: center;
+  box-shadow: 0 3px 12px #244b3510;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+  color: var(--green);
+  margin-bottom: 5px;
+}
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px #244b3510;
+}
+
+.panel h2 {
+  color: var(--dark);
+  margin-top: 0;
+}
+
+.topology {
+  background: #f7fbf5;
+  border: 1px solid #d6e7d4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#networkSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 300px;
+}
+
+.connection {
+  stroke: #8bb795;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 5;
+}
+
+.pc-node {
+  cursor: pointer;
+}
+
+.pc-node rect {
+  fill: #e5f2e3;
+  stroke: #61966c;
+  stroke-width: 2;
+  rx: 12;
+  transition: .2s;
+}
+
+.pc-node:hover rect {
+  fill: #d3e8d1;
+  stroke: #d49b2c;
+  stroke-width: 4;
+}
+
+.pc-node text {
+  fill: #244b35;
+  font-weight: bold;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.pc-node .pc-icon { font-size: 29px; }
+.pc-node .pc-name { font-size: 13px; }
+.pc-node .pc-ip {
+  font-size: 9px;
+  font-weight: normal;
+}
+
+.packet {
+  fill: #e4a82e;
+  stroke: white;
+  stroke-width: 2;
+}
+
+button {
+  border: none;
+  background: var(--green);
+  color: white;
+  padding: 11px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: .2s;
+}
+
+button:hover {
+  background: var(--dark);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+button.secondary { background: #789b7d; }
+button.danger { background: var(--red); }
+button.yellow { background: #bd8b29; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+
+input, select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #b8d0b9;
+  border-radius: 8px;
+  background: #fbfefb;
+  color: var(--text);
+  font-size: 14px;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #91bd94;
+}
+
+.message {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.info {
+  background: #f1f8ef;
+  padding: 12px;
+  border-radius: 9px;
+  margin-top: 12px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.progress-bg {
+  height: 13px;
+  background: #e2eee1;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 13px;
+}
+
+.progress {
+  height: 100%;
+  width: 0%;
+  background: #4c9b5e;
+  transition: width .1s linear;
+}
+
+.file-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.file-item {
+  background: #f1f7ef;
+  border: 1px solid #d8e8d5;
+  padding: 11px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.file-item button {
+  padding: 7px 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.log {
+  max-height: 220px;
+  overflow-y: auto;
+  background: #f6faf5;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.log-entry {
+  border-bottom: 1px solid #e0eae0;
+  padding: 5px 0;
+}
+
+.lesson {
+  background: #eff7ed;
+  padding: 14px;
+  border-radius: 10px;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #14291dcc;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.modal-content {
+  background: white;
+  width: min(550px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 15px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-header h2 { margin: 0; }
+
+footer {
+  text-align: center;
+  padding: 22px;
+  background: var(--dark);
+  color: white;
+  margin-top: 30px;
+  line-height: 1.8;
+}
+
+@media(max-width: 700px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+  .panel { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌐 SIMULASI JARINGAN PEER-TO-PEER</h1>
+  <p>Belajar konfigurasi jaringan dan berbagi file antar komputer</p>
+  <div class="author">Dibuat oleh: DESTRI WANTI | Kelas XI TKJ</div>
+</header>
+
+<div class="container">
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="pcCount">4</strong>
+      Jumlah Komputer
+    </div>
+    <div class="stat">
+      <strong id="fileCount">0</strong>
+      Total File
+    </div>
+    <div class="stat">
+      <strong id="transferCount">0</strong>
+      Transfer Berhasil
+    </div>
+    <div class="stat">
+      <strong id="networkStatus">AKTIF</strong>
+      Status Jaringan
+    </div>
+  </div>
+
+  <!-- TOPOLOGI JARINGAN -->
+  <section class="panel">
+    <h2>🖥️ Topologi Jaringan P2P</h2>
+    <p>Klik komputer untuk melihat informasi dan file di dalamnya.</p>
+
+    <div class="topology">
+      <svg id="networkSvg" viewBox="0 0 800 440"
+           xmlns="http://www.w3.org/2000/svg">
+        <g id="connections"></g>
+        <g id="computers"></g>
+        <g id="packets"></g>
+      </svg>
+    </div>
+
+    <div class="controls">
+      <button onclick="addPC()">＋ Tambah Komputer</button>
+      <button class="danger" onclick="removePC()">－ Hapus Komputer Terakhir</button>
+    </div>
+
+    <div id="topologyMessage" class="message"></div>
+  </section>
+
+  <!-- KONFIGURASI DAN TRANSFER -->
+  <div class="grid">
+
+    <section class="panel">
+      <h2>🌐 Konfigurasi IP Address</h2>
+      <p>Atur IP Address dan Subnet Mask setiap komputer.</p>
+
+      <label>Pilih Komputer</label>
+      <select id="ipComputer"></select>
+
+      <label>IP Address</label>
+      <input id="ipAddress" type="text"
+             placeholder="Contoh: 192.168.1.1">
+
+      <label>Subnet Mask</label>
+      <select id="subnetMask">
+        <option value="255.255.255.0">255.255.255.0 (/24)</option>
+        <option value="255.255.0.0">255.255.0.0 (/16)</option>
+        <option value="255.0.0.0">255.0.0.0 (/8)</option>
+        <option value="255.255.255.128">255.255.255.128 (/25)</option>
+        <option value="255.255.255.192">255.255.255.192 (/26)</option>
+        <option value="255.255.255.224">255.255.255.224 (/27)</option>
+        <option value="255.255.255.240">255.255.255.240 (/28)</option>
+      </select>
+
+      <div class="controls">
+        <button onclick="saveIPConfig()">💾 Simpan Konfigurasi</button>
+        <button class="secondary" onclick="checkAllNetworks()">Periksa Jaringan</button>
+      </div>
+
+      <div id="ipMessage" class="message"></div>
+      <div id="ipDetails" class="info"></div>
+    </section>
+
+    <section class="panel">
+      <h2>📤 Pengiriman File</h2>
+      <p>Kirim file dari satu komputer ke komputer lain.</p>
+
+      <label>Komputer Pengirim</label>
+      <select id="sender"></select>
+
+      <label>Komputer Penerima</label>
+      <select id="receiver"></select>
+
+      <label>Pilih File</label>
+      <select id="fileSelect"></select>
+
+      <div class="controls">
+        <button id="sendButton" onclick="sendFile()">🚀 Kirim File</button>
+      </div>
+
+      <div id="transferMessage" class="message">
+        Menunggu pengiriman file...
+      </div>
+
+      <div class="progress-bg">
+        <div class="progress" id="progress"></div>
+      </div>
+      <p id="progressText">0%</p>
+    </section>
+
+  </div>
+
+  <!-- FILE MANAGER -->
+  <section class="panel">
+    <h2>📁 File Manager</h2>
+    <p>Tambahkan, lihat, atau hapus file pada komputer pilihan.</p>
+
+    <label>Pilih Komputer</label>
+    <select id="fileComputer"></select>
+
+    <div class="controls">
+      <button onclick="addFile()">＋ Tambah File</button>
+      <button class="secondary" onclick="renderFiles()">↻ Refresh</button>
+    </div>
+
+    <div id="fileList" class="file-list"></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="panel">
+    <h2>📋 Log Aktivitas Jaringan</h2>
+    <div class="log" id="activityLog">
+      <div class="log-entry">Sistem simulasi siap digunakan.</div>
+    </div>
+    <div class="controls">
+      <button class="secondary" onclick="clearLog()">Hapus Log</button>
+    </div>
+  </section>
+
+  <!-- MATERI -->
+  <section class="panel">
+    <h2>📚 Materi Pembelajaran</h2>
+
+    <div class="lesson">
+      <h3>Apa itu Peer-to-Peer?</h3>
+      Peer-to-Peer (P2P) adalah jaringan komputer yang memungkinkan
+      setiap komputer saling berbagi sumber daya secara langsung
+      tanpa server pusat khusus.
+    </div>
+
+    <div class="lesson">
+      <h3>Apa itu IP Address?</h3>
+      IP Address adalah alamat numerik yang digunakan untuk
+      mengidentifikasi perangkat dalam jaringan.
+      Contoh: 192.168.1.10.
+    </div>
+
+    <div class="lesson">
+      <h3>Apa itu Subnet Mask?</h3>
+      Subnet Mask digunakan untuk menentukan bagian Network ID
+      dan Host ID dari alamat IP.
+      Contoh: 255.255.255.0.
+    </div>
+
+    <div class="lesson">
+      <h3>Mengapa IP Address harus berbeda?</h3>
+      Setiap komputer dalam jaringan harus memiliki IP unik.
+      Jika dua komputer menggunakan IP yang sama, dapat terjadi konflik IP.
+    </div>
+
+    <div class="lesson">
+      <h3>Bagaimana komputer dapat saling berkomunikasi?</h3>
+      Dalam simulasi ini, kedua komputer harus memiliki IP valid,
+      subnet mask yang sama, dan Network ID yang sama.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  SIMULASI JARINGAN PEER-TO-PEER<br>
+  DESTRI WANTI | XI TKJ
+</footer>
+
+<!-- MODAL DETAIL KOMPUTER -->
+<div class="modal" id="pcModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Komputer</h2>
+      <button class="danger" onclick="closeModal()">✕</button>
+    </div>
+
+    <div id="modalInfo" class="info"></div>
+    <h3>📁 Daftar File</h3>
+    <div id="modalFiles" class="file-list"></div>
+
+    <div class="controls">
+      <button onclick="addFileToActivePC()">＋ Tambah File</button>
+      <button class="secondary" onclick="closeModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ======================================
+   1. DATA AWAL KOMPUTER
+====================================== */
+
+let computers = [
+  {
+    id: 1,
+    name: "PC 1",
+    ip: "192.168.1.1",
+    subnet: "255.255.255.0",
+    files: [
+      {name: "Tugas_TKJ.pdf", type: "PDF"},
+      {name: "Foto_Kegiatan.jpg", type: "JPG"},
+      {name: "Musik.mp3", type: "MP3"}
+    ]
+  },
+  {
+    id: 2,
+    name: "PC 2",
+    ip: "192.168.1.2",
+    subnet: "255.255.255.0",
+    files: [
+      {name: "Dokumen.docx", type: "DOCX"},
+      {name: "Data_Siswa.xlsx", type: "XLSX"}
+    ]
+  },
+  {
+    id: 3,
+    name: "PC 3",
+    ip: "192.168.1.3",
+    subnet: "255.255.255.0",
+    files: [
+      {name: "Presentasi.pptx", type: "PPTX"},
+      {name: "Catatan.txt", type: "TXT"}
+    ]
+  },
+  {
+    id: 4,
+    name: "PC 4",
+    ip: "192.168.1.4",
+    subnet: "255.255.255.0",
+    files: [
+      {name: "Laporan.pdf", type: "PDF"}
+    ]
+  }
+];
+
+let activePCId = null;
+let transferTotal = 0;
+let transferBusy = false;
+let animationFrame = null;
+
+/* Posisi tetap untuk maksimal 8 komputer */
+const positions = [
+  {x: 200, y: 100},
+  {x: 400, y: 75},
+  {x: 600, y: 100},
+  {x: 680, y: 220},
+  {x: 600, y: 340},
+  {x: 400, y: 365},
+  {x: 200, y: 340},
+  {x: 120, y: 220}
+];
+
+/* ======================================
+   2. FUNGSI PEMBANTU
+====================================== */
+
+function getPC(id) {
+  return computers.find(pc => String(pc.id) === String(id));
+}
+
+function getSelectedPC(selectId) {
+  return getPC(document.getElementById(selectId).value);
+}
+
+function log(message) {
+  const box = document.getElementById("activityLog");
+  const entry = document.createElement("div");
+
+  entry.className = "log-entry";
+  entry.textContent =
+    new Date().toLocaleTimeString("id-ID") + " — " + message;
+
+  box.prepend(entry);
+}
+
+function clearLog() {
+  document.getElementById("activityLog").innerHTML =
+    '<div class="log-entry">Log aktivitas dibersihkan.</div>';
+}
+
+function updateStats() {
+  const totalFiles = computers.reduce(
+    (total, pc) => total + pc.files.length, 0
+  );
+
+  document.getElementById("pcCount").textContent = computers.length;
+  document.getElementById("fileCount").textContent = totalFiles;
+  document.getElementById("transferCount").textContent = transferTotal;
+  document.getElementById("networkStatus").textContent =
+    computers.length >= 2 ? "AKTIF" : "NONAKTIF";
+}
+
+/* ======================================
+   3. TOPOLOGI SVG
+====================================== */
+
+function render() {
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  const connectionGroup = document.getElementById("connections");
+  const computerGroup = document.getElementById("computers");
+
+  connectionGroup.innerHTML = "";
+  computerGroup.innerHTML = "";
+
+  // Menggambar koneksi antarsemua komputer
+  for (let i = 0; i < computers.length; i++) {
+    for (let j = i + 1; j < computers.length; j++) {
+      const a = positions[i];
+      const b = positions[j];
+
+      const line = document.createElementNS(svgNS, "line");
+
+      line.setAttribute("x1", a.x);
+      line.setAttribute("y1", a.y);
+      line.setAttribute("x2", b.x);
+      line.setAttribute("y2", b.y);
+      line.setAttribute("class", "connection");
+
+      connectionGroup.appendChild(line);
+    }
+  }
+
+  // Menggambar setiap komputer
+  computers.forEach((pc, index) => {
+    const pos = positions[index];
+
+    const group = document.createElementNS(svgNS, "g");
+    group.setAttribute("class", "pc-node");
+    group.setAttribute(
+      "transform",
+      `translate(${pos.x - 55},${pos.y - 38})`
+    );
+
+    const rect = document.createElementNS(svgNS, "rect");
+    rect.setAttribute("width", "110");
+    rect.setAttribute("height", "76");
+
+    const icon = document.createElementNS(svgNS, "text");
+    icon.setAttribute("x", "55");
+    icon.setAttribute("y", "31");
+    icon.setAttribute("class", "pc-icon");
+    icon.textContent = "🖥️";
+
+    const name = document.createElementNS(svgNS, "text");
+    name.setAttribute("x", "55");
+    name.setAttribute("y", "51");
+    name.setAttribute("class", "pc-name");
+    name.textContent = pc.name;
+
+    const ip = document.createElementNS(svgNS, "text");
+    ip.setAttribute("x", "55");
+    ip.setAttribute("y", "66");
+    ip.setAttribute("class", "pc-ip");
+    ip.textContent = pc.ip;
+
+    group.append(rect, icon, name, ip);
+
+    group.addEventListener("click", function() {
+      openPC(pc.id);
+    });
+
+    computerGroup.appendChild(group);
+  });
+
+  updateStats();
+}
+
+/* ======================================
+   4. DROPDOWN KOMPUTER
+====================================== */
+
+function populateSelect(selectId, keepPrevious = true) {
+  const select = document.getElementById(selectId);
+  const previous = select.value;
+
+  select.innerHTML = "";
+
+  computers.forEach(pc => {
+    const option = document.createElement("option");
+    option.value = pc.id;
+    option.textContent = `${pc.name} — ${pc.ip}`;
+    select.appendChild(option);
+  });
+
+  if (
+    keepPrevious &&
+    computers.some(pc => String(pc.id) === String(previous))
+  ) {
+    select.value = previous;
+  }
+}
+
+function fillSelects() {
+  populateSelect("ipComputer");
+  populateSelect("sender");
+  populateSelect("receiver");
+  populateSelect("fileComputer");
+
+  // Pastikan pengirim dan penerima berbeda
+  if (
+    computers.length > 1 &&
+    document.getElementById("sender").value ===
+    document.getElementById("receiver").value
+  ) {
+    document.getElementById("receiver").value = computers[1].id;
+  }
+
+  loadIPConfig();
+  renderFiles();
+  updateFileOptions();
+}
+
+/* ======================================
+   5. VALIDASI IP DAN SUBNET MASK
+====================================== */
+
+function isValidIPv4(ip) {
+  const parts = ip.split(".");
+
+  if (parts.length !== 4) return false;
+
+  return parts.every(part =>
+    /^\d{1,3}$/.test(part) &&
+    Number(part) >= 0 &&
+    Number(part) <= 255
+  );
+}
+
+function isValidSubnet(mask) {
+  if (!isValidIPv4(mask)) return false;
+
+  const bits = mask.split(".")
+    .map(Number)
+    .map(number => number.toString(2).padStart(8, "0"))
+    .join("");
+
+  // Subnet mask harus berupa angka 1 berurutan diikuti angka 0
+  return /^1{1,}0*$/.test(bits);
+}
+
+function ipToNumber(ip) {
+  return ip.split(".").reduce(
+    (total, part) => total * 256 + Number(part),
+    0
+  ) >>> 0;
+}
+
+function sameNetwork(pc1, pc2) {
+  if (!pc1 || !pc2) return false;
+
+  if (pc1.subnet !== pc2.subnet) return false;
+
+  const mask = ipToNumber(pc1.subnet);
+
+  const network1 = (ipToNumber(pc1.ip) & mask) >>> 0;
+  const network2 = (ipToNumber(pc2.ip) & mask) >>> 0;
+
+  return network1 === network2;
+}
+
+/* ======================================
+   6. KONFIGURASI IP ADDRESS
+====================================== */
+
+function loadIPConfig() {
+  const pc = getSelectedPC("ipComputer");
+  if (!pc) return;
+
+  document.getElementById("ipAddress").value = pc.ip;
+  document.getElementById("subnetMask").value = pc.subnet;
+
+  document.getElementById("ipMessage").textContent = "";
+
+  document.getElementById("ipDetails").textContent =
+    `${pc.name} | IP Address: ${pc.ip} | Subnet Mask: ${pc.subnet}`;
+}
+
+function saveIPConfig() {
+  const pc = getSelectedPC("ipComputer");
+
+  if (!pc) return;
+
+  const ip = document.getElementById("ipAddress").value.trim();
+  const subnet = document.getElementById("subnetMask").value;
+  const message = document.getElementById("ipMessage");
+
+  if (!isValidIPv4(ip)) {
+    message.style.color = "red";
+    message.textContent = "❌ Format IP Address tidak valid!";
+    return;
+  }
+
+  if (!isValidSubnet(subnet)) {
+    message.style.color = "red";
+    message.textContent = "❌ Subnet Mask tidak valid!";
+    return;
+  }
+
+  const duplicate = computers.some(other =>
+    other.id !== pc.id && other.ip === ip
+  );
+
+  if (duplicate) {
+    message.style.color = "red";
+    message.textContent = "⚠️ IP Address sudah digunakan komputer lain!";
+    return;
+  }
+
+  pc.ip = ip;
+  pc.subnet = subnet;
+
+  message.style.color = "green";
+  message.textContent = "✅ Konfigurasi berhasil disimpan!";
+
+  log(`${pc.name} menggunakan IP ${ip} dan subnet ${subnet}.`);
+
+  render();
+  fillSelects();
+
+  document.getElementById("ipComputer").value = pc.id;
+  loadIPConfig();
+}
+
+function checkAllNetworks() {
+  let result = "HASIL PEMERIKSAAN JARINGAN\n\n";
+
+  for (let i = 0; i < computers.length; i++) {
+    for (let j = i + 1; j < computers.length; j++) {
+      const a = computers[i];
+      const b = computers[j];
+
+      result += `${a.name} ↔ ${b.name}: `;
+
+      if (a.ip === b.ip) {
+        result += "KONFLIK IP\n";
+      } else if (sameNetwork(a, b)) {
+        result += "SATU JARINGAN\n";
+      } else {
+        result += "BERBEDA JARINGAN\n";
+      }
+    }
+  }
+
+  alert(result);
+}
+
+/* ======================================
+   7. TAMBAH KOMPUTER
+====================================== */
+
+function findAvailableIP() {
+  for (let i = 1; i <= 254; i++) {
+    const candidate = `192.168.1.${i}`;
+
+    if (!computers.some(pc => pc.ip === candidate)) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+function addPC() {
+  if (computers.length >= 8) {
+    alert("Maksimal 8 komputer dalam simulasi.");
+    return;
+  }
+
+  const newIP = findAvailableIP();
+
+  if (!newIP) {
+    alert("Tidak tersedia IP otomatis. Atur IP komputer terlebih dahulu.");
+    return;
+  }
+
+  const newId = computers.length
+    ? Math.max(...computers.map(pc => pc.id)) + 1
+    : 1;
+
+  const newPC = {
+    id: newId,
+    name: "PC " + newId,
+    ip: newIP,
+    subnet: "255.255.255.0",
+    files: [
+      {name: "File_Baru.pdf", type: "PDF"},
+      {name: "Dokumen.txt", type: "TXT"}
+    ]
+  };
+
+  computers.push(newPC);
+
+  render();
+  fillSelects();
+
+  document.getElementById("ipComputer").value = newPC.id;
+  loadIPConfig();
+
+  const message = document.getElementById("topologyMessage");
+  message.style.color = "green";
+  message.textContent =
+    `✅ ${newPC.name} berhasil ditambahkan dengan IP ${newPC.ip}.`;
+
+  log(`${newPC.name} berhasil ditambahkan ke jaringan.`);
+
+  // Gulir ke topologi agar komputer baru terlihat
+  document.getElementById("networkSvg").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+/* ======================================
+   8. HAPUS KOMPUTER
+====================================== */
+
+function removePC() {
+  if (computers.length <= 2) {
+    alert("Minimal harus ada 2 komputer.");
+    return;
+  }
+
+  if (transferBusy) {
+    alert("Tunggu proses transfer selesai sebelum menghapus komputer.");
+    return;
+  }
+
+  const removed = computers[computers.length - 1];
+
+  computers.pop();
+
+  if (activePCId === removed.id) {
+    closeModal();
+  }
+
+  render();
+  fillSelects();
+
+  const message = document.getElementById("topologyMessage");
+  message.style.color = "green";
+  message.textContent = `Komputer ${removed.name} berhasil dihapus.`;
+
+  log(`${removed.name} dihapus dari jaringan.`);
+}
+
+/* ======================================
+   9. FILE MANAGER
+====================================== */
+
+function getFileIcon(type) {
+  const icons = {
+    PDF: "📕",
+    JPG: "🖼️",
+    PNG: "🖼️",
+    MP3: "🎵",
+    MP4: "🎬",
+    DOCX: "📘",
+    XLSX: "📊",
+    PPTX: "📽️",
+    TXT: "📄",
+    ZIP: "🗜️"
+  };
+
+  return icons[type] || "📁";
+}
+
+function renderFiles() {
+  const pc = getSelectedPC("fileComputer");
+  const box = document.getElementById("fileList");
+
+  box.innerHTML = "";
+
+  if (!pc) {
+    box.textContent = "Tidak ada komputer.";
+    return;
+  }
+
+  if (pc.files.length === 0) {
+    box.textContent = "Tidak ada file di komputer ini.";
+  }
+
+  pc.files.forEach((file, index) => {
+    const item = document.createElement("div");
+    item.className = "file-item";
+
+    const name = document.createElement("span");
+    name.textContent = getFileIcon(file.type) + " " + file.name;
+
+    const del = document.createElement("button");
+    del.className = "danger";
+    del.textContent = "Hapus";
+
+    del.addEventListener("click", function() {
+      deleteFile(pc.id, index);
+    });
+
+    item.append(name, del);
+    box.appendChild(item);
+  });
+
+  updateStats();
+}
+
+function addFileToPC(pc) {
+  if (!pc) return;
+
+  const name = prompt("Masukkan nama file beserta ekstensinya:");
+
+  if (name === null) return;
+
+  const cleanName = name.trim();
+
+  if (!/^[^<>:"/\\|?*]+\.[a-zA-Z0-9]{1,10}$/.test(cleanName)) {
+    alert("Nama file harus memiliki ekstensi, misalnya tugas.pdf");
+    return;
+  }
+
+  const exists = pc.files.some(file =>
+    file.name.toLowerCase() === cleanName.toLowerCase()
+  );
+
+  if (exists) {
+    alert("File dengan nama tersebut sudah ada.");
+    return;
+  }
+
+  const type = cleanName.split(".").pop().toUpperCase();
+
+  pc.files.push({
+    name: cleanName,
+    type: type
+  });
+
+  log(`File ${cleanName} ditambahkan ke ${pc.name}.`);
+
+  renderFiles();
+  renderModalFiles();
+  updateFileOptions();
+  render();
+}
+
+function addFile() {
+  addFileToPC(getSelectedPC("fileComputer"));
+}
+
+function deleteFile(pcId, index) {
+  const pc = getPC(pcId);
+
+  if (!pc || !pc.files[index]) return;
+
+  const file = pc.files[index];
+
+  if (!confirm(`Hapus file ${file.name}?`)) return;
+
+  pc.files.splice(index, 1);
+
+  log(`File ${file.name} dihapus dari ${pc.name}.`);
+
+  renderFiles();
+  renderModalFiles();
+  updateFileOptions();
+  render();
+}
+
+/* ======================================
+   10. PILIHAN FILE UNTUK TRANSFER
+====================================== */
+
+function updateFileOptions() {
+  const senderPC = getSelectedPC("sender");
+  const select = document.getElementById("fileSelect");
+
+  select.innerHTML = "";
+
+  if (!senderPC || senderPC.files.length === 0) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Tidak ada file";
+    select.appendChild(option);
+    return;
+  }
+
+  senderPC.files.forEach((file, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = `${getFileIcon(file.type)} ${file.name}`;
+    select.appendChild(option);
+  });
+}
+
+/* ======================================
+   11. MODAL DETAIL KOMPUTER
+====================================== */
+
+function openPC(id) {
+  const pc = getPC(id);
+
+  if (!pc) return;
+
+  activePCId = pc.id;
+
+  document.getElementById("modalTitle").textContent = pc.name;
+
+  renderModalInfo();
+  renderModalFiles();
+
+  document.getElementById("pcModal").style.display = "flex";
+}
+
+function renderModalInfo() {
+  const pc = getPC(activePCId);
+
+  if (!pc) return;
+
+  const box = document.getElementById("modalInfo");
+  box.textContent =
+    `IP Address: ${pc.ip} | Subnet Mask: ${pc.subnet} | Jumlah File: ${pc.files.length}`;
+}
+
+function renderModalFiles() {
+  const box = document.getElementById("modalFiles");
+  const pc = getPC(activePCId);
+
+  box.innerHTML = "";
+
+  if (!pc) return;
+
+  if (pc.files.length === 0) {
+    box.textContent = "Tidak ada file.";
+    return;
+  }
+
+  pc.files.forEach(file => {
+    const item = document.createElement("div");
+    item.className = "file-item";
+    item.textContent = getFileIcon(file.type) + " " + file.name;
+    box.appendChild(item);
+  });
+}
+
+function addFileToActivePC() {
+  addFileToPC(getPC(activePCId));
+}
+
+function closeModal() {
+  document.getElementById("pcModal").style.display = "none";
+  activePCId = null;
+}
+
+/* ======================================
+   12. TRANSFER FILE
+====================================== */
+
+function sendFile() {
+  if (transferBusy) {
+    alert("Masih ada proses pengiriman file.");
+    return;
+  }
+
+  const senderPC = getSelectedPC("sender");
+  const receiverPC = getSelectedPC("receiver");
+  const fileIndex = Number(document.getElementById("fileSelect").value);
+
+  if (!senderPC || !receiverPC) {
+    alert("Pilih komputer pengirim dan penerima.");
+    return;
+  }
+
+  if (senderPC.id === receiverPC.id) {
+    alert("Pengirim dan penerima tidak boleh komputer yang sama.");
+    return;
+  }
+
+  const file = senderPC.files[fileIndex];
+
+  if (!file) {
+    alert("Tidak ada file yang dapat dikirim.");
+    return;
+  }
+
+  if (
+    !isValidIPv4(senderPC.ip) ||
+    !isValidIPv4(receiverPC.ip) ||
+    !isValidSubnet(senderPC.subnet) ||
+    !isValidSubnet(receiverPC.subnet)
+  ) {
+    alert("Konfigurasi IP atau Subnet Mask tidak valid.");
+    return;
+  }
+
+  if (senderPC.ip === receiverPC.ip) {
+    alert("⚠️ Konflik IP Address! Kedua komputer memiliki IP yang sama.");
+    return;
+  }
+
+  if (!sameNetwork(senderPC, receiverPC)) {
+    alert(
+      "❌ PENGIRIMAN GAGAL!\n\n" +
+      senderPC.name + " dan " + receiverPC.name +
+      " tidak berada dalam jaringan yang sama.\n\n" +
+      "Periksa IP Address dan Subnet Mask."
+    );
+
+    log(`Transfer gagal: ${senderPC.name} dan ${receiverPC.name} berbeda jaringan.`);
+    return;
+  }
+
+  if (receiverPC.files.some(f =>
+    f.name.toLowerCase() === file.name.toLowerCase()
+  )) {
+    alert("File dengan nama yang sama sudah ada di komputer penerima.");
+    return;
+  }
+
+  transferBusy = true;
+
+  document.getElementById("sendButton").disabled = true;
+  document.getElementById("transferMessage").textContent =
+    `📤 Mengirim ${file.name} dari ${senderPC.name} ke ${receiverPC.name}...`;
+
+  document.getElementById("progress").style.width = "0%";
+  document.getElementById("progressText").textContent = "0%";
+
+  log(`Memulai transfer ${file.name}: ${senderPC.name} → ${receiverPC.name}.`);
+
+  animatePacket(senderPC, receiverPC, file);
+}
+
+function animatePacket(senderPC, receiverPC, file) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const packetGroup = document.getElementById("packets");
+
+  packetGroup.innerHTML = "";
+
+  const packet = document.createElementNS(svgNS, "circle");
+  packet.setAttribute("r", "10");
+  packet.setAttribute("class", "packet");
+
+  packetGroup.appendChild(packet);
+
+  const senderIndex = computers.findIndex(pc => pc.id === senderPC.id);
+  const receiverIndex = computers.findIndex(pc => pc.id === receiverPC.id);
+
+  const startPosition = positions[senderIndex];
+  const endPosition = positions[receiverIndex];
+
+  const duration = 3500;
+  const startTime = performance.now();
+
+  function step(now) {
+    const t = Math.min((now - startTime) / duration, 1);
+    const eased = t * t * (3 - 2 * t);
+
+    const x = startPosition.x +
+      (endPosition.x - startPosition.x) * eased;
+
+    const y = startPosition.y +
+      (endPosition.y - startPosition.y) * eased;
+
+    packet.setAttribute("cx", x);
+    packet.setAttribute("cy", y);
+
+    const percent = Math.round(t * 100);
+
+    document.getElementById("progress").style.width = percent + "%";
+    document.getElementById("progressText").textContent = percent + "%";
+
+    if (t < 1) {
+      animationFrame = requestAnimationFrame(step);
+    } else {
+      finishTransfer(senderPC, receiverPC, file);
+    }
+  }
+
+  animationFrame = requestAnimationFrame(step);
+}
+
+function finishTransfer(senderPC, receiverPC, file) {
+  // Pastikan komputer masih ada di jaringan
+  if (!getPC(senderPC.id) || !getPC(receiverPC.id)) {
+    transferBusy = false;
+    document.getElementById("sendButton").disabled = false;
+    document.getElementById("packets").innerHTML = "";
+    return;
+  }
+
+  receiverPC.files.push({
+    name: file.name,
+    type: file.type
+  });
+
+  transferTotal++;
+  transferBusy = false;
+  animationFrame = null;
+
+  document.getElementById("sendButton").disabled = false;
+  document.getElementById("transferMessage").textContent =
+    `✅ File ${file.name} berhasil diterima oleh ${receiverPC.name}!`;
+
+  document.getElementById("progress").style.width = "100%";
+  document.getElementById("progressText").textContent = "100%";
+
+  document.getElementById("packets").innerHTML = "";
+
+  log(`Berhasil! ${file.name} diterima oleh ${receiverPC.name}.`);
+
+  render();
+  renderFiles();
+  renderModalInfo();
+  renderModalFiles();
+  updateFileOptions();
+
+  alert(
+    "✅ TRANSFER BERHASIL!\n\n" +
+    "File: " + file.name + "\n" +
+    "Pengirim: " + senderPC.name + "\n" +
+    "Penerima: " + receiverPC.name + "\n" +
+    "IP Penerima: " + receiverPC.ip
+  );
+}
+
+/* ======================================
+   13. EVENT DAN INISIALISASI
+====================================== */
+
+document.getElementById("ipComputer")
+  .addEventListener("change", loadIPConfig);
+
+document.getElementById("fileComputer")
+  .addEventListener("change", renderFiles);
+
+document.getElementById("sender")
+  .addEventListener("change", updateFileOptions);
+
+// Tutup modal jika area luar diklik
+document.getElementById("pcModal")
+  .addEventListener("click", function(event) {
+    if (event.target === this) {
+      closeModal();
+    }
+  });
+
+function initialize() {
+  render();
+  fillSelects();
+
+  document.getElementById("receiver").value = computers[1].id;
+  updateFileOptions();
+
+  log("Jaringan P2P berhasil diinisialisasi.");
+  log("4 komputer awal siap digunakan.");
+}
+
+initialize();
+
+</script>
+</body>
+</html>
