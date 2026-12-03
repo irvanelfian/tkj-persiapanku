@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P5 Experience - XI TKJ</title>
+<style>
+:root{
+ --bg:#101827;--panel:#1b2940;--panel2:#243650;
+ --blue:#42b9f5;--green:#55d6a0;--yellow:#ffd166;
+ --white:#f4f7fc;--muted:#aab8cc;--pink:#ff8da1;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--white);
+ font-family:Arial,sans-serif;overflow:hidden;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{height:100vh;display:flex;flex-direction:column}
+.top{
+ height:65px;padding:0 5%;display:flex;align-items:center;
+ justify-content:space-between;background:#111e30;
+ border-bottom:1px solid #30435e;flex-shrink:0;
+}
+.brand{font-weight:bold;letter-spacing:1px}
+.brand span{color:var(--blue)}
+.counter{color:var(--muted);font-size:13px}
+.progress{height:4px;background:#293950}
+.progress div{
+ height:100%;background:var(--green);width:0;
+ transition:.4s;
+}
+.stage{
+ flex:1;overflow-y:auto;display:flex;align-items:center;
+ justify-content:center;padding:25px 5%;
+}
+.slide{width:100%;max-width:1100px;display:none;animation:enter .55s ease}
+.slide.active{display:block}
+@keyframes enter{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.eyebrow{
+ color:var(--green);font-size:12px;font-weight:bold;
+ letter-spacing:3px;text-transform:uppercase
+}
+h1{font-size:clamp(34px,6vw,65px);line-height:1.08;margin:15px 0}
+h2{font-size:clamp(27px,4vw,42px);margin:10px 0 20px}
+h3{margin:8px 0}
+p{color:var(--muted);line-height:1.7}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center}
+.hero-art{width:100%;max-width:380px;margin:auto;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.tag{
+ display:inline-block;padding:9px 16px;border:1px solid #46627e;
+ border-radius:30px;color:var(--blue);font-size:13px
+}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{
+ background:var(--panel);border:1px solid #30435e;
+ padding:20px;border-radius:17px;transition:.25s
+}
+.card:hover{transform:translateY(-5px);border-color:var(--blue)}
+.card .emoji{font-size:35px}
+.big{font-size:30px;font-weight:bold;color:var(--green);margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.food{
+ display:flex;gap:20px;align-items:center;
+ background:var(--panel);padding:20px;border-radius:17px;
+ border:1px solid #30435e
+}
+.food svg{width:105px;flex-shrink:0}
+.food strong{font-size:21px}
+.food .price{color:var(--yellow);font-weight:bold;font-size:18px}
+.highlight{color:var(--yellow)}
+.note{
+ padding:15px 18px;border-left:4px solid var(--green);
+ background:#1b3440;border-radius:5px;margin-top:18px;
+ color:#d9f7e9;line-height:1.6
+}
+.group-title{
+ padding:13px;border-radius:10px 10px 0 0;background:#24506b
+}
+.group-title.orange{background:#704b28}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.person{
+ background:#2b3d57;border:1px solid #425775;
+ border-radius:20px;padding:8px 12px;font-size:13px
+}
+.orange-text{color:#ffbd77}
+.task{
+ display:flex;gap:12px;padding:13px 0;
+ border-bottom:1px solid #35465d;color:#dce6f4;line-height:1.5
+}
+.task input{accent-color:var(--green);width:19px;height:19px}
+.controls{
+ height:72px;background:#111e30;border-top:1px solid #30435e;
+ display:flex;align-items:center;justify-content:center;
+ gap:12px;flex-shrink:0
+}
+.btn{
+ padding:12px 22px;border:0;border-radius:9px;
+ background:var(--blue);color:#102337;font-weight:bold
+}
+.btn.secondary{background:#2c405b;color:white;border:1px solid #50627d}
+.btn.green{background:var(--green)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+input[type=number],select{
+ background:#101e30;border:1px solid #49627f;
+ border-radius:8px;color:white;padding:10px;width:100%
+}
+.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:7px}
+.result{
+ background:#102e35;border:1px solid #34715e;
+ padding:17px;border-radius:12px
+}
+.result strong{font-size:24px;color:var(--green)}
+.draw-box{
+ background:var(--panel);padding:25px;border-radius:18px;
+ text-align:center;border:1px solid #405875
+}
+.draw-number{
+ font-size:85px;font-weight:bold;color:var(--yellow);min-height:105px
+}
+.ticket{
+ display:inline-block;background:#fff0c5;color:#443319;
+ padding:12px 22px;border-radius:8px;font-weight:bold;
+ transform:rotate(-3deg);margin:12px
+}
+.footer-info{font-size:12px;color:#8498b3;text-align:center;margin-top:15px}
+.quiz-option{
+ display:block;width:100%;text-align:left;margin:9px 0;
+ background:#293d58;color:white;border:1px solid #49627f;
+ border-radius:9px;padding:13px
+}
+.quiz-option:hover{border-color:var(--blue)}
+.quiz-option.selected{background:#24506b;border-color:var(--green)}
+.answer{color:var(--green);font-weight:bold;margin-top:12px}
+@media(max-width:700px){
+ .hero,.two,.grid{grid-template-columns:1fr}
+ .hero-art{max-width:190px}
+ .stage{padding:20px 5%;align-items:flex-start}
+ .food{gap:10px}.food svg{width:75px}
+ .top{height:55px}.controls{height:65px}
+ .btn{padding:10px 12px;font-size:12px}
+ .draw-number{font-size:65px}
+ .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="top">
+ <div class="brand">P5 <span>EXPERIENCE</span></div>
+ <div class="counter" id="counter">SLIDE 01 / 12</div>
+</header>
+<div class="progress"><div id="bar"></div></div>
+
+<main class="stage">
+
+<!-- 1 PEMBUKA -->
+<section class="slide active">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">Proyek P5 • XI TKJ</div>
+   <h1>Belajar,<br>Berwirausaha,<br><span style="color:var(--green)">Berkarya!</span></h1>
+   <p>Kegiatan P5 tanggal 17. Saatnya seluruh kelas berpartisipasi, berkreasi, menghias stand, dan belajar menjalankan usaha secara langsung.</p>
+   <span class="tag">17 • HARI KEGIATAN P5</span>
+   <p style="margin-top:25px">Mari rencanakan kegiatan kita bersama!</p>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 340" fill="none">
+   <circle cx="200" cy="160" r="130" fill="#1d3953"/>
+   <path d="M100 190 Q200 260 300 190 L275 260 Q200 300 125 260Z" fill="#42b9f5"/>
+   <path d="M120 185 Q200 215 280 185" stroke="#a6eaff" stroke-width="7"/>
+   <rect x="145" y="90" width="110" height="100" rx="12" fill="#55d6a0"/>
+   <path d="M160 90 Q200 35 240 90" stroke="#ffd166" stroke-width="9" fill="none"/>
+   <circle cx="200" cy="135" r="25" fill="#ffd166"/>
+   <path d="M190 135 L198 143 L215 123" stroke="#243650" stroke-width="6" stroke-linecap="round"/>
+   <path d="M65 85 L90 55 M310 90 L340 60 M320 245 L350 260" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+ </div>
+</section>
+
+<!-- 2 GAMBARAN -->
+<section class="slide">
+ <div class="eyebrow">01 • Gambaran Kegiatan</div>
+ <h2>Apa yang akan kita lakukan?</h2>
+ <p>Kegiatan ini melibatkan seluruh kelas. Setiap kelas akan memiliki stand yang ditentukan melalui pengundian nomor.</p>
+ <div class="grid">
+  <div class="card"><div class="emoji">🏫</div><h3>Semua Kelas</h3><p>Setiap kelas berpartisipasi dalam kegiatan P5.</p></div>
+  <div class="card"><div class="emoji">🎪</div><h3>Stand Acak</h3><p>Ketua kelas mengambil nomor stand melalui undian.</p></div>
+  <div class="card"><div class="emoji">🎨</div><h3>Wajib Menghias</h3><p>Setiap kelas wajib menghias stand agar menarik.</p></div>
+  <div class="card"><div class="emoji">🧑‍🍳</div><h3>Siswa Berjualan</h3><p>Siswa menjadi pelaksana utama penjualan.</p></div>
+  <div class="card"><div class="emoji">🎟️</div><h3>Sistem Kupon</h3><p>Transaksi menggunakan kupon senilai Rp5.000.</p></div>
+  <div class="card"><div class="emoji">📋</div><h3>Pembagian Rapor</h3><p>Guru mempersiapkan rapor karena kegiatan bertepatan dengan pembagian rapor.</p></div>
+ </div>
+ <div class="note">P5 bukan hanya tentang berjualan, tetapi juga kerja sama, kreativitas, tanggung jawab, dan kewirausahaan.</div>
+</section>
+
+<!-- 3 MENU -->
+<section class="slide">
+ <div class="eyebrow">02 • Rencana XI TKJ</div>
+ <h2>Menu usaha XI TKJ</h2>
+ <p>XI TKJ merencanakan tiga menu. Dua menu makanan diproduksi masing-masing 15 porsi. Minuman dibahas dalam perencanaan kelompok.</p>
+
+ <div class="two">
+  <div class="food">
+   <svg viewBox="0 0 120 120">
+    <path d="M15 60 Q60 115 105 60Z" fill="#e7f4fa"/>
+    <path d="M20 57 Q60 85 100 57" fill="#d4a64e"/>
+    <path d="M32 52 Q45 15 62 45 Q83 10 93 55" fill="#b86b35"/>
+    <path d="M38 45 Q45 20 55 42 M75 42 Q82 20 89 46" stroke="#55d6a0" stroke-width="6"/>
+    <circle cx="50" cy="50" r="5" fill="#ffdf72"/>
+    <circle cx="76" cy="54" r="5" fill="#ffdf72"/>
+   </svg>
+   <div>
+    <strong>Mie Aceh</strong>
+    <p>Target produksi</p>
+    <div class="big">15 Porsi</div>
+    <div class="price">Rp5.000 / porsi</div>
+   </div>
+  </div>
+
+  <div class="food">
+   <svg viewBox="0 0 120 120">
+    <ellipse cx="60" cy="65" rx="48" ry="35" fill="#f1bc56"/>
+    <path d="M24 60 Q60 10 96 60 Q80 95 60 92 Q35 90 24 60" fill="#d98a37"/>
+    <path d="M37 55 Q60 30 83 55" stroke="#ffe49c" stroke-width="7" fill="none"/>
+    <path d="M45 62 L73 78 M75 60 L52 80" stroke="#8d4d2c" stroke-width="4"/>
+   </svg>
+   <div>
+    <strong>Martabak Telur</strong>
+    <p>Target produksi</p>
+    <div class="big orange-text">15 Porsi</div>
+    <div class="price">Rp5.000 / porsi</div>
+   </div>
+  </div>
+
+  <div class="food">
+   <svg viewBox="0 0 120 120">
+    <path d="M35 20 L85 20 L78 100 L42 100Z" fill="#b9f0d4" opacity=".9"/>
+    <path d="M40 55 L80 55 L76 96 L44 96Z" fill="#55d6a0"/>
+    <circle cx="53" cy="60" r="11" fill="#e9ef87"/>
+    <circle cx="68" cy="75" r="9" fill="#e9ef87"/>
+    <circle cx="60" cy="87" r="3" fill="#243650"/>
+    <path d="M60 20 L85 5" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>
+   </svg>
+   <div>
+    <strong>Es Lemon Selasih</strong>
+    <p>Menu minuman pendamping</p>
+    <div class="big">Dibahas</div>
+    <div class="price">Jumlah dan anggaran ditentukan</div>
+   </div>
+  </div>
+ </div>
+ <div class="note">Semua makanan disajikan menggunakan mika per porsi. Tentukan ukuran porsi dan standar penyajian agar konsisten.</div>
+</section>
+
+<!-- 4 KUPON -->
+<section class="slide">
+ <div class="eyebrow">03 • Sistem Penjualan</div>
+ <h2>Bagaimana sistem kupon bekerja?</h2>
+ <div class="hero">
+  <div>
+   <div class="ticket">KUPON P5 • Rp5.000</div>
+   <h3>Satu kupon = satu porsi</h3>
+   <p>Pengunjung menggunakan kupon untuk mendapatkan makanan. Siswa yang bertugas di stand menerima kupon sebagai bukti pembayaran.</p>
+   <div class="note">Harga satu kupon: Rp5.000<br>Harga jual satu porsi: Rp5.000</div>
+  </div>
+  <div class="card">
+   <h3>Simulasi Penjualan</h3>
+   <p>Mie Aceh: 15 × Rp5.000</p>
+   <h3 style="color:var(--green)">Rp75.000</h3>
+   <p>Martabak Telur: 15 × Rp5.000</p>
+   <h3 style="color:var(--green)">Rp75.000</h3>
+   <hr style="border-color:#40536d">
+   <p>Total 30 porsi jika terjual habis:</p>
+   <h2 class="highlight">Rp150.000</h2>
+   <p>Belum termasuk pendapatan minuman.</p>
+  </div>
+ </div>
+ <p class="footer-info">Pendapatan kotor belum dikurangi biaya bahan, kemasan, dan biaya lainnya.</p>
+</section>
+
+<!-- 5 KELOMPOK -->
+<section class="slide">
+ <div class="eyebrow">04 • Pembagian Tim</div>
+ <h2>Dua kelompok, dua tanggung jawab</h2>
+ <p>Masing-masing kelompok bertanggung jawab merencanakan menu, menghitung kebutuhan bahan, anggaran, jumlah porsi, dan penyajian.</p>
+ <div class="two">
+  <div class="card" style="padding:0;overflow:hidden">
+   <div class="group-title"><h3>🍜 KELOMPOK 1 • MIE ACEH</h3></div>
+   <div style="padding:18px">
+    <div class="big">15 Porsi</div>
+    <div class="people">
+     <span class="person">Jesika</span>
+     <span class="person">Dwi</span>
+     <span class="person">Nabila</span>
+     <span class="person">Naura</span>
+     <span class="person">Amel</span>
+     <span class="person">Cindy</span>
+     <span class="person">Ferdita</span>
+     <span class="person">Chika</span>
+    </div>
+    <p>Fokus: resep, bahan, biaya produksi, ukuran porsi, penyajian, dan perencanaan minuman pendamping sesuai kesepakatan.</p>
+   </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+   <div class="group-title orange"><h3>🥚 KELOMPOK 2 • MARTABAK TELUR</h3></div>
+   <div style="padding:18px">
+    <div class="big orange-text">15 Porsi</div>
+    <div class="people">
+     <span class="person">Destri</span>
+     <span class="person">Dinda</span>
+     <span class="person">Melati</span>
+     <span class="person">Irgi</span>
+     <span class="person">Rezer</span>
+     <span class="person">Alin</span>
+     <span class="person">Naomi</span>
+     <span class="person">Inaya</span>
+     <span class="person">Rindu</span>
+    </div>
+    <p>Fokus: resep, bahan, biaya produksi, ukuran porsi, dan penyajian.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 KALKULATOR -->
+<section class="slide">
+ <div class="eyebrow">05 • Workshop Anggaran</div>
+ <h2>Hitung anggaran kelompok</h2>
+ <p>Masukkan perkiraan biaya bahan dan kemasan. Kalkulator membantu melihat apakah biaya produksi sesuai dengan target penjualan.</p>
+ <div class="card">
+  <div class="two">
+   <div>
+    <div class="field">
+     <label>Menu yang dihitung</label>
+     <select id="menu">
+      <option>Mie Aceh</option>
+      <option>Martabak Telur</option>
+      <option>Es Lemon Selasih</option>
+     </select>
+    </div><br>
+    <div class="field"><label>Target porsi</label><input type="number" id="portions" value="15" min="1"></div><br>
+    <div class="field"><label>Harga jual per porsi (Rp)</label><input type="number" id="selling" value="5000" min="0"></div>
+   </div>
+   <div>
+    <div class="field"><label>Total biaya bahan (Rp)</label><input type="number" id="ingredients" value="0" min="0"></div><br>
+    <div class="field"><label>Biaya kemasan mika (Rp)</label><input type="number" id="packaging" value="0" min="0"></div><br>
+    <div class="field"><label>Biaya tambahan lainnya (Rp)</label><input type="number" id="other" value="0" min="0"></div>
+   </div>
+  </div>
+  <div class="result" style="margin-top:20px">
+   <div class="two">
+    <div><p>Total biaya produksi</p><strong id="totalCost">Rp0</strong></div>
+    <div><p>Biaya per porsi</p><strong id="perPortion">Rp0</strong></div>
+    <div><p>Potensi pendapatan</p><strong id="revenue">Rp75.000</strong></div>
+    <div><p>Estimasi keuntungan</p><strong id="profit">Rp75.000</strong></div>
+   </div>
+   <p id="calcMessage" style="margin-bottom:0">Masukkan biaya untuk menghitung hasil produksi.</p>
+  </div>
+ </div>
+ <p class="footer-info">Hitung juga minyak, bumbu, gas, air, dan kebutuhan lain jika digunakan. Biaya mika disesuaikan dengan jumlah porsi.</p>
+</section>
+
+<!-- 7 DISKUSI -->
+<section class="slide">
+ <div class="eyebrow">06 • Tantangan Kelompok</div>
+ <h2>Saatnya berdiskusi!</h2>
+ <p>Setiap kelompok harus menghasilkan rencana yang jelas. Gunakan daftar berikut sebagai panduan diskusi.</p>
+ <div class="two">
+  <div class="card">
+   <h3>🍜 Mie Aceh</h3>
+   <label class="task"><input type="checkbox"> Menentukan resep Mie Aceh.</label>
+   <label class="task"><input type="checkbox"> Membuat daftar bahan dan jumlahnya.</label>
+   <label class="task"><input type="checkbox"> Menghitung total anggaran bahan.</label>
+   <label class="task"><input type="checkbox"> Menentukan ukuran 15 porsi.</label>
+   <label class="task"><input type="checkbox"> Menghitung kebutuhan mika.</label>
+   <label class="task"><input type="checkbox"> Menentukan cara penyajian.</label>
+   <label class="task"><input type="checkbox"> Membagi tugas anggota kelompok.</label>
+  </div>
+  <div class="card">
+   <h3>🥚 Martabak Telur</h3>
+   <label class="task"><input type="checkbox"> Menentukan resep Martabak Telur.</label>
+   <label class="task"><input type="checkbox"> Membuat daftar bahan dan jumlahnya.</label>
+   <label class="task"><input type="checkbox"> Menghitung total anggaran bahan.</label>
+   <label class="task"><input type="checkbox"> Menentukan ukuran 15 porsi.</label>
+   <label class="task"><input type="checkbox"> Menghitung kebutuhan mika.</label>
+   <label class="task"><input type="checkbox"> Menentukan cara penyajian.</label>
+   <label class="task"><input type="checkbox"> Membagi tugas anggota kelompok.</label>
+  </div>
+ </div>
+ <div class="note">Pertanyaan utama: Apakah biaya produksi memungkinkan makanan dijual Rp5.000 per porsi tanpa mengurangi kualitas dan kelayakan penyajian?</div>
+</section>
+
+<!-- 8 MINUMAN -->
+<section class="slide">
+ <div class="eyebrow">07 • Diskusi Minuman</div>
+ <h2>Perencanaan Es Lemon Selasih</h2>
+ <div class="hero">
+  <div>
+   <svg viewBox="0 0 300 260" style="width:100%;max-width:270px">
+    <path d="M90 30 L210 30 L195 220 L105 220Z" fill="#b9f0d4" opacity=".8"/>
+    <path d="M100 100 L200 100 L192 210 L108 210Z" fill="#55d6a0"/>
+    <circle cx="130" cy="115" r="26" fill="#f2e58a"/>
+    <circle cx="170" cy="150" r="22" fill="#e7e982"/>
+    <circle cx="145" cy="188" r="5" fill="#243650"/>
+    <circle cx="165" cy="190" r="5" fill="#243650"/>
+    <path d="M140 30 L205 0" stroke="#ffd166" stroke-width="9" stroke-linecap="round"/>
+   </svg>
+  </div>
+  <div>
+   <h3>Hal yang harus dibahas</h3>
+   <div class="task">🍋 Berapa banyak lemon yang dibutuhkan?</div>
+   <div class="task">🥤 Berapa jumlah gelas atau kemasan?</div>
+   <div class="task">🌱 Berapa kebutuhan biji selasih?</div>
+   <div class="task">🧊 Berapa kebutuhan es dan air?</div>
+   <div class="task">💰 Berapa modal dan harga jual?</div>
+   <div class="task">🎨 Bagaimana tampilan penyajiannya?</div>
+  </div>
+ </div>
+ <div class="note">Pastikan minuman dikemas dengan aman, bersih, dan praktis untuk dibawa pengunjung.</div>
+</section>
+
+<!-- 9 STAND -->
+<section class="slide">
+ <div class="eyebrow">08 • Kreativitas</div>
+ <h2>Stand harus menarik!</h2>
+ <p>Setiap kelas wajib menghias stand. Penampilan stand menjadi bagian dari kreativitas dan identitas kelompok.</p>
+ <div class="grid">
+  <div class="card"><div class="emoji">🎨</div><h3>Tema Dekorasi</h3><p>Tentukan warna, tema, dan identitas stand.</p></div>
+  <div class="card"><div class="emoji">🪧</div><h3>Papan Nama</h3><p>Buat nama stand dan daftar menu yang jelas.</p></div>
+  <div class="card"><div class="emoji">🧹</div><h3>Kebersihan</h3><p>Jaga kebersihan meja, alat, dan area berjualan.</p></div>
+  <div class="card"><div class="emoji">🍱</div><h3>Penyajian</h3><p>Gunakan mika dan sajikan makanan dengan rapi.</p></div>
+  <div class="card"><div class="emoji">🧑‍💼</div><h3>Pelayanan</h3><p>Siswa melayani pengunjung dengan ramah.</p></div>
+  <div class="card"><div class="emoji">📦</div><h3>Perlengkapan</h3><p>Siapkan perlengkapan sebelum kegiatan dimulai.</p></div>
+ </div>
+</section>
+
+<!-- 10 UNDIAN -->
+<section class="slide">
+ <div class="eyebrow">09 • Pengundian Stand</div>
+ <h2>Stand akan ditentukan secara acak!</h2>
+ <p>Setiap ketua kelas mengambil nomor. Simulasi ini dapat digunakan untuk memperagakan proses pengundian.</p>
+ <div class="draw-box">
+  <div style="color:var(--muted)">NOMOR STAND TERPILIH</div>
+  <div class="draw-number" id="drawNumber">?</div>
+  <button class="btn green" id="drawButton" onclick="draw()">🎲 CABUT NOMOR</button>
+  <p id="drawStatus">Tekan tombol untuk mengundi nomor stand.</p>
+  <div class="field" style="max-width:150px;margin:15px auto 0">
+   <label>Jumlah stand</label>
+   <input id="standCount" type="number" min="1" value="10">
+  </div>
+ </div>
+ <div class="note">Pengundian resmi dilaksanakan oleh ketua kelas sesuai mekanisme panitia. Hasil simulasi bukan penetapan nomor resmi.</div>
+</section>
+
+<!-- 11 CHECKLIST -->
+<section class="slide">
+ <div class="eyebrow">10 • Persiapan Hari Kegiatan</div>
+ <h2>Sudah siap semuanya?</h2>
+ <p>Gunakan checklist berikut untuk memastikan persiapan berjalan dengan baik.</p>
+ <div class="card">
+  <label class="task"><input type="checkbox"> Anggaran setiap menu sudah dihitung.</label>
+  <label class="task"><input type="checkbox"> Jumlah bahan sudah ditentukan.</label>
+  <label class="task"><input type="checkbox"> Target porsi sudah disepakati.</label>
+  <label class="task"><input type="checkbox"> Mika dan perlengkapan sudah disiapkan.</label>
+  <label class="task"><input type="checkbox"> Pembagian tugas anggota sudah jelas.</label>
+  <label class="task"><input type="checkbox"> Dekorasi dan nama stand sudah direncanakan.</label>
+  <label class="task"><input type="checkbox"> Sistem kupon sudah dipahami.</label>
+  <label class="task"><input type="checkbox"> Siswa yang bertugas berjualan sudah ditentukan.</label>
+  <label class="task"><input type="checkbox"> Kebersihan dan penyajian sudah diperhatikan.</label>
+  <label class="task"><input type="checkbox"> Koordinasi dengan guru dan panitia sudah dilakukan.</label>
+ </div>
+ <div class="note">Guru mempersiapkan rapor untuk pembagian rapor. Siswa tetap bertanggung jawab menjalankan kegiatan P5 sesuai pembagian tugas.</div>
+</section>
+
+<!-- 12 PENUTUP -->
+<section class="slide">
+ <div class="eyebrow">11 • Penutup</div>
+ <div style="text-align:center;padding:15px 0">
+  <svg viewBox="0 0 300 180" style="width:180px">
+   <path d="M150 15 L170 70 L230 70 L182 105 L200 165 L150 128 L100 165 L118 105 L70 70 L130 70Z" fill="#ffd166"/>
+   <circle cx="150" cy="90" r="35" fill="#55d6a0"/>
+   <path d="M132 90 L145 103 L170 76" fill="none" stroke="#153047" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+  <h1>Siap Menjadi<br><span style="color:var(--green)">Wirausahawan?</span></h1>
+  <p>Kesuksesan kegiatan bukan hanya dilihat dari banyaknya makanan yang terjual, tetapi dari proses kerja sama, kreativitas, kedisiplinan, dan tanggung jawab.</p>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>🤝 Kerja Sama</h3><p>Saling membantu.</p></div>
+  <div class="card"><h3>💡 Kreativitas</h3><p>Menciptakan ide menarik.</p></div>
+  <div class="card"><h3>🎯 Tanggung Jawab</h3><p>Menyelesaikan tugas.</p></div>
+ </div>
+ <div class="note" style="text-align:center">
+  XI TKJ • SMK PERSIAPAN PADANG TUALANG<br>
+  <strong>Belajar dari pengalaman, berkarya untuk masa depan!</strong>
+ </div>
+</section>
+
+</main>
+
+<footer class="controls">
+ <button class="btn secondary" id="prev" onclick="change(-1)">← Sebelumnya</button>
+ <button class="btn" onclick="toggleFullscreen()">⛶ Layar penuh</button>
+ <button class="btn" id="next" onclick="change(1)">Selanjutnya →</button>
+</footer>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+let current=0;
+
+function showSlide(n){
+ current=Math.max(0,Math.min(n,slides.length-1));
+ slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+ document.getElementById('counter').textContent=
+ 'SLIDE '+String(current+1).padStart(2,'0')+
+ ' / '+String(slides.length).padStart(2,'0');
+ document.getElementById('bar').style.width=
+ ((current+1)/slides.length*100)+'%';
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').disabled=current===slides.length-1;
+ document.querySelector('.stage').scrollTop=0;
+}
+function change(step){showSlide(current+step)}
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key===' '){
+  e.preventDefault();change(1);
+ }
+ if(e.key==='ArrowLeft')change(-1);
+});
+
+function toggleFullscreen(){
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen?.();
+ }else{
+  document.exitFullscreen?.();
+ }
+}
+
+function rupiah(n){
+ return 'Rp'+Math.round(n).toLocaleString('id-ID');
+}
+
+function calc(){
+ const get=id=>Math.max(0,Number(document.getElementById(id).value)||0);
+ const portions=get('portions');
+ const selling=get('selling');
+ const ingredients=get('ingredients');
+ const packaging=get('packaging');
+ const other=get('other');
+ const cost=ingredients+packaging+other;
+ const revenue=portions*selling;
+ const profit=revenue-cost;
+
+ document.getElementById('totalCost').textContent=rupiah(cost);
+ document.getElementById('perPortion').textContent=
+ portions?rupiah(cost/portions):'Rp0';
+ document.getElementById('revenue').textContent=rupiah(revenue);
+ document.getElementById('profit').textContent=rupiah(profit);
+ document.getElementById('profit').style.color=
+ profit>=0?'#55d6a0':'#ff8da1';
+
+ document.getElementById('calcMessage').textContent=
+ portions===0?'Masukkan jumlah porsi yang valid.':
+ profit>0?'Perkiraan keuntungan positif. Pastikan semua biaya sudah dimasukkan.':
+ profit===0?'Pendapatan sama dengan biaya produksi.':
+ 'Biaya produksi melebihi potensi pendapatan. Evaluasi kembali anggaran.';
+}
+
+['portions','selling','ingredients','packaging','other'].forEach(id=>{
+ document.getElementById(id).addEventListener('input',calc);
+});
+
+function draw(){
+ const count=Math.floor(Number(document.getElementById('standCount').value));
+ const btn=document.getElementById('drawButton');
+
+ if(!count||count<1){
+  document.getElementById('drawStatus').textContent=
+  'Masukkan jumlah stand yang valid.';
+  return;
+ }
+
+ btn.disabled=true;
+ let step=0;
+ const output=document.getElementById('drawNumber');
+ const timer=setInterval(()=>{
+  output.textContent=Math.floor(Math.random()*count)+1;
+  step++;
+  if(step>=18){
+   clearInterval(timer);
+   const result=Math.floor(Math.random()*count)+1;
+   output.textContent=result;
+   document.getElementById('drawStatus').textContent=
+   'Nomor stand hasil simulasi: '+result+'.';
+   btn.disabled=false;
+  }
+ },80);
+}
+
+calc();
+showSlide(0);
+</script>
+</body>
+</html>
