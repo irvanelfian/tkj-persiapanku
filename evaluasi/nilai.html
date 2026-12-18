@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pusat Download - Portal Akademik</title>
+
+<style>
+:root {
+    --navy: #101d35;
+    --blue: #2563eb;
+    --light: #f3f6fb;
+    --text: #17243a;
+    --muted: #718096;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(135deg, #101d35, #193b70);
+    color: white;
+    padding: 65px 20px 85px;
+    text-align: center;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+}
+
+.brand-icon {
+    background: var(--blue);
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.header h1 {
+    font-size: clamp(30px, 5vw, 45px);
+    margin-bottom: 12px;
+}
+
+.header p {
+    color: #c5d2e5;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 950px;
+    margin: -35px auto 0;
+    padding: 0 20px 50px;
+    position: relative;
+}
+
+.section-title {
+    margin-bottom: 22px;
+}
+
+.section-title h2 {
+    font-size: 21px;
+    margin-bottom: 7px;
+}
+
+.section-title p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* GRID */
+.download-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid #e5eaf2;
+    box-shadow: 0 8px 30px rgba(20,40,80,.06);
+    transition: .25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(20,40,80,.12);
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 23px;
+}
+
+.number {
+    background: #eaf1ff;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 20px;
+}
+
+.file-icon {
+    font-size: 35px;
+}
+
+.card h3 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+/* BUTTON */
+.btn {
+    display: block;
+    text-decoration: none;
+    text-align: center;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn-download {
+    background: var(--blue);
+    color: white;
+}
+
+.btn-download:hover {
+    background: #174bc0;
+}
+
+.btn-view {
+    color: var(--blue);
+    background: #eff4ff;
+    margin-top: 9px;
+}
+
+.btn-view:hover {
+    background: #e0eaff;
+}
+
+/* FOOTER */
+.footer {
+    text-align: center;
+    padding: 25px 15px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid #e5eaf2;
+    line-height: 1.8;
+}
+
+/* MOBILE */
+@media(max-width: 600px) {
+    .header {
+        padding: 45px 20px 75px;
+    }
+
+    .download-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="brand">
+        <span class="brand-icon">🎓</span>
+        PORTAL AKADEMIK
+    </div>
+
+    <h1>Pusat Download</h1>
+
+    <p>
+        Akses dan unduh dokumen administrasi sekolah
+        dengan mudah, cepat, dan praktis.
+    </p>
+
+</header>
+
+<main class="container">
+
+    <div class="section-title">
+        <h2>📁 Daftar Dokumen</h2>
+        <p>Pilih dokumen yang ingin Anda unduh.</p>
+    </div>
+
+    <div class="download-grid">
+
+        <!-- DOKUMEN 01 -->
+        <div class="card">
+
+            <div class="card-top">
+                <span class="number">DOKUMEN 01</span>
+                <span class="file-icon">📊</span>
+            </div>
+
+            <h3>Leger Nilai 01</h3>
+
+            <p>
+                Dokumen leger nilai dalam format
+                Microsoft Excel.
+            </p>
+
+            <a class="btn btn-download"
+               href="https://docs.google.com/spreadsheets/d/15JPrpFV2dPTsH-0iu1PMG_XSnms_LZo0/export?format=xlsx">
+               ↓ DOWNLOAD EXCEL
+            </a>
+
+            <a class="btn btn-view"
+               href="https://docs.google.com/spreadsheets/d/15JPrpFV2dPTsH-0iu1PMG_XSnms_LZo0/edit"
+               target="_blank" rel="noopener">
+               Lihat Google Sheets ↗
+            </a>
+
+        </div>
+
+
+        <!-- DOKUMEN 02 -->
+        <div class="card">
+
+            <div class="card-top">
+                <span class="number">DOKUMEN 02</span>
+                <span class="file-icon">📊</span>
+            </div>
+
+            <h3>Leger Nilai 02</h3>
+
+            <p>
+                Dokumen leger nilai dalam format
+                Microsoft Excel.
+            </p>
+
+            <a class="btn btn-download"
+               href="https://docs.google.com/spreadsheets/d/1tbjWXrbdC4MNuu3eJWfIEUQMHSb7Ztn1/export?format=xlsx">
+               ↓ DOWNLOAD EXCEL
+            </a>
+
+            <a class="btn btn-view"
+               href="https://docs.google.com/spreadsheets/d/1tbjWXrbdC4MNuu3eJWfIEUQMHSb7Ztn1/edit"
+               target="_blank" rel="noopener">
+               Lihat Google Sheets ↗
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    <strong>PORTAL AKADEMIK</strong>
+    <br>
+    © 2026 - Administrasi Sekolah
+    <br>
+    Powered by GitHub Pages
+</footer>
+
+</body>
+</html>
