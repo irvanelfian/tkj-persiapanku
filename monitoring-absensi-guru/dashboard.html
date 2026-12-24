@@ -1,1 +1,699 @@
 
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243e">
+  <meta name="description" content="Monitoring kehadiran guru SMK Persiapan Padang Tualang">
+  <title>Monitoring Absensi Guru | SMK Persiapan</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      background: #f1f5fa;
+      color: #19334e;
+    }
+
+    .topbar {
+      background: linear-gradient(120deg,#10243e,#1b4772);
+      padding: 28px max(6%, calc((100% - 1240px)/2));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      color: white;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      padding: 10px;
+      border-radius: 15px;
+      background: #ffffff18;
+    }
+
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: #a9d6ff;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .topbar h1 { margin: 5px 0; }
+    .topbar p { color: #c8d9ea; margin: 0; }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: 30px;
+      background: #ffffff15;
+      white-space: nowrap;
+    }
+
+    #onlineDot {
+      width: 9px;
+      height: 9px;
+      background: #e6b44e;
+      border-radius: 50%;
+    }
+
+    .connection.online #onlineDot {
+      background: #45dfa0;
+      box-shadow: 0 0 0 5px #45dfa025;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 28px auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 34px 40px;
+      border-radius: 20px;
+      background: linear-gradient(115deg,#174c7b,#2879b8);
+      color: white;
+      overflow: hidden;
+      position: relative;
+      animation: appear .7s ease both;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border: 1px solid #ffffff25;
+      border-radius: 50%;
+      right: 70px;
+      top: -180px;
+    }
+
+    .hero-content {
+      max-width: 590px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #c0e1ff;
+      font-weight: 700;
+    }
+
+    .hero h2 {
+      font-size: clamp(25px,3vw,36px);
+      line-height: 1.2;
+      margin: 13px 0;
+      color: white;
+    }
+
+    .hero p {
+      color: #d9eafa;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .hero-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 9px 13px;
+      border-radius: 30px;
+      background: #ffffff18;
+      color: white;
+      font-size: 13px;
+    }
+
+    .hero-date svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .clock-art {
+      width: 190px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .clock-art svg { width: 100%; }
+
+    .clock-face {
+      fill: #ffffff12;
+      stroke: #c3e3ff;
+      stroke-width: 3;
+    }
+
+    .clock-inner {
+      fill: none;
+      stroke: #ffffff70;
+      stroke-width: 1;
+    }
+
+    .clock-hand {
+      stroke: white;
+      stroke-width: 4;
+      stroke-linecap: round;
+      transform-origin: 120px 105px;
+      animation: clockRotate 12s linear infinite;
+    }
+
+    .clock-check {
+      fill: none;
+      stroke: #64e0a0;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dash-intro {
+      margin: 30px 0 18px;
+    }
+
+    .dash-intro h2 { color: #19334e; }
+
+    .dash-intro p {
+      color: #78899c;
+      margin-top: 5px;
+    }
+
+    .dash-intro button {
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .dash-intro button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px #2878c733;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid #e5ecf3;
+      border-radius: 17px;
+      padding: 21px;
+      transition: transform .25s, box-shadow .25s;
+      animation: appear .7s ease both;
+    }
+
+    .stat:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px #173d5b13;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 32px;
+      color: #173653;
+      margin: 8px 0;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      margin-bottom: 13px;
+    }
+
+    .stat-icon svg {
+      width: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .blue { background: #e9f3ff; color: #2878c7; }
+    .green { background: #e7f8ef; color: #15965a; }
+    .red { background: #fff0ed; color: #d45b50; }
+    .purple { background: #f1edff; color: #7658c9; }
+
+    .motivation {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 23px;
+      margin: 20px 0;
+      background: linear-gradient(110deg,#fff,#eef6ff);
+      border: 1px solid #e0ebf7;
+      border-radius: 16px;
+    }
+
+    .motivation-icon {
+      width: 45px;
+      height: 45px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: #e2efff;
+      color: #2878c7;
+      border-radius: 13px;
+    }
+
+    .motivation-icon svg {
+      width: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .motivation-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #2878c7;
+    }
+
+    .motivation p {
+      margin: 5px 0 0;
+      font-weight: 600;
+      color: #29435e;
+      line-height: 1.6;
+    }
+
+    .panel {
+      display: block !important;
+      padding: 24px;
+      border: 1px solid #e5ecf3;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 5px 22px #1b36510a;
+      animation: appear .8s ease both;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table-wrap th {
+      background: #f5f8fc;
+      color: #60748a;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .table-wrap td,
+    .table-wrap th {
+      padding: 15px 13px;
+      text-align: left;
+    }
+
+    .table-wrap tbody tr {
+      border-bottom: 1px solid #edf1f5;
+      transition: background .2s;
+    }
+
+    .table-wrap tbody tr:hover {
+      background: #f5f9ff;
+    }
+
+    .developer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 22px;
+      margin-top: 22px;
+      border: 1px solid #e4ebf3;
+      background: white;
+      border-radius: 16px;
+    }
+
+    .developer-avatar {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: white;
+      font-weight: 800;
+      background: linear-gradient(135deg,#174c7b,#3991d3);
+      border-radius: 50%;
+    }
+
+    .developer small,
+    .developer span {
+      display: block;
+      color: #8292a5;
+      font-size: 10px;
+    }
+
+    .developer strong {
+      display: block;
+      margin: 4px 0;
+      color: #18334f;
+    }
+
+    .developer svg {
+      width: 29px;
+      margin-left: auto;
+      fill: none;
+      stroke: #3b9b78;
+      stroke-width: 1.7;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 22px 6%;
+      color: #8190a3;
+      font-size: 12px;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes clockRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media(max-width:760px) {
+      .topbar { padding: 22px 20px; }
+      .hero { padding: 25px 22px; }
+      .clock-art { width: 105px; }
+      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .stat { padding: 16px; }
+      .stat strong { font-size: 27px; }
+      .panel { padding: 16px; }
+      footer { flex-direction: column; text-align: center; }
+    }
+
+    @media(max-width:430px) {
+      .clock-art { width: 75px; }
+      .hero { gap: 5px; }
+      .hero h2 { font-size: 23px; }
+      .motivation { align-items: flex-start; padding: 16px; }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 64 64">
+        <path d="M8 24 32 11l24 13-24 13L8 24Z"/>
+        <path d="M17 30v13c9 8 21 8 30 0V30"/>
+        <path d="M56 25v17"/>
+        <circle cx="56" cy="45" r="3"/>
+      </svg>
+    </div>
+    <div>
+      <div class="eyebrow">MONITORING KEHADIRAN</div>
+      <h1>Absensi Guru</h1>
+      <p>SMK Persiapan Padang Tualang</p>
+    </div>
+  </div>
+
+  <div class="connection">
+    <span id="onlineDot"></span>
+    <span id="connectionText">Menghubungkan…</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-label">SISTEM MONITORING SEKOLAH</span>
+      <h2>Disiplin Hari Ini,<br>Prestasi Esok Hari.</h2>
+      <p>
+        Membangun budaya kerja profesional melalui
+        ketepatan waktu dan tanggung jawab bersama.
+      </p>
+      <div class="hero-date">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2"/>
+          <path d="M16 3v4M8 3v4M3 10h18"/>
+        </svg>
+        <span id="heroDate">Monitoring kehadiran harian</span>
+      </div>
+    </div>
+
+    <div class="clock-art">
+      <svg viewBox="0 0 240 210" aria-label="Ilustrasi jam kedisiplinan">
+        <circle cx="120" cy="105" r="79" class="clock-face"/>
+        <circle cx="120" cy="105" r="65" class="clock-inner"/>
+        <path d="M120 52v53l34 20" class="clock-hand"/>
+        <circle cx="120" cy="105" r="6" fill="white"/>
+        <path d="m163 35 10 10 19-21" class="clock-check"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="dash-intro">
+    <div>
+      <h2>Dashboard Kehadiran</h2>
+      <p>Pemantauan kehadiran guru berdasarkan data yang telah disinkronkan.</p>
+    </div>
+    <button class="primary" id="refreshBtn">
+      <span style="display:inline-block">↻</span> Perbarui data
+    </button>
+  </section>
+
+  <section class="dash-controls">
+    <label>
+      Tanggal pemantauan
+      <input type="date" id="dateFilter">
+    </label>
+    <label class="search-label">
+      Cari nama guru
+      <input id="searchInput" type="search" placeholder="Ketik nama guru…">
+    </label>
+  </section>
+
+  <section class="stats">
+
+    <article class="stat">
+      <div class="stat-icon blue">
+        <svg viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        </svg>
+      </div>
+      <span>Total guru aktif</span>
+      <strong id="totalTeachers">—</strong>
+      <small>Tenaga pendidik aktif</small>
+    </article>
+
+    <article class="stat">
+      <div class="stat-icon green">
+        <svg viewBox="0 0 24 24">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <path d="m9 11 3 3L22 4"/>
+        </svg>
+      </div>
+      <span>Sudah hadir</span>
+      <strong id="presentCount">—</strong>
+      <small>Sudah melakukan absensi</small>
+    </article>
+
+    <article class="stat">
+      <div class="stat-icon red">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8v5M12 16h.01"/>
+        </svg>
+      </div>
+      <span>Belum hadir</span>
+      <strong id="absentCount">—</strong>
+      <small>Belum tercatat hadir</small>
+    </article>
+
+    <article class="stat">
+      <div class="stat-icon purple">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 3v18h18"/>
+          <path d="m7 14 4-4 4 3 6-7"/>
+        </svg>
+      </div>
+      <span>Persentase hadir</span>
+      <strong id="presentPercent">—</strong>
+      <small>Tingkat kehadiran guru</small>
+    </article>
+
+  </section>
+
+  <section class="motivation">
+    <div class="motivation-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 3v18M5 8h14M7 8l-4 8h8L7 8ZM17 8l-4 8h8l-4-8Z"/>
+      </svg>
+    </div>
+    <div>
+      <span class="motivation-label">PESAN KEDISIPLINAN</span>
+      <p id="motivationText">
+        Datang tepat waktu adalah bentuk penghargaan terhadap waktu dan tanggung jawab.
+      </p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Status kehadiran</h2>
+        <p id="dateLabel">Memuat tanggal…</p>
+      </div>
+      <span class="pill" id="lastUpdated">Belum diperbarui</span>
+    </div>
+
+    <div class="legend">
+      <span><i class="dot green"></i> Sudah hadir</span>
+      <span><i class="dot red"></i> Belum hadir</span>
+      <span><i class="dot amber"></i> Terlambat</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama guru</th>
+            <th>Status</th>
+            <th>Jam masuk</th>
+          </tr>
+        </thead>
+        <tbody id="teacherRows">
+          <tr><td colspan="3">Menunggu konfigurasi database…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="message" class="notice">
+      Dashboard membutuhkan konfigurasi Supabase.
+    </div>
+  </section>
+
+  <section class="developer">
+    <div class="developer-avatar">IE</div>
+    <div>
+      <span>DEVELOPED BY</span>
+      <strong>Irvan Elfian</strong>
+      <small>Developer · Sistem Monitoring Absensi Guru</small>
+    </div>
+    <svg viewBox="0 0 24 24">
+      <path d="M12 2 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-4Z"/>
+      <path d="m8 12 3 3 5-6"/>
+    </svg>
+  </section>
+
+  <p class="public-note">
+    Informasi yang ditampilkan merupakan ringkasan kehadiran publik.
+    Data pribadi guru tidak ditampilkan.
+  </p>
+
+</main>
+
+<footer>
+  <span>© <span id="currentYear">2026</span> SMK Persiapan Padang Tualang</span>
+  <span>Built with discipline & technology</span>
+</footer>
+
+<script src="dashboard-config.js"></script>
+<script src="dashboard.js"></script>
+
+<script>
+  // Tahun dan tanggal Indonesia.
+  const now = new Date();
+
+  document.getElementById("currentYear").textContent =
+    new Intl.DateTimeFormat("id-ID", {
+      year: "numeric",
+      timeZone: "Asia/Jakarta"
+    }).format(now);
+
+  document.getElementById("heroDate").textContent =
+    new Intl.DateTimeFormat("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Jakarta"
+    }).format(now);
+
+  // Pesan motivasi berganti otomatis.
+  const quotes = [
+    "Datang tepat waktu adalah bentuk penghargaan terhadap waktu dan tanggung jawab.",
+    "Disiplin bukan tentang siapa yang mengawasi, tetapi tentang tanggung jawab diri sendiri.",
+    "Guru yang menghargai waktu sedang memberikan teladan terbaik bagi peserta didiknya.",
+    "Kesuksesan besar dimulai dari kebiasaan kecil yang dilakukan dengan konsisten.",
+    "Ketepatan waktu adalah langkah pertama menuju profesionalisme.",
+    "Hadir tepat waktu, mengajar dengan sepenuh hati, menginspirasi setiap hari."
+  ];
+
+  let quoteIndex = 0;
+
+  setInterval(() => {
+    const element = document.getElementById("motivationText");
+
+    element.style.opacity = "0";
+    element.style.transform = "translateY(5px)";
+
+    setTimeout(() => {
+      quoteIndex = (quoteIndex + 1) % quotes.length;
+      element.textContent = quotes[quoteIndex];
+      element.style.opacity = "1";
+      element.style.transform = "translateY(0)";
+    }, 300);
+  }, 8000);
+</script>
+
+</body>
+</html>
+
