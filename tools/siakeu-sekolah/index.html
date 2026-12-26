@@ -1,62 +1,1579 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1730">
-<meta name="description" content="Pengenalan dan panduan SIAKEU SEKOLAH: instalasi, pengoperasian, fitur, dan keamanan.">
+<meta name="description" content="SIAKEU SEKOLAH - Sistem Administrasi Keuangan Sekolah. Informasi aplikasi, fitur, tutorial instalasi, penggunaan, keamanan dan download installer.">
+<meta name="author" content="Irvan Elfian">
+
 <title>SIAKEU SEKOLAH — Panduan Resmi</title>
+
 <style>
-:root{--bg:#081326;--panel:#122743;--panel2:#183656;--line:#ffffff20;--txt:#eff6ff;--muted:#aec2dc;--blue:#4c9dff;--cyan:#69d5ed;--gold:#f4c66a;--green:#70e0b5}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:radial-gradient(ellipse at 78% 4%,#1b5d9433,transparent 35%),linear-gradient(#081326,#0c1d36 55%,#081326);color:var(--txt);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.65}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 38px));margin:auto}
-header{position:fixed;z-index:20;inset:0 0 auto;background:#071326d9;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;gap:11px;align-items:center;font-weight:850}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#58b5ff,#174b91);display:grid;place-items:center;box-shadow:0 8px 25px #267bd955}.logo svg{width:26px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.links{display:flex;gap:19px;font-size:12px;color:#c5d6e9}.links a:hover{color:white}.cta,.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 17px;border-radius:12px;background:linear-gradient(110deg,#287bd8,#46a8eb);font-size:13px;font-weight:800;box-shadow:0 10px 26px #287bd833;transition:.25s}.cta:hover,.btn:hover{transform:translateY(-3px)}.menu{display:none;background:none;color:white;border:1px solid var(--line);border-radius:9px;padding:8px}
-.hero{min-height:730px;padding:145px 0 85px;display:flex;align-items:center;position:relative;overflow:hidden}.hero:before,.hero:after{content:"";position:absolute;border:1px solid #75bdff22;border-radius:50%;right:-160px;top:80px;width:640px;height:640px}.hero:after{right:-70px;top:170px;width:460px;height:460px}.glow{position:absolute;width:350px;height:350px;border-radius:50%;background:#1c80d333;filter:blur(70px);right:13%;animation:pulse 6s infinite}
-.heroGrid{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center;position:relative;z-index:1}.tag{display:inline-flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid #6db8ff44;border-radius:99px;color:#b7dcff;font-size:10px;font-weight:900;letter-spacing:1.5px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}h1{font-size:clamp(42px,5.5vw,70px);line-height:1.07;letter-spacing:-2px;margin:22px 0}.grad{background:linear-gradient(100deg,#fff,#83caff 60%,#f2cc7a);color:transparent;background-clip:text}.lead{color:#b8cbe0;max-width:590px;font-size:16px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.secondary{background:#ffffff0b;border:1px solid var(--line);box-shadow:none}.micro{display:flex;gap:15px;flex-wrap:wrap;color:#a7bdd6;font-size:11px;margin-top:25px}
-.art{min-height:400px;display:grid;place-items:center;position:relative}.orbit{position:absolute;width:350px;height:350px;border:1px solid #79bdff33;border-radius:50%;animation:spin 30s linear infinite}.orbit:before,.orbit:after{content:"";position:absolute;width:10px;height:10px;background:var(--gold);border-radius:50%;top:40px;left:40px;box-shadow:0 0 15px var(--gold)}.orbit:after{top:auto;left:auto;bottom:50px;right:5px;background:var(--cyan)}.dash{width:min(100%,430px);position:relative;padding:22px;border-radius:24px;border:1px solid #a4d5ff40;background:linear-gradient(145deg,#1a3d63f2,#102440f2);box-shadow:0 28px 70px #0006;animation:float 6s ease-in-out infinite}.dashHead{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:15px}.dashHead small{display:block;color:var(--muted)}.pill{font-size:10px;color:#8ce5be;background:#2c9b7433;padding:5px 9px;border-radius:99px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:16px 0}.stat{padding:13px;border-radius:13px;background:#ffffff0b;border:1px solid var(--line)}.stat small{display:block;color:#9eb5d1;font-size:10px}.stat b{font-size:20px}.chart{height:110px;border-radius:13px;background:#ffffff08;border:1px solid var(--line);padding:10px}.chart svg{width:100%;height:100%}.floatIcon{position:absolute;width:53px;height:53px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#28649b,#143355);border:1px solid #9bd3ff55;box-shadow:0 15px 30px #0005}.floatIcon svg{width:27px}.one{left:0;top:48px}.two{right:0;bottom:35px}
-section{padding:88px 0}.alt{background:#0c1d35;border-block:1px solid var(--line)}.kicker{color:#82c4ff;font-size:10px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}h2{font-size:clamp(29px,4vw,43px);line-height:1.16;letter-spacing:-1px;margin:9px 0 12px}.intro{max-width:720px;color:var(--muted);font-size:14px;margin:0 0 34px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,.panel{background:linear-gradient(145deg,#142d4b,#10233d);border:1px solid var(--line);border-radius:19px;padding:23px;transition:.25s}.card:hover{transform:translateY(-5px);border-color:#7ac4ff66}.ico{width:45px;height:45px;display:grid;place-items:center;border-radius:14px;background:#388de52a;color:#9bd2ff;font-size:20px;margin-bottom:14px}.card h3{font-size:16px;margin:0 0 7px}.card p{font-size:12px;color:var(--muted);margin:0}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.step{background:#102440;border:1px solid var(--line);border-radius:16px;padding:20px}.num{color:var(--cyan);font-weight:900;font-size:12px}.step h3{font-size:14px;margin:12px 0 6px}.step p{font-size:12px;color:var(--muted);margin:0}.note{margin-top:20px;padding:16px 18px;background:#d6a74414;border:1px solid #e8bd6644;border-radius:14px;color:#ead6a7;font-size:12px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel h3{margin:0 0 14px}.list{list-style:none;padding:0;margin:0;display:grid;gap:12px}.list li{display:flex;gap:10px;font-size:12px;color:#c1d2e6}.tick{flex:none;width:21px;height:21px;display:grid;place-items:center;border-radius:7px;background:#42c99524;color:#80e6bb;font-weight:bold}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.flow span{text-align:center;padding:14px 8px;border:1px solid var(--line);background:#183656;border-radius:12px;font-size:11px;font-weight:750}
-.download{padding:38px;border-radius:25px;background:linear-gradient(115deg,#174a7b,#176ca5 60%,#1a3c67);border:1px solid #a2d6ff55;display:flex;align-items:center;justify-content:space-between;gap:22px;overflow:hidden}.download p{color:#d3e7f8;font-size:13px;max-width:650px;margin:7px 0 0}.download h2{margin:0;font-size:29px}.gold{background:linear-gradient(110deg,#f4cf7c,#e8aa40);color:#1c2a3e;white-space:nowrap}
-.dev{display:flex;gap:20px;align-items:center}.avatar{width:75px;height:75px;flex:none;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#4aa6f4,#174d8b);font-size:25px;font-weight:900}.dev h3{margin:0 0 3px}.dev p{margin:0;color:var(--muted);font-size:12px}
-footer{border-top:1px solid var(--line);padding:28px 0;color:#91a8c4;font-size:11px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.reveal{opacity:0;transform:translateY(20px);transition:.7s}.reveal.show{opacity:1;transform:none}@keyframes float{50%{transform:translateY(-12px) rotate(1deg)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:1;transform:scale(1.1)}}
-@media(max-width:850px){.heroGrid{grid-template-columns:1fr}.links{display:none;position:absolute;top:72px;left:0;right:0;background:#0b1a30;padding:18px 22px;flex-direction:column;align-items:flex-start}.links.open{display:flex}.menu{display:block}.cta{display:none}.grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.hero{padding-top:125px}.art{min-height:350px}}
-@media(max-width:600px){.wrap{width:calc(100% - 28px)}section{padding:68px 0}h1{font-size:43px}.grid,.steps,.cols{grid-template-columns:1fr}.orbit{width:280px;height:280px}.art{min-height:320px}.download{padding:25px;align-items:flex-start;flex-direction:column}.flow{grid-template-columns:1fr 1fr}.dev{align-items:flex-start}.foot{flex-direction:column}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}.reveal{opacity:1;transform:none}}
+:root {
+  --bg:#081326;
+  --panel:#122743;
+  --panel2:#183656;
+  --line:#ffffff20;
+  --txt:#eff6ff;
+  --muted:#aec2dc;
+  --blue:#4c9dff;
+  --cyan:#69d5ed;
+  --gold:#f4c66a;
+  --green:#70e0b5;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:82px;
+}
+
+body {
+  margin:0;
+  background:
+    radial-gradient(ellipse at 78% 4%,#1b5d9433,transparent 35%),
+    linear-gradient(#081326,#0c1d36 55%,#081326);
+  color:var(--txt);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  line-height:1.65;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+button {
+  font:inherit;
+}
+
+.wrap {
+  width:min(1160px,calc(100% - 38px));
+  margin:auto;
+}
+
+/* NAVIGATION */
+
+header {
+  position:fixed;
+  z-index:100;
+  inset:0 0 auto;
+  background:#071326e8;
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+
+.nav {
+  min-height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.brand {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  font-weight:850;
+  font-size:14px;
+}
+
+.logo {
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  background:linear-gradient(145deg,#58b5ff,#174b91);
+  display:grid;
+  place-items:center;
+  box-shadow:0 8px 25px #267bd955;
+}
+
+.logo svg {
+  width:26px;
+}
+
+.brand small {
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:1px;
+}
+
+.links {
+  display:flex;
+  gap:19px;
+  font-size:12px;
+  color:#c5d6e9;
+}
+
+.links a {
+  transition:.2s;
+}
+
+.links a:hover {
+  color:#70c4ff;
+}
+
+.cta,.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:12px 17px;
+  border-radius:12px;
+  background:linear-gradient(110deg,#287bd8,#46a8eb);
+  color:white;
+  font-size:13px;
+  font-weight:800;
+  box-shadow:0 10px 26px #287bd833;
+  transition:.25s;
+  border:1px solid transparent;
+  cursor:pointer;
+}
+
+.cta:hover,.btn:hover {
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px #287bd855;
+}
+
+.menu {
+  display:none;
+  background:none;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:8px 12px;
+  cursor:pointer;
+}
+
+/* HERO */
+
+.hero {
+  min-height:730px;
+  padding:145px 0 85px;
+  display:flex;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+}
+
+.hero:before,.hero:after {
+  content:"";
+  position:absolute;
+  border:1px solid #75bdff22;
+  border-radius:50%;
+  right:-160px;
+  top:80px;
+  width:640px;
+  height:640px;
+  pointer-events:none;
+}
+
+.hero:after {
+  right:-70px;
+  top:170px;
+  width:460px;
+  height:460px;
+}
+
+.glow {
+  position:absolute;
+  width:350px;
+  height:350px;
+  border-radius:50%;
+  background:#1c80d333;
+  filter:blur(70px);
+  right:13%;
+  animation:pulse 6s infinite;
+  pointer-events:none;
+}
+
+.heroGrid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:45px;
+  align-items:center;
+  position:relative;
+  z-index:1;
+}
+
+.tag {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:7px 12px;
+  border:1px solid #6db8ff44;
+  border-radius:99px;
+  color:#b7dcff;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+
+h1 {
+  font-size:clamp(42px,5.5vw,70px);
+  line-height:1.07;
+  letter-spacing:-2px;
+  margin:22px 0;
+}
+
+.grad {
+  background:linear-gradient(100deg,#fff,#83caff 60%,#f2cc7a);
+  color:transparent;
+  background-clip:text;
+  -webkit-background-clip:text;
+}
+
+.lead {
+  color:#b8cbe0;
+  max-width:590px;
+  font-size:16px;
+}
+
+.actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:27px;
+}
+
+.secondary {
+  background:#ffffff0b;
+  border:1px solid var(--line);
+  box-shadow:none;
+}
+
+.micro {
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+  color:#a7bdd6;
+  font-size:11px;
+  margin-top:25px;
+}
+
+/* HERO ILLUSTRATION */
+
+.art {
+  min-height:400px;
+  display:grid;
+  place-items:center;
+  position:relative;
+}
+
+.orbit {
+  position:absolute;
+  width:350px;
+  height:350px;
+  border:1px solid #79bdff33;
+  border-radius:50%;
+  animation:spin 30s linear infinite;
+}
+
+.orbit:before,.orbit:after {
+  content:"";
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:var(--gold);
+  border-radius:50%;
+  top:40px;
+  left:40px;
+  box-shadow:0 0 15px var(--gold);
+}
+
+.orbit:after {
+  top:auto;
+  left:auto;
+  bottom:50px;
+  right:5px;
+  background:var(--cyan);
+}
+
+.dash {
+  width:min(100%,430px);
+  position:relative;
+  padding:22px;
+  border-radius:24px;
+  border:1px solid #a4d5ff40;
+  background:linear-gradient(145deg,#1a3d63f2,#102440f2);
+  box-shadow:0 28px 70px #0006;
+  animation:float 6s ease-in-out infinite;
+}
+
+.dashHead {
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  padding-bottom:15px;
+  gap:10px;
+}
+
+.dashHead small {
+  display:block;
+  color:var(--muted);
+}
+
+.pill {
+  font-size:10px;
+  color:#8ce5be;
+  background:#2c9b7433;
+  padding:5px 9px;
+  border-radius:99px;
+  white-space:nowrap;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px;
+  margin:16px 0;
+}
+
+.stat {
+  padding:13px;
+  border-radius:13px;
+  background:#ffffff0b;
+  border:1px solid var(--line);
+}
+
+.stat small {
+  display:block;
+  color:#9eb5d1;
+  font-size:10px;
+}
+
+.stat b {
+  font-size:20px;
+}
+
+.chart {
+  height:110px;
+  border-radius:13px;
+  background:#ffffff08;
+  border:1px solid var(--line);
+  padding:10px;
+}
+
+.chart svg {
+  width:100%;
+  height:100%;
+}
+
+.floatIcon {
+  position:absolute;
+  width:53px;
+  height:53px;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  background:linear-gradient(145deg,#28649b,#143355);
+  border:1px solid #9bd3ff55;
+  box-shadow:0 15px 30px #0005;
+}
+
+.floatIcon svg {
+  width:27px;
+}
+
+.one {
+  left:0;
+  top:48px;
+}
+
+.two {
+  right:0;
+  bottom:35px;
+  color:#f5d17d;
+  font-size:25px;
+  font-weight:900;
+}
+
+/* GENERAL SECTION */
+
+section {
+  padding:88px 0;
+}
+
+.alt {
+  background:#0c1d35;
+  border-block:1px solid var(--line);
+}
+
+.kicker {
+  color:#82c4ff;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+}
+
+h2 {
+  font-size:clamp(29px,4vw,43px);
+  line-height:1.16;
+  letter-spacing:-1px;
+  margin:9px 0 12px;
+}
+
+.intro {
+  max-width:720px;
+  color:var(--muted);
+  font-size:14px;
+  margin:0 0 34px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+
+.card,.panel {
+  background:linear-gradient(145deg,#142d4b,#10233d);
+  border:1px solid var(--line);
+  border-radius:19px;
+  padding:23px;
+  transition:.25s;
+}
+
+.card:hover {
+  transform:translateY(-5px);
+  border-color:#7ac4ff66;
+  box-shadow:0 15px 35px #0002;
+}
+
+.ico {
+  width:45px;
+  height:45px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:#388de52a;
+  color:#9bd2ff;
+  font-size:20px;
+  margin-bottom:14px;
+}
+
+.card h3 {
+  font-size:16px;
+  margin:0 0 7px;
+}
+
+.card p {
+  font-size:12px;
+  color:var(--muted);
+  margin:0;
+}
+
+/* INSTALLATION STEPS */
+
+.steps {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:13px;
+}
+
+.step {
+  background:#102440;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+}
+
+.num {
+  color:var(--cyan);
+  font-weight:900;
+  font-size:12px;
+}
+
+.step h3 {
+  font-size:14px;
+  margin:12px 0 6px;
+}
+
+.step p {
+  font-size:12px;
+  color:var(--muted);
+  margin:0;
+}
+
+.note {
+  margin-top:20px;
+  padding:16px 18px;
+  background:#d6a74414;
+  border:1px solid #e8bd6644;
+  border-radius:14px;
+  color:#ead6a7;
+  font-size:12px;
+}
+
+/* OPERATION GUIDE */
+
+.cols {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+
+.panel h3 {
+  margin:0 0 14px;
+}
+
+.list {
+  list-style:none;
+  padding:0;
+  margin:0;
+  display:grid;
+  gap:12px;
+}
+
+.list li {
+  display:flex;
+  gap:10px;
+  font-size:12px;
+  color:#c1d2e6;
+}
+
+.tick {
+  flex:none;
+  width:21px;
+  height:21px;
+  display:grid;
+  place-items:center;
+  border-radius:7px;
+  background:#42c99524;
+  color:#80e6bb;
+  font-weight:bold;
+}
+
+.flow {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.flow span {
+  text-align:center;
+  padding:14px 8px;
+  border:1px solid var(--line);
+  background:#183656;
+  border-radius:12px;
+  font-size:11px;
+  font-weight:750;
+}
+
+/* DOWNLOAD CENTER */
+
+.download-intro {
+  padding:35px;
+  border-radius:25px;
+  background:linear-gradient(115deg,#174a7b,#176ca5 60%,#1a3c67);
+  border:1px solid #a2d6ff55;
+  overflow:hidden;
+  margin-bottom:22px;
+}
+
+.download-intro h2 {
+  margin:0;
+  font-size:29px;
+}
+
+.download-intro p {
+  color:#d3e7f8;
+  font-size:13px;
+  max-width:700px;
+  margin:9px 0 0;
+}
+
+.download-card {
+  background:linear-gradient(145deg,#142d4b,#10233d);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:25px;
+  transition:.25s;
+}
+
+.download-card:hover {
+  transform:translateY(-5px);
+  border-color:#7ac4ff77;
+}
+
+.download-icon {
+  width:55px;
+  height:55px;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  background:#398ce02b;
+  color:#8acbff;
+  margin-bottom:18px;
+}
+
+.download-icon svg {
+  width:29px;
+  height:29px;
+  stroke:currentColor;
+}
+
+.download-card h3 {
+  font-size:19px;
+  margin:0 0 7px;
+}
+
+.download-card p {
+  color:var(--muted);
+  font-size:12px;
+  min-height:55px;
+}
+
+.download-card .btn {
+  width:100%;
+  margin-top:16px;
+}
+
+.mediafire {
+  background:linear-gradient(110deg,#e96a32,#ff984f);
+  box-shadow:0 10px 25px #e96a3233;
+}
+
+.drive {
+  background:linear-gradient(110deg,#287bd8,#46a8eb);
+}
+
+.file-info {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:13px;
+  color:#9eb5d1;
+  font-size:10px;
+}
+
+/* DEVELOPER */
+
+.dev {
+  display:flex;
+  gap:20px;
+  align-items:center;
+}
+
+.avatar {
+  width:75px;
+  height:75px;
+  flex:none;
+  border-radius:22px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,#4aa6f4,#174d8b);
+  font-size:25px;
+  font-weight:900;
+}
+
+.dev h3 {
+  margin:0 0 3px;
+}
+
+.dev p {
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* FOOTER */
+
+footer {
+  border-top:1px solid var(--line);
+  padding:28px 0;
+  color:#91a8c4;
+  font-size:11px;
+}
+
+.foot {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+/* ANIMATION */
+
+.reveal {
+  opacity:0;
+  transform:translateY(20px);
+  transition:.7s;
+}
+
+.reveal.show {
+  opacity:1;
+  transform:none;
+}
+
+@keyframes float {
+  50% {
+    transform:translateY(-12px) rotate(1deg);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform:rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity:1;
+    transform:scale(1.1);
+  }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+  .heroGrid {
+    grid-template-columns:1fr;
+  }
+
+  .links {
+    display:none;
+    position:absolute;
+    top:72px;
+    left:0;
+    right:0;
+    background:#0b1a30;
+    padding:18px 22px;
+    flex-direction:column;
+    align-items:flex-start;
+    border-bottom:1px solid var(--line);
+  }
+
+  .links.open {
+    display:flex;
+  }
+
+  .menu {
+    display:block;
+  }
+
+  .cta {
+    display:none;
+  }
+
+  .grid {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .steps {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .hero {
+    padding-top:125px;
+  }
+
+  .art {
+    min-height:350px;
+  }
+}
+
+@media(max-width:600px) {
+  .wrap {
+    width:calc(100% - 28px);
+  }
+
+  section {
+    padding:68px 0;
+  }
+
+  h1 {
+    font-size:43px;
+  }
+
+  .grid,.steps,.cols {
+    grid-template-columns:1fr;
+  }
+
+  .orbit {
+    width:280px;
+    height:280px;
+  }
+
+  .art {
+    min-height:320px;
+  }
+
+  .download-intro {
+    padding:25px;
+  }
+
+  .flow {
+    grid-template-columns:1fr 1fr;
+  }
+
+  .dev {
+    align-items:flex-start;
+  }
+
+  .foot {
+    flex-direction:column;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    animation:none!important;
+    scroll-behavior:auto!important;
+    transition:none!important;
+  }
+
+  .reveal {
+    opacity:1;
+    transform:none;
+  }
+}
 </style>
 </head>
+
 <body>
-<header><div class="wrap nav">
-<a class="brand" href="#home"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M3 10 12 3l9 7v11H3zM8 21v-7h8v7M8 10h8M12 7v3"/></svg></span><span>SIAKEU SEKOLAH<small>SISTEM ADMINISTRASI KEUANGAN</small></span></a>
-<nav class="links" id="links"><a href="#tentang">Tentang</a><a href="#fitur">Fitur</a><a href="#instalasi">Instalasi</a><a href="#panduan">Penggunaan</a><a href="#keamanan">Keamanan</a><a href="#developer">Developer</a></nav>
-<a class="cta" href="https://drive.google.com/file/d/1_f8XxL6IMQoFbmh1XUyMAAPg9eBuDf1x/view?usp=drive_link" target="_blank" rel="noopener">Unduh aplikasi ↗</a><button class="menu" id="menu" aria-label="Menu">☰</button>
-</div></header>
+
+<!-- NAVIGATION -->
+
+<header>
+  <div class="wrap nav">
+
+    <a class="brand" href="#home">
+      <span class="logo">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="white" stroke-width="1.8">
+          <path d="M3 10 12 3l9 7v11H3z"/>
+          <path d="M8 21v-7h8v7M8 10h8M12 7v3"/>
+        </svg>
+      </span>
+
+      <span>
+        SIAKEU SEKOLAH
+        <small>SISTEM ADMINISTRASI KEUANGAN</small>
+      </span>
+    </a>
+
+    <nav class="links" id="links">
+      <a href="#tentang">Tentang</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#instalasi">Instalasi</a>
+      <a href="#panduan">Penggunaan</a>
+      <a href="#keamanan">Keamanan</a>
+      <a href="#unduh">Download</a>
+      <a href="#developer">Developer</a>
+    </nav>
+
+    <a class="cta" href="#unduh">
+      Unduh aplikasi ↓
+    </a>
+
+    <button class="menu" id="menu" aria-label="Buka menu" aria-expanded="false">
+      ☰
+    </button>
+
+  </div>
+</header>
+
 <main>
-<section class="hero" id="home"><div class="glow"></div><div class="wrap heroGrid">
-<div class="reveal"><div class="tag"><span class="dot"></span> SCHOOL FINANCIAL MANAGEMENT</div><h1>Administrasi sekolah,<br><span class="grad">lebih tertata.</span></h1><p class="lead">Kenali SIAKEU SEKOLAH — aplikasi administrasi keuangan untuk membantu pencatatan pembayaran siswa, tagihan, kas, dan laporan sekolah dalam satu sistem yang praktis.</p><div class="actions"><a class="btn" href="https://drive.google.com/file/d/1_f8XxL6IMQoFbmh1XUyMAAPg9eBuDf1x/view?usp=drive_link" target="_blank" rel="noopener">↓ Unduh SIAKEU</a><a class="btn secondary" href="#instalasi">Pelajari instalasi →</a></div><div class="micro"><span>✓ Pengelolaan terpusat</span><span>✓ Antarmuka praktis</span><span>✓ Database lokal</span></div></div>
-<div class="art reveal"><div class="orbit"></div><div class="floatIcon one"><svg viewBox="0 0 24 24" fill="none" stroke="#c8e8ff" stroke-width="1.8"><path d="M3 10 12 3l9 7v11H3zM8 21v-7h8v7"/></svg></div><div class="dash"><div class="dashHead"><div><b>SIAKEU SEKOLAH</b><small>Ringkasan administrasi keuangan</small></div><span class="pill">● Sistem lokal</span></div><div class="stats"><div class="stat"><small>PEMBAYARAN</small><b>SPP</b></div><div class="stat"><small>PENGELOLAAN</small><b>Tagihan</b></div><div class="stat"><small>PENCATATAN</small><b>Kas</b></div><div class="stat"><small>PELAPORAN</small><b>Keuangan</b></div></div><div class="chart"><svg viewBox="0 0 380 100" preserveAspectRatio="none"><path d="M0 80 Q40 75 75 58T150 48T225 30T300 25T380 8V100H0Z" fill="#58baff22"/><path d="M0 80 Q40 75 75 58T150 48T225 30T300 25T380 8" fill="none" stroke="#72c8ff" stroke-width="3"/></svg></div></div><div class="floatIcon two">₨</div></div>
-</div></section>
-<section id="tentang"><div class="wrap"><div class="kicker">Tentang aplikasi</div><h2 class="reveal">Satu tempat untuk pencatatan keuangan sekolah.</h2><p class="intro reveal">SIAKEU SEKOLAH dirancang untuk membantu administrasi keuangan lebih terstruktur, mudah ditelusuri, dan terdokumentasi. Aplikasi berjalan secara lokal pada komputer tempat aplikasi dipasang.</p><div class="grid">
-<article class="card reveal"><div class="ico">▤</div><h3>Pencatatan terstruktur</h3><p>Kelola informasi siswa, kelas, tahun ajaran, tagihan, dan transaksi dalam alur yang lebih rapi.</p></article>
-<article class="card reveal"><div class="ico">⌁</div><h3>Monitoring keuangan</h3><p>Pantau pembayaran dan tinjau ringkasan serta laporan berdasarkan catatan yang dimasukkan.</p></article>
-<article class="card reveal"><div class="ico">◇</div><h3>Kontrol akses</h3><p>Akses aplikasi menggunakan akun administrator. Jaga kredensial dan batasi penggunaan komputer.</p></article></div></div></section>
-<section class="alt" id="fitur"><div class="wrap"><div class="kicker">Fitur utama</div><h2 class="reveal">Modul untuk mendukung pekerjaan administrasi.</h2><p class="intro reveal">Gunakan modul sesuai kebutuhan dan kebijakan pembayaran yang berlaku di sekolah.</p><div class="grid">
-<article class="card reveal"><div class="ico">▣</div><h3>Data siswa</h3><p>Mengelola identitas dan informasi dasar siswa.</p></article><article class="card reveal"><div class="ico">⌂</div><h3>Manajemen kelas</h3><p>Mengelola kelas, tahun ajaran, dan penempatan siswa.</p></article><article class="card reveal"><div class="ico">Rp</div><h3>Tarif kelas</h3><p>Mengatur tarif pembayaran berdasarkan jenis pembayaran, kelas, dan tahun ajaran.</p></article><article class="card reveal"><div class="ico">◇</div><h3>Tarif khusus siswa</h3><p>Mencatat penyesuaian atau keringanan pembayaran sesuai keputusan sekolah.</p></article><article class="card reveal"><div class="ico">▤</div><h3>Tagihan & pembayaran</h3><p>Mencatat tagihan, penerimaan pembayaran, dan riwayat transaksi siswa.</p></article><article class="card reveal"><div class="ico">▥</div><h3>Kas & laporan</h3><p>Mencatat transaksi kas dan meninjau laporan keuangan.</p></article><article class="card reveal"><div class="ico">⤓</div><h3>Backup database</h3><p>Membuat salinan database untuk perlindungan dan pemulihan data.</p></article><article class="card reveal"><div class="ico">⚙</div><h3>Pengaturan sekolah</h3><p>Mengatur informasi identitas sekolah yang digunakan aplikasi.</p></article><article class="card reveal"><div class="ico">⌕</div><h3>Navigasi menu</h3><p>Memudahkan petugas menemukan menu dan berpindah antarbagian.</p></article>
-</div></div></section>
-<section id="instalasi"><div class="wrap"><div class="kicker">Panduan pemasangan</div><h2 class="reveal">Instalasi di komputer Windows.</h2><p class="intro reveal">Paket installer memuat aplikasi dan runtime yang diperlukan. Ikuti tahapan berikut pada komputer yang akan digunakan.</p><div class="steps">
-<article class="step reveal"><div class="num">LANGKAH 01</div><h3>Unduh installer</h3><p>Unduh file SIAKEU-SEKOLAH-Setup.exe melalui tombol unduh.</p></article><article class="step reveal"><div class="num">LANGKAH 02</div><h3>Jalankan setup</h3><p>Buka installer dan ikuti konfirmasi Windows jika muncul.</p></article><article class="step reveal"><div class="num">LANGKAH 03</div><h3>Tunggu selesai</h3><p>Ikuti petunjuk sampai instalasi selesai. Jangan memindahkan folder aplikasi.</p></article><article class="step reveal"><div class="num">LANGKAH 04</div><h3>Buka aplikasi</h3><p>Jalankan melalui shortcut SIAKEU SEKOLAH di Desktop atau Start Menu.</p></article></div>
-<div class="note reveal"><b>Instalasi pertama:</b> pada komputer dengan database baru, aplikasi diharapkan menampilkan halaman pembuatan akun administrator. Buat akun awal yang dikelola sekolah. Jika justru muncul halaman login atau pesan error, hentikan input data dan hubungi pengelola aplikasi.</div></div></section>
-<section class="alt" id="panduan"><div class="wrap"><div class="kicker">Cara pengoperasian</div><h2 class="reveal">Urutan kerja yang disarankan.</h2><p class="intro reveal">Pengisian data secara berurutan membantu mengurangi kesalahan pencatatan dan memudahkan pemeriksaan.</p>
-<div class="panel reveal"><div class="flow"><span>Identitas sekolah</span><span>Tahun ajaran & kelas</span><span>Data & penempatan siswa</span><span>Tarif pembayaran</span></div><div class="flow"><span>Tagihan siswa</span><span>Catat pembayaran</span><span>Catat kas</span><span>Tinjau laporan</span></div></div>
-<div class="cols" style="margin-top:18px"><div class="panel reveal"><h3>Rutinitas petugas</h3><ul class="list"><li><span class="tick">✓</span>Periksa nama siswa, kelas, dan tahun ajaran sebelum membuat tagihan.</li><li><span class="tick">✓</span>Pastikan jenis dan nominal pembayaran sesuai ketetapan sekolah.</li><li><span class="tick">✓</span>Catat transaksi setelah bukti pembayaran diverifikasi.</li><li><span class="tick">✓</span>Periksa tanggal, nominal, dan identitas sebelum menyimpan.</li><li><span class="tick">✓</span>Cocokkan catatan aplikasi dengan bukti dan kas sebenarnya.</li></ul></div>
-<div class="panel reveal"><h3>Contoh alur pembayaran</h3><ul class="list"><li><span class="tick">1</span>Buka Tagihan Siswa dan pilih siswa yang benar.</li><li><span class="tick">2</span>Periksa periode, jenis tagihan, dan nominal.</li><li><span class="tick">3</span>Buka Pembayaran Siswa dan pilih tagihan.</li><li><span class="tick">4</span>Masukkan nominal sesuai bukti transaksi lalu simpan.</li><li><span class="tick">5</span>Periksa riwayat pembayaran dan laporan.</li></ul></div></div></div></section>
-<section id="keamanan"><div class="wrap"><div class="kicker">Keamanan & perlindungan data</div><h2 class="reveal">Data keuangan perlu dijaga bersama.</h2><p class="intro reveal">Keamanan bukan hanya fitur aplikasi. Kebiasaan petugas dalam mengelola akun, komputer, dan backup juga sangat menentukan.</p><div class="grid">
-<article class="card reveal"><div class="ico">🔐</div><h3>Jaga akun administrator</h3><p>Gunakan password kuat dan unik. Jangan membagikannya melalui grup atau menempelkannya dekat komputer.</p></article><article class="card reveal"><div class="ico">👥</div><h3>Batasi pengguna perangkat</h3><p>Gunakan komputer khusus atau akun Windows yang sesuai. Kunci layar ketika meninggalkan perangkat.</p></article><article class="card reveal"><div class="ico">💾</div><h3>Backup berkala</h3><p>Gunakan fitur Backup Database. Simpan salinan di media atau lokasi terpisah yang aman.</p></article><article class="card reveal"><div class="ico">🧾</div><h3>Verifikasi transaksi</h3><p>Cocokkan catatan dengan bukti pembayaran. Ikuti prosedur persetujuan sekolah untuk koreksi data.</p></article><article class="card reveal"><div class="ico">🛡</div><h3>Jaga komputer</h3><p>Perbarui Windows dan perlindungan keamanan. Hindari memasang aplikasi tidak dikenal.</p></article><article class="card reveal"><div class="ico">📁</div><h3>Lindungi file backup</h3><p>Backup dapat berisi data pribadi dan keuangan. Batasi akses dan jangan bagikan tautan publik.</p></article></div>
-<div class="note reveal"><b>Catatan teknis:</b> Paket SIAKEU ini menggunakan database lokal di komputer tempat aplikasi dipasang. Memasang aplikasi di komputer lain tidak otomatis menyinkronkan data. Backup bukan pengganti pemeriksaan transaksi dan pencadangan rutin.</div></div></section>
-<section class="alt" id="unduh"><div class="wrap"><div class="download reveal"><div><div class="kicker" style="color:#c6e5ff">Mulai gunakan SIAKEU</div><h2>Unduh installer SIAKEU SEKOLAH.</h2><p>Gunakan tautan unduhan yang disediakan pengelola. Pastikan file selesai diunduh dan berasal dari tautan resmi sebelum menjalankannya.</p></div><a class="btn gold" href="https://drive.google.com/file/d/1_f8XxL6IMQoFbmh1XUyMAAPg9eBuDf1x/view?usp=drive_link" target="_blank" rel="noopener">Buka link download ↗</a></div></div></section>
-<section id="developer"><div class="wrap"><div class="kicker">Pengembang</div><h2 class="reveal">Dibangun untuk mendukung administrasi sekolah.</h2><p class="intro reveal">Terima kasih telah mengenal dan menggunakan SIAKEU SEKOLAH.</p><div class="panel dev reveal"><div class="avatar">IE</div><div><h3>Irvan Elfian</h3><p>Developer & Pengembang SIAKEU SEKOLAH</p><p>School Financial Administration System · Indonesia</p></div></div></div></section>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+  <div class="glow"></div>
+
+  <div class="wrap heroGrid">
+
+    <div class="reveal">
+
+      <div class="tag">
+        <span class="dot"></span>
+        SCHOOL FINANCIAL MANAGEMENT
+      </div>
+
+      <h1>
+        Administrasi sekolah,
+        <br>
+        <span class="grad">lebih tertata.</span>
+      </h1>
+
+      <p class="lead">
+        Kenali SIAKEU SEKOLAH — aplikasi administrasi
+        keuangan untuk membantu pencatatan pembayaran
+        siswa, tagihan, kas, dan laporan sekolah
+        dalam satu sistem yang praktis.
+      </p>
+
+      <div class="actions">
+
+        <a class="btn mediafire"
+           href="https://www.mediafire.com/file/l9vuta7tusfbii1/SIAKEU-SEKOLAH-Setup.exe/file"
+           target="_blank" rel="noopener">
+          ↓ MediaFire
+        </a>
+
+        <a class="btn"
+           href="https://drive.google.com/file/d/1_f8XxL6IMQoFbmh1XUyMAAPg9eBuDf1x/view?usp=drive_link"
+           target="_blank" rel="noopener">
+          Google Drive ↗
+        </a>
+
+        <a class="btn secondary" href="#instalasi">
+          Pelajari instalasi →
+        </a>
+
+      </div>
+
+      <div class="micro">
+        <span>✓ Pengelolaan terpusat</span>
+        <span>✓ Antarmuka praktis</span>
+        <span>✓ Database lokal</span>
+      </div>
+
+    </div>
+
+    <div class="art reveal">
+
+      <div class="orbit"></div>
+
+      <div class="floatIcon one">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="#c8e8ff" stroke-width="1.8">
+          <path d="M3 10 12 3l9 7v11H3zM8 21v-7h8v7"/>
+        </svg>
+      </div>
+
+      <div class="dash">
+
+        <div class="dashHead">
+          <div>
+            <b>SIAKEU SEKOLAH</b>
+            <small>Ringkasan administrasi keuangan</small>
+          </div>
+          <span class="pill">● Sistem lokal</span>
+        </div>
+
+        <div class="stats">
+
+          <div class="stat">
+            <small>PEMBAYARAN</small>
+            <b>SPP</b>
+          </div>
+
+          <div class="stat">
+            <small>PENGELOLAAN</small>
+            <b>Tagihan</b>
+          </div>
+
+          <div class="stat">
+            <small>PENCATATAN</small>
+            <b>Kas</b>
+          </div>
+
+          <div class="stat">
+            <small>PELAPORAN</small>
+            <b>Keuangan</b>
+          </div>
+
+        </div>
+
+        <div class="chart">
+          <svg viewBox="0 0 380 100" preserveAspectRatio="none">
+            <path d="M0 80 Q40 75 75 58T150 48T225 30T300 25T380 8V100H0Z"
+              fill="#58baff22"/>
+            <path d="M0 80 Q40 75 75 58T150 48T225 30T300 25T380 8"
+              fill="none" stroke="#72c8ff" stroke-width="3"/>
+          </svg>
+        </div>
+
+      </div>
+
+      <div class="floatIcon two">Rp</div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- TENTANG -->
+
+<section id="tentang">
+  <div class="wrap">
+
+    <div class="kicker">Tentang aplikasi</div>
+
+    <h2 class="reveal">
+      Satu tempat untuk pencatatan keuangan sekolah.
+    </h2>
+
+    <p class="intro reveal">
+      SIAKEU SEKOLAH dirancang untuk membantu administrasi
+      keuangan lebih terstruktur, mudah ditelusuri,
+      dan terdokumentasi. Aplikasi berjalan secara lokal
+      pada komputer tempat aplikasi dipasang.
+    </p>
+
+    <div class="grid">
+
+      <article class="card reveal">
+        <div class="ico">▤</div>
+        <h3>Pencatatan terstruktur</h3>
+        <p>
+          Kelola informasi siswa, kelas, tahun ajaran,
+          tagihan, dan transaksi dalam alur yang lebih rapi.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">⌁</div>
+        <h3>Monitoring keuangan</h3>
+        <p>
+          Pantau pembayaran dan tinjau ringkasan
+          serta laporan berdasarkan catatan yang dimasukkan.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">◇</div>
+        <h3>Kontrol akses</h3>
+        <p>
+          Akses aplikasi menggunakan akun administrator.
+          Jaga kredensial dan batasi penggunaan komputer.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- FITUR -->
+
+<section class="alt" id="fitur">
+  <div class="wrap">
+
+    <div class="kicker">Fitur utama</div>
+
+    <h2 class="reveal">
+      Modul untuk mendukung pekerjaan administrasi.
+    </h2>
+
+    <p class="intro reveal">
+      Gunakan modul sesuai kebutuhan dan kebijakan
+      pembayaran yang berlaku di sekolah.
+    </p>
+
+    <div class="grid">
+
+      <article class="card reveal">
+        <div class="ico">▣</div>
+        <h3>Data siswa</h3>
+        <p>Mengelola identitas dan informasi dasar siswa.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">⌂</div>
+        <h3>Manajemen kelas</h3>
+        <p>Mengelola kelas, tahun ajaran, dan penempatan siswa.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">Rp</div>
+        <h3>Tarif kelas</h3>
+        <p>Mengatur tarif pembayaran berdasarkan jenis pembayaran, kelas, dan tahun ajaran.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">◇</div>
+        <h3>Tarif khusus siswa</h3>
+        <p>Mencatat penyesuaian atau keringanan pembayaran sesuai keputusan sekolah.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">▤</div>
+        <h3>Tagihan & pembayaran</h3>
+        <p>Mencatat tagihan, penerimaan pembayaran, dan riwayat transaksi siswa.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">▥</div>
+        <h3>Kas & laporan</h3>
+        <p>Mencatat transaksi kas dan meninjau laporan keuangan.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">⤓</div>
+        <h3>Backup database</h3>
+        <p>Membuat salinan database untuk perlindungan dan pemulihan data.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">⚙</div>
+        <h3>Pengaturan sekolah</h3>
+        <p>Mengatur informasi identitas sekolah yang digunakan aplikasi.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">⌕</div>
+        <h3>Navigasi menu</h3>
+        <p>Memudahkan petugas menemukan menu dan berpindah antarbagian.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- INSTALASI -->
+
+<section id="instalasi">
+  <div class="wrap">
+
+    <div class="kicker">Panduan pemasangan</div>
+
+    <h2 class="reveal">
+      Instalasi di komputer Windows.
+    </h2>
+
+    <p class="intro reveal">
+      Paket installer memuat aplikasi dan runtime
+      yang diperlukan. Ikuti tahapan berikut
+      pada komputer yang akan digunakan.
+    </p>
+
+    <div class="steps">
+
+      <article class="step reveal">
+        <div class="num">LANGKAH 01</div>
+        <h3>Unduh installer</h3>
+        <p>
+          Unduh file SIAKEU-SEKOLAH-Setup.exe
+          melalui salah satu tautan resmi.
+        </p>
+      </article>
+
+      <article class="step reveal">
+        <div class="num">LANGKAH 02</div>
+        <h3>Jalankan setup</h3>
+        <p>
+          Buka installer dan ikuti konfirmasi
+          Windows jika muncul.
+        </p>
+      </article>
+
+      <article class="step reveal">
+        <div class="num">LANGKAH 03</div>
+        <h3>Tunggu selesai</h3>
+        <p>
+          Ikuti petunjuk sampai instalasi selesai.
+          Jangan memindahkan folder aplikasi.
+        </p>
+      </article>
+
+      <article class="step reveal">
+        <div class="num">LANGKAH 04</div>
+        <h3>Buka aplikasi</h3>
+        <p>
+          Jalankan melalui shortcut SIAKEU SEKOLAH
+          di Desktop atau Start Menu.
+        </p>
+      </article>
+
+    </div>
+
+    <div class="note reveal">
+      <b>Instalasi pertama:</b>
+      Pada komputer dengan database baru, aplikasi
+      diharapkan menampilkan halaman pembuatan akun
+      administrator. Buat akun awal yang dikelola sekolah.
+      Jika justru muncul halaman login atau pesan error,
+      hentikan input data dan hubungi pengelola aplikasi.
+    </div>
+
+  </div>
+</section>
+
+<!-- PENGOPERASIAN -->
+
+<section class="alt" id="panduan">
+  <div class="wrap">
+
+    <div class="kicker">Cara pengoperasian</div>
+
+    <h2 class="reveal">
+      Urutan kerja yang disarankan.
+    </h2>
+
+    <p class="intro reveal">
+      Pengisian data secara berurutan membantu
+      mengurangi kesalahan pencatatan dan
+      memudahkan pemeriksaan.
+    </p>
+
+    <div class="panel reveal">
+
+      <div class="flow">
+        <span>Identitas sekolah</span>
+        <span>Tahun ajaran & kelas</span>
+        <span>Data & penempatan siswa</span>
+        <span>Tarif pembayaran</span>
+      </div>
+
+      <div class="flow">
+        <span>Tagihan siswa</span>
+        <span>Catat pembayaran</span>
+        <span>Catat kas</span>
+        <span>Tinjau laporan</span>
+      </div>
+
+    </div>
+
+    <div class="cols" style="margin-top:18px">
+
+      <div class="panel reveal">
+        <h3>Rutinitas petugas</h3>
+
+        <ul class="list">
+          <li><span class="tick">✓</span>Periksa nama siswa, kelas, dan tahun ajaran sebelum membuat tagihan.</li>
+          <li><span class="tick">✓</span>Pastikan jenis dan nominal pembayaran sesuai ketetapan sekolah.</li>
+          <li><span class="tick">✓</span>Catat transaksi setelah bukti pembayaran diverifikasi.</li>
+          <li><span class="tick">✓</span>Periksa tanggal, nominal, dan identitas sebelum menyimpan.</li>
+          <li><span class="tick">✓</span>Cocokkan catatan aplikasi dengan bukti dan kas sebenarnya.</li>
+        </ul>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Contoh alur pembayaran</h3>
+
+        <ul class="list">
+          <li><span class="tick">1</span>Buka Tagihan Siswa dan pilih siswa yang benar.</li>
+          <li><span class="tick">2</span>Periksa periode, jenis tagihan, dan nominal.</li>
+          <li><span class="tick">3</span>Buka Pembayaran Siswa dan pilih tagihan.</li>
+          <li><span class="tick">4</span>Masukkan nominal sesuai bukti transaksi lalu simpan.</li>
+          <li><span class="tick">5</span>Periksa riwayat pembayaran dan laporan.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- KEAMANAN -->
+
+<section id="keamanan">
+  <div class="wrap">
+
+    <div class="kicker">Keamanan & perlindungan data</div>
+
+    <h2 class="reveal">
+      Data keuangan perlu dijaga bersama.
+    </h2>
+
+    <p class="intro reveal">
+      Keamanan bukan hanya fitur aplikasi.
+      Kebiasaan petugas dalam mengelola akun,
+      komputer, dan backup juga sangat menentukan.
+    </p>
+
+    <div class="grid">
+
+      <article class="card reveal">
+        <div class="ico">🔐</div>
+        <h3>Jaga akun administrator</h3>
+        <p>
+          Gunakan password kuat dan unik.
+          Jangan membagikannya melalui grup
+          atau menempelkannya dekat komputer.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">👥</div>
+        <h3>Batasi pengguna perangkat</h3>
+        <p>
+          Gunakan komputer khusus atau akun Windows
+          yang sesuai. Kunci layar ketika meninggalkan perangkat.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">💾</div>
+        <h3>Backup berkala</h3>
+        <p>
+          Gunakan fitur Backup Database.
+          Simpan salinan di media atau lokasi terpisah yang aman.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">🧾</div>
+        <h3>Verifikasi transaksi</h3>
+        <p>
+          Cocokkan catatan dengan bukti pembayaran.
+          Ikuti prosedur persetujuan sekolah untuk koreksi data.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">🛡</div>
+        <h3>Jaga komputer</h3>
+        <p>
+          Perbarui Windows dan perlindungan keamanan.
+          Hindari memasang aplikasi tidak dikenal.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="ico">📁</div>
+        <h3>Lindungi file backup</h3>
+        <p>
+          Backup dapat berisi data pribadi dan keuangan.
+          Batasi akses dan jangan bagikan tautan publik.
+        </p>
+      </article>
+
+    </div>
+
+    <div class="note reveal">
+      <b>Catatan teknis:</b>
+      Paket SIAKEU ini menggunakan database lokal
+      di komputer tempat aplikasi dipasang.
+      Memasang aplikasi di komputer lain tidak otomatis
+      menyinkronkan data. Backup bukan pengganti
+      pemeriksaan transaksi dan pencadangan rutin.
+    </div>
+
+  </div>
+</section>
+
+<!-- DOWNLOAD CENTER -->
+
+<section class="alt" id="unduh">
+  <div class="wrap">
+
+    <div class="download-intro reveal">
+      <div class="kicker" style="color:#c6e5ff">
+        OFFICIAL DOWNLOAD CENTER
+      </div>
+
+      <h2>Unduh SIAKEU SEKOLAH.</h2>
+
+      <p>
+        Dapatkan installer resmi SIAKEU SEKOLAH.
+        Kami menyediakan dua alternatif server download
+        agar proses pengunduhan lebih fleksibel.
+        Pilih salah satu tautan di bawah ini.
+      </p>
+    </div>
+
+    <div class="grid">
+
+      <!-- MEDIAFIRE -->
+
+      <article class="download-card reveal">
+
+        <div class="download-icon">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M4 17v3h16v-3"/>
+          </svg>
+        </div>
+
+        <div class="kicker">SERVER DOWNLOAD 01</div>
+
+        <h3>MediaFire</h3>
+
+        <p>
+          Unduh installer melalui MediaFire.
+          Gunakan tautan ini sebagai alternatif
+          untuk mendapatkan file instalasi Windows.
+        </p>
+
+        <div class="file-info">
+          <span>●</span>
+          <span>SIAKEU-SEKOLAH-Setup.exe</span>
+        </div>
+
+        <a class="btn mediafire"
+           href="https://www.mediafire.com/file/l9vuta7tusfbii1/SIAKEU-SEKOLAH-Setup.exe/file"
+           target="_blank"
+           rel="noopener">
+          Download MediaFire ↗
+        </a>
+
+      </article>
+
+      <!-- GOOGLE DRIVE -->
+
+      <article class="download-card reveal">
+
+        <div class="download-icon">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 3-7 12h7l7-12z"/>
+            <path d="M9 3h7l7 12h-7z"/>
+            <path d="m2 15 4 6h14l3-6"/>
+          </svg>
+        </div>
+
+        <div class="kicker">SERVER DOWNLOAD 02</div>
+
+        <h3>Google Drive</h3>
+
+        <p>
+          Gunakan Google Drive sebagai alternatif
+          untuk mendapatkan installer SIAKEU SEKOLAH.
+        </p>
+
+        <div class="file-info">
+          <span>●</span>
+          <span>SIAKEU-SEKOLAH-Setup.exe</span>
+        </div>
+
+        <a class="btn drive"
+           href="https://drive.google.com/file/d/1_f8XxL6IMQoFbmh1XUyMAAPg9eBuDf1x/view?usp=drive_link"
+           target="_blank"
+           rel="noopener">
+          Download Google Drive ↗
+        </a>
+
+      </article>
+
+    </div>
+
+    <div class="note reveal">
+      <b>Perhatian:</b>
+      Pastikan nama file installer adalah
+      SIAKEU-SEKOLAH-Setup.exe. Unduh dari tautan
+      resmi dan jangan menjalankan file yang sumbernya
+      tidak dikenal. Jika file tidak dapat diunduh,
+      coba gunakan server alternatif.
+    </div>
+
+  </div>
+</section>
+
+<!-- DEVELOPER -->
+
+<section id="developer">
+  <div class="wrap">
+
+    <div class="kicker">Pengembang</div>
+
+    <h2 class="reveal">
+      Dibangun untuk mendukung administrasi sekolah.
+    </h2>
+
+    <p class="intro reveal">
+      SIAKEU SEKOLAH merupakan karya pengembangan
+      aplikasi administrasi keuangan sekolah.
+      Terima kasih telah mengenal dan menggunakan aplikasi ini.
+    </p>
+
+    <div class="panel dev reveal">
+
+      <div class="avatar">IE</div>
+
+      <div>
+        <h3>Irvan Elfian, S.Pd.</h3>
+        <p>Developer & Pengembang SIAKEU SEKOLAH</p>
+        <p>School Financial Administration System · Indonesia</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
 </main>
-<footer><div class="wrap foot"><div><b>SIAKEU SEKOLAH</b> · Sistem Administrasi Keuangan Sekolah</div><div>© <span id="year"></span> SIAKEU SEKOLAH. Dibuat untuk mendukung administrasi yang tertib.</div></div></footer>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="wrap foot">
+
+    <div>
+      <b>SIAKEU SEKOLAH</b>
+      · Sistem Administrasi Keuangan Sekolah
+    </div>
+
+    <div>
+      © <span id="year"></span>
+      SIAKEU SEKOLAH. Dikembangkan oleh Irvan Elfian.
+    </div>
+
+  </div>
+</footer>
+
 <script>
-const menu=document.getElementById('menu'),links=document.getElementById('links');menu.addEventListener('click',()=>links.classList.toggle('open'));links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));document.getElementById('year').textContent=new Date().getFullYear();const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+/* MOBILE MENU */
+
+const menu = document.getElementById('menu');
+const links = document.getElementById('links');
+
+menu.addEventListener('click', function() {
+  const opened = links.classList.toggle('open');
+  menu.setAttribute('aria-expanded', opened ? 'true' : 'false');
+  menu.textContent = opened ? '✕' : '☰';
+});
+
+links.querySelectorAll('a').forEach(function(a) {
+  a.addEventListener('click', function() {
+    links.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+    menu.textContent = '☰';
+  });
+});
+
+/* CURRENT YEAR */
+
+document.getElementById('year').textContent =
+  new Date().getFullYear();
+
+/* SCROLL REVEAL */
+
+const revealElements = document.querySelectorAll('.reveal');
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('show');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold:0.12
+  });
+
+  revealElements.forEach(function(element) {
+    observer.observe(element);
+  });
+} else {
+  revealElements.forEach(function(element) {
+    element.classList.add('show');
+  });
+}
 </script>
-</body></html>
+
+</body>
+</html>
